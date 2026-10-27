@@ -15,7 +15,7 @@ Run all validations and report issues.
 - Inferred requirements are marked
 
 ### CRC Card Format
-- Every crc-*.md has a **Requirements:** field
+- Every `crc-*.md` has a **Requirements:** field
 - Requirements field references valid Rn identifiers. The field is a comma list in the grammar
   traceability comments use: a bare `Rn`, or a range written `R5-8` or `R5-R8`, which references
   every member — so a card writing `R502-505` covers R503 and R504. Anything in the field that is
@@ -111,9 +111,19 @@ Run all validations and report issues.
   tail read, so the three repositories agree everywhere; the demoted openers still list as
   unread, which is the right reading, and a fenced example is now what the two readings
   disagree over — body to the reader, an entry to the naive scan.
-- **What the readers could not read is printed as a coverage note**, naming each file and its
-  count, whether or not anything else fired — never an issue in itself, because a reader takes
-  silence about coverage as a claim of completeness.
+- **What the readers could not read is printed as a coverage note**, naming each line as
+  `file:line` with the reader's reason or the line's text, whether or not anything else fired —
+  never an issue in itself, because a reader takes silence about coverage as a claim of
+  completeness. A count per file was the first form, and it cost ark four rounds of bisecting
+  file variants to find 13 lines (2026-10-26). The note lists at most 20 lines, then says how
+  many more in how many files; `--json` lists every one.
+
+### Markdown Delimiters
+- **Every markdown file under `specs/` and `design/` is held to the delimiter rule** of
+  [markdown-delimiters.md](markdown-delimiters.md): outside code spans, fences and HTML
+  comments, a `*`, `**`, `_` or `__` run is allowed only as bold or italics, and a backslash is
+  refused. Each refusal is an issue, reported as that spec's block — the line, a caret, the
+  reason and the fix — capped at 20 per run.
 
 ### Fire Alarm Freshness
 
@@ -325,9 +335,16 @@ whole layer exists to prevent. The trajectory checks above still run there.
 - **Output.** Markdown to stdout, the global `--json` flag honoured with one key convention
   (snake_case), exit 0 when consistent and 1 when issues were found. Coverage notes — unread
   lines, unreachable citations — print whether or not anything else fired. The unread note
-  counts per file across **every document a reader touched**: both queue files, the current
-  file, and each carve, since a bracket group never closed in any of them takes that file's
-  tail out of every check above.
+  names each line, as `file:line` with the reader's reason or the line's text, across **every
+  document a reader touched**: both queue files, the current file, and each carve, since a
+  bracket group never closed in any of them takes that file's tail out of every check above.
+  It lists at most 20 lines, then how many more in how many files; `--json` lists every one.
+
+- **Markdown delimiters.** The pending, current and done files and every carve are held to
+  the rule of [markdown-delimiters.md](markdown-delimiters.md), with the same block per
+  refusal, capped at 20 per run. Each refusal is an issue, listed ahead of the reference-level
+  findings: a carve that lost a part line to a stray `**` reports the entry that claims the
+  part as an orphan, and the refusal is the line that explains it.
 
 ### Conformance is named, not complained about
 

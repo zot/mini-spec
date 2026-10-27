@@ -1,7 +1,8 @@
-// CRC: crc-Validate.md | R327, R328
+// CRC: crc-Validate.md | R327, R573
 package validate
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -44,8 +45,12 @@ func TestReadersDisagreeOverASwallowedTail(t *testing.T) {
 		t.Errorf("a gap-shaped bullet outside the Gaps section was counted by the line scan:\n%s", joined)
 	}
 	for _, name := range []string{"design.md", "requirements.md", "test-Fixture.md"} {
-		if unread[name] == 0 {
-			t.Errorf("%s: the reader's unread line was not counted", name)
+		named := false
+		for _, u := range unread {
+			named = named || (strings.HasSuffix(u.File, "/"+name) && u.Line > 0 && u.Text != "")
+		}
+		if !named {
+			t.Errorf("%s: the reader's unread line was not named with its line and reason: %+v", name, unread)
 		}
 	}
 	r := &ValidationResult{ReaderDisagreement: findings, Unread: unread}
@@ -67,5 +72,24 @@ func TestReadersAgreeOverHealthyDocuments(t *testing.T) {
 	}))
 	if len(findings) != 0 || len(unread) != 0 {
 		t.Errorf("healthy documents: findings %v unread %v; want none", findings, unread)
+	}
+}
+
+// Test: test-Validate.md | R573
+func TestUnreadNoteNamesLinesAndCaps(t *testing.T) {
+	var lines []UnreadLine
+	lines = append(lines, UnreadLine{"design/test-A.md", 3, "`**` never closed, read as text"})
+	for i := 0; i < 22; i++ {
+		lines = append(lines, UnreadLine{fmt.Sprintf("design/f%d.md", i%2), 10 + i, strings.Repeat("x", 300)})
+	}
+	out := (&ValidationResult{Unread: lines}).FormatText()
+	if !strings.Contains(out, "      design/test-A.md:3  `**` never closed, read as text\n") {
+		t.Errorf("the note must name the file and line with the reason:\n%s", out)
+	}
+	if n := strings.Count(out, ".md:"); n != 20 {
+		t.Errorf("the note must list 20 lines, listed %d:\n%s", n, out)
+	}
+	if !strings.Contains(out, "… 3 more in 2 file(s); `--json` lists every one.") || strings.Contains(out, strings.Repeat("x", 101)) {
+		t.Errorf("the note must cap, count what is left, and shorten long lines:\n%s", out)
 	}
 }

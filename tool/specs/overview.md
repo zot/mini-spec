@@ -25,7 +25,7 @@ The tool does NOT interpret intent—it only works with the formal structure.
 - **R2:** (inferred) requirement text
 ```
 
-### CRC Cards (crc-*.md)
+### CRC Cards (`crc-*.md`)
 ```markdown
 # ClassName
 **Requirements:** R1, R3, R7

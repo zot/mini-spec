@@ -73,3 +73,24 @@ func TestMintedValuesAreReportedNotReturned(t *testing.T) {
 		t.Errorf("add-req stdout = %q, want the sentence", plain)
 	}
 }
+
+// Test: test-CLI.md | R572
+func TestAddGapRefusesAMisreadDescriptionAndWritesNothing(t *testing.T) {
+	root := mintProject(t)
+	path := filepath.Join(root, "design", "design.md")
+	before, _ := os.ReadFile(path)
+	var code int
+	errOut := capturingStderr(t, func() {
+		code = (&CLI{}).runUpdate([]string{"add-gap", "O", `the matcher takes "src/**" now`})
+	})
+	after, _ := os.ReadFile(path)
+	if code != 1 || string(after) != string(before) {
+		t.Fatalf("a refused description must exit 1 and leave design.md as it was: code %d\n%s", code, after)
+	}
+	if !strings.Contains(errOut, "description:1: a markdown delimiter that is not bold or italics") {
+		t.Errorf("the refusal must name the slot and the payload's line:\n%s", errOut)
+	}
+	if code := (&CLI{Quiet: true}).runUpdate([]string{"add-gap", "O", "the matcher takes `\"src/**\"` now"}); code != 0 {
+		t.Errorf("the backquoted description must be accepted, exit %d", code)
+	}
+}

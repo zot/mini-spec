@@ -21,15 +21,15 @@
 
 ## Test: AddRef_NewRequirement
 **Purpose:** Add requirement to existing list
-**Input:** crc-Store.md with "**Requirements:** R1, R3"
-**Expected:** Changed to "**Requirements:** R1, R3, R5"
+**Input:** crc-Store.md with `**Requirements:** R1, R3`
+**Expected:** Changed to `**Requirements:** R1, R3, R5`
 **Refs:** crc-Update.md, seq-update.md
 **Code:** internal/update/update_test.go
 
 ## Test: AddRef_FirstRequirement
 **Purpose:** Add requirement to empty list
-**Input:** crc-Store.md with "**Requirements:**" (empty)
-**Expected:** Changed to "**Requirements:** R5"
+**Input:** crc-Store.md with `**Requirements:**` (empty)
+**Expected:** Changed to `**Requirements:** R5`
 **Refs:** crc-Update.md
 **Code:** internal/update/update_test.go
 
@@ -42,8 +42,8 @@
 
 ## Test: RemoveRef_Middle
 **Purpose:** Remove requirement from middle of list
-**Input:** "**Requirements:** R1, R3, R5"
-**Expected:** "**Requirements:** R1, R5"
+**Input:** `**Requirements:** R1, R3, R5`
+**Expected:** `**Requirements:** R1, R5`
 **Refs:** crc-Update.md
 **Code:** internal/update/update_test.go
 

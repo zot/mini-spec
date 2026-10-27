@@ -74,6 +74,13 @@ note: each requirement should appear in at least one code file's inline Rn refs
 note: exclude requirements covered by approved gaps
 Validate -> Validate: report uncovered as I-type implementation gaps
 
+loop each *.md under specs/ and design/
+    Validate -> Delimiters: CheckDelimiters(source)
+    Delimiters --> Validate: refusals, line and column order
+end
+Validate -> Validate: refusals become the first issues, as blocks capped at 20
+Validate -> Validate: the readers' unread lines join the coverage note by file:line, capped at 20
+
 Validate -> Validate: compile issues list
 Validate --> CLI: ValidationResult
 

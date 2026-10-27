@@ -171,7 +171,7 @@ file knows it counts. **Every extension whose written form has a closer carries 
 an unclosed block comment swallows all the code after it, and the closer is what the agent
 most often forgets.
 
-## minispec query implementation \<Rn... | pattern\> [--retired]
+## minispec query implementation `<Rn... | pattern>` [--retired]
 
 The reverse of the requirements→code coverage check: given a requirement, every code
 location that implements it. Where `missing impl coverage` reports the *negative* — which
@@ -334,7 +334,7 @@ also make their count disagree with the census, which is the one number a reader
 `query alarms --unverified --brief` is the ordinary call. Under `--json` the brief is a
 field on each assessment rather than a separate output.
 
-## minispec query next-id \<item|gap|req\>
+## minispec query next-id `<item|gap|req>`
 
 The next free identifier for a class of permanent, never-reused number. Read-only and
 **informational**: the verbs that mint an ID assign and write it in one act, so no
@@ -448,7 +448,7 @@ and `git check-ignore`, batched once per citing file.
 wiring (`carves/reference-discipline.md` Item 3) until that lands. Resolves at the repository
 root; needs no design root. Markdown to stdout; `--json` honoured anywhere among the arguments.
 
-## minispec query refs [--to \<path\>] [file...]
+## minispec query refs [--to `<path>`] [file...]
 
 The inventory of references: every markdown link and every **pointer** — the tool's own
 form, a code span holding `doc.md` or `doc.md#key`, which is how the ledgers name a part

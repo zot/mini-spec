@@ -48,6 +48,7 @@ over `github.com/zot/simple-dom`, which stays a module dependency.
 | [gaps-schema.md](gaps-schema.md) | `design.md`'s gaps list: add, resolve, approve |
 | [requirements-schema.md](requirements-schema.md) | `requirements.md`: feature sections, entries, retire |
 | [links-schema.md](links-schema.md) | any markdown document's links — the inline form, outside code groups, with line and offset; the round trip over the real corpus |
+| [markdown-delimiters.md](markdown-delimiters.md) | the delimiter rule every markdown file the tool reads is held to — a `*` or `_` run only as bold or italics, no backslash outside code — and its baby-food report, in both validators and at every prose-writing verb |
 
 ### Migrations
 

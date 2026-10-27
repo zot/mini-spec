@@ -1,5 +1,5 @@
 # TrajectoryValidate
-**Requirements:** R284, R285, R286, R287, R288, R290, R291, R292, R293, R294, R295, R296, R297, R298, R299, R289, R300, R302, R485, R486, R487, R491, R499
+**Requirements:** R284-300, R485-487, R491, R499, R558, R566, R574
 
 Checks the trajectory layer for consistency: the queue files at the repository root against
 the carves that point at them. Read-only, like [Validate](crc-Validate.md), and separate
@@ -63,7 +63,15 @@ therefore takes a repository root and never a Project, the same shape as `NextIt
 - FormatText(): issues only, each class naming its migration target rather than stating a
   complaint, and a closing note on what could not be read — **both** the citations the
   position rule could not reach (R293) and the entry-like lines the shape did not recognize
-  (R297)
+  (R297). The unread note names each line as `file:line` with the reader's reason or the
+  line's text, across both queue files, the current file and every carve — at most 20, then
+  how many more in how many files — and under `--json` the `unread` key is the whole list of
+  file, line and text rather than a count per file (R574)
+- checkDelimiters(): run [Delimiters](crc-Delimiters.md) over the pending, current and done
+  files and every carve, `done/` included (R558). Each refusal is an issue under its own
+  heading, **listed ahead of the reference-level findings**: a stray `**` in a status block takes
+  the part line after it, and the done entry claiming that part then reads as an orphan, so the
+  refusal is the line that explains the finding below it (R566)
 
 
 - **`CURRENT.md` carries exactly one `## Active`, and this is where that is noticed** (R296). The
@@ -87,6 +95,7 @@ therefore takes a repository root and never a Project, the same shape as `NextIt
 
 ## Collaborators
 - query: `CheckLinks` over `PublicDocuments`, the classifier `query links` runs
+- Delimiters: the delimiter rule over each trajectory file and carve
 - Carve: the carve status blocks, their parts and their stateless lines, already ingested by
   position through the dependency's reader
 - Trajectory: the queue files twice — `ScanTrajectory`'s line-scanned IDs and `ScanQueue`'s

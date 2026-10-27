@@ -83,8 +83,9 @@ pin to a step.
        a status-block line the reader could not read as a part and lists as
        deviating; a checkbox-less SPLIT parent carries no deviation            // R298
 
-   2.9 coverage: what the readers could not read, per file — the queue files,      // R297, R302
-       the current file, and each carve
+   2.9 coverage: what the readers could not read, each line by file — the queue    // R297, R574
+       files, the current file, and each carve; the note names file:line and reason,
+       at most 20
        the honest half, and 2.7 is its symptom — a shape-based check cannot
        answer for a line it never recognized as an entry
 
@@ -97,5 +98,8 @@ pin to a step.
         findings, untracked as a note, no git tree as a note saying the links went unclassified
    2.13 checkDonePartDocs, noteLedgerLinks — a done entry's part document that does not
         exist, and the trajectory files' unresolvable links, are notes
+   2.14 checkDelimiters — Delimiters.CheckDelimiters over the three trajectory files    // R558, R566
+        and every carve, done/ included; refusals listed ahead of every reference-level
+        finding, since a stray ** that ate a part line is what makes its done entry an orphan
    2.11 TrajectoryValidate --> TrajectoryValidate: TrajectoryIssues, bucketed by class
 ```

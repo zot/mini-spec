@@ -127,3 +127,25 @@ sees an empty list and no note
 **Inject:** internal/validate/validate.go:Validate.Run
 **Pulled:** 2026-09-29 — rang on all three assertions; restore byte-clean
 **Refs:** seq-validate.md — R516
+
+## Test: a refused delimiter in specs/ is an issue, listed first
+**Purpose:** R557, R566, R570
+**Input:** a design root whose `specs/a.md` holds `pattern="src/**" x` and whose `design/crc-A.md` has no Requirements field; a second root with 25 refusals across `specs/` and `design/`
+**Expected:** `validate` exits 1; the issues open with `markdown delimiters:` and the block for `specs/a.md`, before the missing-Requirements issue; the second root prints 20 blocks and the `5 more` line, and `--json` lists 25
+**Refs:** crc-Validate.md, crc-Delimiters.md, seq-validate.md
+**Code:** internal/validate/validate_test.go
+**Alarm:** 5
+**Fire alarm:** walk `design/` only. Red: the first root reports no delimiter issue and the spec's glob goes unnamed.
+**Inject:** internal/validate/delimiters.go:Validate.checkDelimiters
+**Pulled:** 2026-10-26 — rang, by hand after simplification at `#106`: with `checkDelimiters` walking only the design directory, `the spec's glob must be the first issue` in `TestValidateRefusesDelimitersFirst`; restore byte-clean
+
+## Test: the unread note names each line
+**Purpose:** R573
+**Input:** a test design whose two entries sit behind a lone `**` at line 3, and 22 further unread lines across two design documents
+**Expected:** the coverage note names `design/test-A.md:3` with the reader's reason, lists 20 lines, then how many more in how many files; `--json` carries all of them with file, line and text; exit status unchanged by the note
+**Refs:** crc-Validate.md
+**Code:** internal/validate/agreement_test.go
+**Alarm:** 6
+**Fire alarm:** print the count per file, the form R328 had. Red: no `file:line` in the note.
+**Inject:** internal/validate/validate.go:ValidationResult.unreadLinesNote
+**Pulled:** 2026-10-26 — rang, by hand after simplification at `#106`: with `unreadLinesNote` printing a count per file, `TestUnreadNoteNamesLinesAndCaps` finds no `file:line`, lists 0 of 20 lines and no cap, and the agreement report loses its note; restore byte-clean

@@ -4,6 +4,8 @@
 
 **Maintenance:** When you add, change, or retire a file format the tool handles, update this file by hand. Mini-spec's normal anchoring does not catch drift here.
 
+**Every markdown format below shares one constraint:** outside code spans, fences and HTML comments, a `*` or `_` run is bold or italics and nothing else, and a backslash is refused — [markdown-delimiters.md](markdown-delimiters.md). It covers `specs/`, `design/`, the trajectory files and the carves.
+
 ## Design files (`design/`)
 
 | File | Purpose | Owning spec(s) |

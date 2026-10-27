@@ -553,3 +553,14 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Fire alarm:** delete the part-gap left-open block in `reportFinished`. Red: `the --no-resolve report is missing "left open gap O5, named by the part, by decision (--no-resolve)"`
 **Inject:** internal/cli/pending.go:reportFinished
 **Pulled:** 2026-10-08 — rang, by hand after simplification: with the left-open block disabled, `the --no-resolve report is missing "left open gap O5, named by the part, by decision (--no-resolve)"` and the O6 line; restore byte-clean
+
+## Test: add-item refuses a status the delimiter rule refuses, and writes nothing
+**Purpose:** R572
+**Input:** a whole trajectory layer and a carve holding part `#7`; `pending add-item --from carves/x.md#7 --status-file s.md` where `s.md` holds `takes "*.md" files`, then the same call with the glob backquoted
+**Expected:** the first call exits 1; the block names `--status-file` and line 1; the pending file and the backup slot are byte-identical; no item number is consumed. The second call exits 0 and writes the item — the control that shows nothing but the refusal stopped the first, since a fixture missing `CURRENT.md`, or a two-line status that fails the entry's read-back, exits 1 on its own
+**Refs:** crc-CLI.md, crc-Delimiters.md
+**Code:** internal/cli/cli_pending_test.go
+**Alarm:** 42
+**Fire alarm:** check the title and next action but not the status. Red: the item is added with the faux-italic status.
+**Inject:** internal/cli/pending.go:CLI.runAddItem
+**Pulled:** 2026-10-26 — rang, by hand after simplification at `#106`: with the status payload dropped from the check in `runAddItem`, the item is written with the faux-italic status and exits 0. The first pull did not ring this way: the fixture lacked CURRENT.md and DONE.md and used a two-line status, which fails the entry's read-back, so the write-nothing guard passed on its own and only the stderr check caught the injection. The fixture now has the whole layer, a one-line status, and a control run that must write; restore byte-clean

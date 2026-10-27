@@ -47,8 +47,12 @@ type ValidationResult struct {
 	// tail to one unclosed span reports nothing wrong; the line scan says how much of the
 	// file it actually saw. R327
 	ReaderDisagreement []string
-	// Unread is what those readers could not read, per file — coverage, not an issue. R328
-	Unread map[string]int
+	// Unread is every line those readers could not read, with its file, line and reason —
+	// coverage, not an issue. R573
+	Unread []UnreadLine
+	// Delimiters is every markdown delimiter under specs/ and design/ that is not bold or
+	// italics: issues, listed first. R557, R566
+	Delimiters minispecsdom.DelimiterReport
 	// UnreadCode is every code file the harvest could not read, or read only up to a string
 	// or comment left open, with the reason: coverage, not an issue, and never silence. R516
 	UnreadCode []string
@@ -231,6 +235,7 @@ func (v *Validate) Run() (*ValidationResult, error) {
 
 	v.checkAlarmFreshness(result)
 	v.checkReaderAgreement(result)
+	v.checkDelimiters(result)
 	dedupAndSortAll(result)
 	return result, nil
 }
@@ -529,7 +534,8 @@ func (r *ValidationResult) HasIssues() bool {
 		len(r.DuplicateGapIDs) > 0 ||
 		len(r.OrphanCRCNoReqField) > 0 ||
 		len(r.VoidedAlarms) > 0 ||
-		len(r.ReaderDisagreement) > 0
+		len(r.ReaderDisagreement) > 0 ||
+		len(r.Delimiters) > 0
 }
 
 // FormatText returns the issues-only text report. R84, R88
@@ -540,6 +546,8 @@ func (r *ValidationResult) FormatText() string {
 
 	var sb strings.Builder
 	sb.WriteString("issues:\n")
+	// R566 — a misread line is a likely explanation for the findings over the same documents.
+	sb.WriteString(delimiterSection(r.Delimiters))
 	// R327 — listed first, because every finding below it reads through the document
 	// reader alone.
 	if len(r.ReaderDisagreement) > 0 {
@@ -748,25 +756,11 @@ func (r *ValidationResult) unreadCodeNote() string {
 		len(r.UnreadCode), strings.Join(r.UnreadCode, "\n      "))
 }
 
-// unreadLinesNote names the design-document lines the readers could not read, per file.
+// CRC: crc-Validate.md | R573
+// unreadLinesNote names each design-document line the readers could not read.
 func (r *ValidationResult) unreadLinesNote() string {
-	if len(r.Unread) == 0 {
-		return ""
-	}
-	names := make([]string, 0, len(r.Unread))
-	total := 0
-	for name, n := range r.Unread {
-		names = append(names, name)
-		total += n
-	}
-	sort.Strings(names)
-	parts := make([]string, len(names))
-	for i, name := range names {
-		parts[i] = fmt.Sprintf("%s (%d)", name, r.Unread[name])
-	}
-	return fmt.Sprintf("note: %d line(s) were not read — %s. An entry-like line outside the shape,\n"+
-		"      or a group never closed, which takes the rest of its file with it; every check\n"+
-		"      above is blind to what they hold.\n", total, strings.Join(parts, ", "))
+	return unreadNoteText(r.Unread, "an entry-like line outside the shape, or a group never closed, which\n"+
+		"      takes the rest of its file with it; every check above is blind to what they hold:")
 }
 
 var (
@@ -775,7 +769,7 @@ var (
 	gapsHeadRe = regexp.MustCompile(`^## Gaps\s*$`)
 )
 
-// CRC: crc-Validate.md | R327, R328
+// CRC: crc-Validate.md | R327, R573
 // checkReaderAgreement is the second opinion over the design documents the dependency's
 // readers own. The line scan is deliberately naive — a regex over lines, bounded for the
 // gaps section by its heading and the next level-2 heading — so it cannot share the
@@ -786,26 +780,15 @@ var (
 func (v *Validate) checkReaderAgreement(result *ValidationResult) {
 	findings, unread := readerAgreement(v.Project.DesignDir)
 	result.ReaderDisagreement = append(result.ReaderDisagreement, findings...)
-	if len(unread) == 0 {
-		return
-	}
-	if result.Unread == nil {
-		result.Unread = map[string]int{}
-	}
-	for name, n := range unread {
-		result.Unread[name] = n
-	}
+	result.Unread = append(result.Unread, unread...)
 }
 
 // readerAgreement runs the three comparisons over a design directory and returns the
-// findings and the per-file unread counts. Separate from the Validate so a test can run
-// it over a directory with no project.
-func readerAgreement(designDir string) (findings []string, unread map[string]int) {
-	unread = map[string]int{}
-	note := func(name string, n int) {
-		if n > 0 {
-			unread[name] = n
-		}
+// findings and every unread line, named under the design directory. Separate from the
+// Validate so a test can run it over a directory with no project.
+func readerAgreement(designDir string) (findings []string, unread []UnreadLine) {
+	note := func(name string, left []minispecsdom.Unread) {
+		unread = append(unread, unreadLines(filepath.Join(filepath.Base(designDir), name), left)...)
 	}
 	designPath := filepath.Join(designDir, "design.md")
 	if src, err := os.ReadFile(designPath); err == nil {
@@ -816,7 +799,7 @@ func readerAgreement(designDir string) (findings []string, unread map[string]int
 			}
 			byLine := scanIDs(gapsSection(string(src)), gapLineRe)
 			findings = append(findings, disagreements("design.md", "gap", byLine, byReader)...)
-			note("design.md", len(left))
+			note("design.md", left)
 		}
 	}
 	reqPath := filepath.Join(designDir, "requirements.md")
@@ -828,7 +811,7 @@ func readerAgreement(designDir string) (findings []string, unread map[string]int
 			}
 			byLine := scanIDs(strings.Split(string(src), "\n"), reqLineRe)
 			findings = append(findings, disagreements("requirements.md", "requirement", byLine, byReader)...)
-			note("requirements.md", len(left))
+			note("requirements.md", left)
 		}
 	}
 	// Test designs compare entry counts rather than titles: a title is display, and the
@@ -850,7 +833,7 @@ func readerAgreement(designDir string) (findings []string, unread map[string]int
 		if byReader := len(td.Tests()); byReader != byLine {
 			findings = append(findings, fmt.Sprintf("%s: %d test entries by line, %d by the document reader", name, byLine, byReader))
 		}
-		note(name, len(td.Unread()))
+		note(name, td.Unread())
 	}
 	return findings, unread
 }

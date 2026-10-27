@@ -141,6 +141,18 @@ func (c *CLI) runAddItem(repoRoot string, args []string) int {
 		fmt.Fprintln(os.Stderr, "--status (or --status-file) is required: the status sentence sits inside the heading this verb writes, and a tool may decline to write a line but not two thirds of one")
 		return 1
 	}
+	// R572 — refused before anything is written, the backup slot and the next number included.
+	titleSlot := "title"
+	if gave["title-file"] {
+		titleSlot = "--title-file"
+	}
+	if refuseDelimiters(
+		prose{titleSlot, title},
+		prose{slotName("status", gave), statusText},
+		prose{slotName("next-action", gave), nextText},
+	) {
+		return 1
+	}
 	place, err := placeFrom(gave, *nth, *after)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
@@ -233,6 +245,37 @@ func resolveSlot(name string, gaveInline, gaveFile bool, inline, path string) (s
 	return readSlot(path)
 }
 
+// CRC: crc-CLI.md | R572
+// prose is one payload a verb is about to write, named by the flag or argument that carried it.
+type prose struct{ slot, text string }
+
+// CRC: crc-CLI.md | R572
+//
+// refuseDelimiters holds every payload to the delimiter rule before the verb writes anything,
+// and reports whether it refused. A refusal prints the same blocks `validate` would print on its
+// next run, each named by its slot and the payload's own line, so the agent that wrote the text
+// is still in the loop that can fix it.
+func refuseDelimiters(payloads ...prose) bool {
+	var report minispecsdom.DelimiterReport
+	for _, p := range payloads {
+		report.Add(p.slot, minispecsdom.CheckDelimiters(p.text))
+	}
+	if len(report) == 0 {
+		return false
+	}
+	fmt.Fprintln(os.Stderr, "refused, and nothing was written: this prose would be misread once it is in the file.")
+	fmt.Fprint(os.Stderr, report.Text(20)) // the validators' limit too
+	return true
+}
+
+// slotName is the flag that carried a slot: its file form when that was the one given.
+func slotName(name string, gave map[string]bool) string {
+	if gave[name+"-file"] {
+		return "--" + name + "-file"
+	}
+	return "--" + name
+}
+
 // readSlot reads a slot's file. Only the trailing newline a heredoc adds comes off — nothing is
 // trimmed, re-quoted, or normalised, because every other byte is the caller's prose. R254
 func readSlot(path string) (string, error) {
@@ -302,6 +345,9 @@ func (c *CLI) runStart(repoRoot string, args []string) int {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		return 1
 	}
+	if refuseDelimiters(prose{slotName("context", gave), text}) { // R572
+		return 1
+	}
 	started, err := pending.Start(repoRoot, id, text)
 	if err != nil {
 		reportQueueError(repoRoot, err) // R332
@@ -349,6 +395,9 @@ func (c *CLI) runFinish(repoRoot string, args []string) int {
 	slot, err := resolveSlot("discharged", gave["discharged"], gave["discharged-file"], *discharged, *dischargedFile)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
+		return 1
+	}
+	if refuseDelimiters(prose{slotName("body", gave), text}, prose{slotName("discharged", gave), slot}) { // R572
 		return 1
 	}
 	if len(pos) != 1 {

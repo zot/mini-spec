@@ -11,3 +11,14 @@
 **Fire alarm:** print the bare `Tn` again — `fmt.Println(tn)` in place of the sentence — and confirm the retire assertion goes red with `T1` alone on stdout
 **Inject:** internal/cli/cli.go:runUpdate
 **Pulled:** 2026-09-15 — rang again after `runUpdate` gained the `repair-links` dispatch for `#84`, same injection: `TestMintedValuesAreReportedNotReturned` red with the bare `T1` on stdout; restore checksummed clean *Earlier —* 2026-09-13 — rang: `retire stdout = "T1\n", want the sentence`; restore byte-clean by copy
+
+## Test: add-gap refuses a description the delimiter rule refuses, and writes nothing
+**Purpose:** R572
+**Input:** `update add-gap O` with a description holding `"src/**"`; the same with `` `"src/**"` ``
+**Expected:** the first exits 1, prints the block with `description` in place of a file and line 1, and leaves `design.md` byte-identical; the second adds the gap
+**Refs:** crc-CLI.md, crc-Delimiters.md
+**Code:** internal/cli/cli_minted_test.go
+**Alarm:** 2
+**Fire alarm:** run the check after the gap is added rather than before. Red: the refusal prints but `design.md` has changed.
+**Inject:** internal/cli/cli.go:CLI.runUpdate
+**Pulled:** 2026-10-26 — rang, by hand after simplification at `#106`: with the check moved after `AddGap` in `runUpdate`, the refusal exits 1 but `design.md` has changed, in `TestAddGapRefusesAMisreadDescriptionAndWritesNothing`; restore byte-clean

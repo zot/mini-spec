@@ -201,6 +201,13 @@ What stays this tool's is minting: the next `On`, `An`, `Tn` or `Rn` is computed
 the reader returned, retired and resolved numbers counted, and passed in. `retire` is two
 documents in one verb — the head line rewritten in one, the `Tn` gap added in the other.
 
+**Prose these verbs write is held to the delimiter rule first.** `add-gap`'s description,
+`retire`'s reason, `add-req`'s requirement text and `pulled`'s body are checked against
+[markdown-delimiters.md](markdown-delimiters.md) before any reader is asked, and a refusal
+prints that spec's block — the slot, the payload's line, a caret, the reason and the fix — and
+writes nothing. `validate` would refuse the same text on its next run; refusing it at the door
+keeps the agent that wrote it in the loop that can fix it.
+
 **`retire` writes both documents or neither.** Both edits are rendered and read back in memory
 before either file is touched, so a refusal from either reader — or a read-back that fails —
 leaves both files as they were. Only then are they written, `design.md`'s gap first: should
@@ -235,7 +242,7 @@ entry carries a deviation — a doubled field — is refused whole, before any b
 the deviation named; the first run here stopped on exactly one, a `**Code:**` line written
 twice the day before.
 
-## minispec update pulled \<doc\>#\<n\> --body-file \<file\>
+## minispec update pulled `<doc>#<n>` --body-file `<file>`
 
 Records a fire alarm as pulled. Today's date comes from the **system clock**; the body is read
 from a file, byte for byte.
@@ -260,7 +267,7 @@ work names a commit the squash rewrites away.
 with what caveat — that is the reader's judgment, and the one thing a delegate is forbidden to
 send back. The tool supplies the placement, the stamp and the fold.
 
-## minispec update inject \<doc\>#\<n\> \<file:symbol\>[, ...]
+## minispec update inject `<doc>#<n>` `<file:symbol>[, ...]`
 
 Re-sites a fire alarm, and **voids its `**Pulled:**` when the sites resolve to different code.**
 
@@ -288,7 +295,7 @@ proof costs one re-pull, overstating it leaves a date vouching for a function no
 verb stays usable for tidying. An empty site list is refused rather than written — an alarm
 with no site is `unanchored`, a state to record rather than a value to write.
 
-## minispec update finished-carve \<carve\>
+## minispec update finished-carve `<carve>`
 
 Moves a carve from its carve directory to that directory's `done/` and rewrites every link
 the move would break, both directions, in the same act — so a finished carve never enters

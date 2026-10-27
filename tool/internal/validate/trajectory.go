@@ -50,9 +50,13 @@ type TrajectoryIssues struct {
 	UnreachableDocs []string `json:"unreachable_docs,omitempty"`
 	// MissingIDs are numbers below the maximum assigned that appear in no readable entry. R295
 	MissingIDs []int `json:"missing_ids,omitempty"`
-	// Unread is the second coverage dimension: entry-like lines the reader did not recognize,
-	// per file. Every shape-based check above is blind to them by construction. R297
-	Unread map[string]int `json:"unread,omitempty"`
+	// Unread is the second coverage dimension: every entry-like line a reader did not
+	// recognize, with its file, line and reason. Every shape-based check above is blind to
+	// them by construction. R297, R574
+	Unread []UnreadLine `json:"unread,omitempty"`
+	// Delimiters is every markdown delimiter in the trajectory files and the carves that is not
+	// bold or italics: issues, listed ahead of the reference-level findings. R558, R566
+	Delimiters minispecsdom.DelimiterReport `json:"delimiters,omitempty"`
 	// Structure holds findings about a trajectory file's own shape — `CURRENT.md` not
 	// carrying exactly one `## Active`. R296
 	Structure []string `json:"structure,omitempty"`
@@ -78,7 +82,7 @@ type TrajectoryIssues struct {
 func (t *TrajectoryIssues) HasIssues() bool {
 	return len(t.Dangling)+len(t.MissingParts)+len(t.Duplicates)+
 		len(t.Orphans)+len(t.Unmigrated)+len(t.Disagreements)+len(t.MissingIDs)+
-		len(t.Structure)+len(t.Stateless)+len(t.ReaderDisagreement)+len(t.Links) > 0
+		len(t.Structure)+len(t.Stateless)+len(t.ReaderDisagreement)+len(t.Links)+len(t.Delimiters) > 0
 }
 
 // CRC: crc-TrajectoryValidate.md | Seq: seq-validate-trajectory.md#1.2 | R284, R286
@@ -125,6 +129,7 @@ func RunTrajectory(repoRoot string) (*TrajectoryIssues, error) {
 	t.checkStateless(carves)
 	t.countUnreachable(carves)
 	t.countUnread(q, carves)
+	t.checkDelimiters(repoRoot)
 	t.checkLinks(repoRoot, noCarves)
 	t.checkDonePartDocs(repoRoot, q)
 	t.noteLedgerLinks(repoRoot)
@@ -425,24 +430,30 @@ func (t *TrajectoryIssues) checkNumbering(traj parser.TrajectoryScan) {
 	}
 }
 
-// Seq: seq-validate-trajectory.md#2.9 | R297, R302
-// countUnread records what each reader could not recognize, per file: the two queue files,
-// the current file, and every carve.
+// Seq: seq-validate-trajectory.md#2.9 | R297, R574
+// countUnread records every line each reader could not recognize, with its file: the two
+// queue files, the current file, and every carve.
 func (t *TrajectoryIssues) countUnread(q parser.QueueScan, carves parser.CarveScan) {
-	record := func(name string, n int) {
-		if n == 0 {
-			return
-		}
-		if t.Unread == nil {
-			t.Unread = map[string]int{}
-		}
-		t.Unread[name] = n
-	}
-	record(pendingFile, len(q.PendingUnread))
-	record(doneFile, len(q.DoneUnread))
-	record(currentFile, len(q.CurrentUnread))
+	t.Unread = append(t.Unread, unreadLines(pendingFile, q.PendingUnread)...)
+	t.Unread = append(t.Unread, unreadLines(doneFile, q.DoneUnread)...)
+	t.Unread = append(t.Unread, unreadLines(currentFile, q.CurrentUnread)...)
 	for _, c := range carves.Carves {
-		record(c.Path, len(c.Unread))
+		t.Unread = append(t.Unread, unreadLines(c.Path, c.Unread)...)
+	}
+}
+
+// Seq: seq-validate-trajectory.md#2.14 | R558
+// checkDelimiters holds the three trajectory files and every carve to the delimiter rule —
+// `carves/done/` and the private carve directory included, which the carve scan does not
+// enter, since a finished carve is still a file somebody reads.
+func (t *TrajectoryIssues) checkDelimiters(repoRoot string) {
+	for _, name := range []string{pendingFile, currentFile, doneFile} {
+		delimitFile(&t.Delimiters, repoRoot, filepath.Join(repoRoot, name))
+	}
+	for _, dir := range []string{parser.PublicCarvesDir, parser.PrivateCarvesDir} {
+		for _, path := range markdownUnder(filepath.Join(repoRoot, dir)) {
+			delimitFile(&t.Delimiters, repoRoot, path)
+		}
 	}
 }
 
@@ -528,6 +539,9 @@ func (t *TrajectoryIssues) FormatText() string {
 			"phase: validate trajectory OK\n"
 	}
 	var body strings.Builder
+	// R566 — ahead of every finding: a stray `**` that ate a part line is what makes the done
+	// entry claiming that part an orphan, so the refusal explains the finding below it.
+	body.WriteString(delimiterSection(t.Delimiters))
 	for _, sec := range []struct {
 		label string
 		items []string
@@ -573,40 +587,20 @@ func (t *TrajectoryIssues) missingIDLines() []string {
 		return nil
 	}
 	line := idList(t.MissingIDs)
-	if unread := t.unreadTotal(); unread > 0 {
+	if unread := len(t.Unread); unread > 0 {
 		line += fmt.Sprintf("\n      %d entry-like line(s) went unrecognized, which very likely "+
 			"explains these — see the coverage note below", unread)
 	}
 	return []string{line}
 }
 
-func (t *TrajectoryIssues) unreadTotal() int {
-	n := 0
-	for _, v := range t.Unread {
-		n += v
-	}
-	return n
-}
-
-// unreadNote is R297's coverage statement, printed whether or not anything else fired.
+// CRC: crc-TrajectoryValidate.md | R297, R574
+// unreadNote is the coverage statement, each line named, printed whether or not anything else
+// fired.
 func (t *TrajectoryIssues) unreadNote() string {
-	if len(t.Unread) == 0 {
-		return ""
-	}
-	names := make([]string, 0, len(t.Unread))
-	for name := range t.Unread {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	parts := make([]string, len(names))
-	for i, name := range names {
-		parts[i] = fmt.Sprintf("%s (%d)", name, t.Unread[name])
-	}
-	return fmt.Sprintf(
-		"note: %d line(s) were not read — %s. An entry-like line outside the recognized\n"+
-			"      shape, or a bracket group never closed, which takes the rest of its file with it;\n"+
-			"      every shape-based check above is blind to them by construction.\n",
-		t.unreadTotal(), strings.Join(parts, ", "))
+	return unreadNoteText(t.Unread, "an entry-like line outside the recognized shape, or a bracket group never\n"+
+		"      closed, which takes the rest of its file with it; every shape-based check above is\n"+
+		"      blind to them by construction:")
 }
 
 func (t *TrajectoryIssues) unreachableNote() string {

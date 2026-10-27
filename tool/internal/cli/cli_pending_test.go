@@ -403,3 +403,55 @@ func TestReportFinishedNamesThePartsGaps(t *testing.T) {
 		}
 	}
 }
+
+// Test: test-Pending.md | R572
+func TestAddItemRefusesAMisreadStatusAndWritesNothing(t *testing.T) {
+	root := t.TempDir()
+	write := func(path, body string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// The whole layer and a one-line status, so the refusal is the only thing that can stop
+	// the write: a fixture missing CURRENT.md exits 1 for that instead, and a two-line status
+	// fails the entry's read-back, so the guard below would pass on its own.
+	const emptyPending = "# Pending\n\n---\n"
+	pendingPath := filepath.Join(root, "PENDING.md")
+	write(pendingPath, emptyPending)
+	write(filepath.Join(root, "DONE.md"), "# Done\n\n---\n")
+	write(filepath.Join(root, "CURRENT.md"), "# Current\n\n## Active\n")
+	write(filepath.Join(root, "carves", "x.md"), "# Carve: x\n\n## Status\n\n- [ ] **Item 7 — a part to queue.** **OPEN (not queued.)**\n")
+	status := filepath.Join(t.TempDir(), "s.md")
+	write(status, "takes \"*.md\" files\n")
+	var code int
+	errOut := capturingStderr(t, func() {
+		code = (&CLI{}).runAddItem(root, []string{"--from", "carves/x.md#7", "--status-file", status, "a title"})
+	})
+	after, _ := os.ReadFile(pendingPath)
+	if code != 1 || string(after) != emptyPending {
+		t.Fatalf("a refused status must exit 1 and leave the pending file as it was: code %d\n%s", code, after)
+	}
+	defer func() {
+		// The control: the same call with the status backquoted is written.
+		write(status, "takes `*.md` files\n")
+		var ctl string
+		captureStdout(t, func() {
+			ctl = capturingStderr(t, func() {
+				code = (&CLI{}).runAddItem(root, []string{"--from", "carves/x.md#7", "--status-file", status, "a title"})
+			})
+		})
+		if after, _ := os.ReadFile(pendingPath); code != 0 || !strings.Contains(string(after), "a title") {
+			t.Errorf("the fixture cannot tell a refusal from another failure: the clean status exited %d\n%s\n%s", code, after, ctl)
+		}
+	}()
+	if _, err := os.Stat(filepath.Join(root, ".minispec", "backup")); !os.IsNotExist(err) {
+		t.Errorf("a refusal must not touch the backup slot: %v", err)
+	}
+	if !strings.Contains(errOut, "--status-file:1: ") {
+		t.Errorf("the refusal must name the slot and its line:\n%s", errOut)
+	}
+}

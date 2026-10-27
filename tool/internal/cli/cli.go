@@ -676,6 +676,9 @@ func (c *CLI) runUpdate(args []string) int {
 			return 1
 		}
 		desc := strings.Join(args[2:], " ")
+		if refuseDelimiters(prose{"description", desc}) { // R572
+			return 1
+		}
 		id, err := u.AddGap(gapType, desc)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -719,6 +722,9 @@ func (c *CLI) runUpdate(args []string) int {
 		}
 		reason := strings.Join(args[3:], " ")
 		// CRC: crc-Update.md, crc-CLI.md | Seq: seq-update.md | R80, R103, R331
+		if refuseDelimiters(prose{"reason", reason}) { // R572
+			return 1
+		}
 		tn, sources, err := u.Retire(args[1], args[2], reason)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -1055,6 +1061,9 @@ func (c *CLI) runPulled(u *update.Update, args []string) int {
 	body, err := os.ReadFile(*bodyFile)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if refuseDelimiters(prose{"--body-file", string(body)}) { // R572
 		return 1
 	}
 	now := time.Now()
@@ -1824,6 +1833,18 @@ func (c *CLI) runAddReq(u *update.Update, args []string) int {
 			return 1
 		}
 		texts = append(texts, string(body))
+	}
+	// R572 — every requirement is checked before any is minted, so a batch is written whole or not at all.
+	payloads := make([]prose, len(texts))
+	for i, text := range texts {
+		slot := fmt.Sprintf("--req #%d", i+1)
+		if len(files) > 0 {
+			slot = "--req-file " + files[i]
+		}
+		payloads[i] = prose{slot, text}
+	}
+	if refuseDelimiters(payloads...) {
+		return 1
 	}
 	ids, err := u.AddReq(*section, texts)
 	if err != nil {

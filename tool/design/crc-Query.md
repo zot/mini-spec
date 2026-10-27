@@ -37,8 +37,8 @@ Read-only operations that query parsed design data.
   reversed range its low end — and the selection over it: nothing matched is an error naming
   the ask, partly unassigned is not, `--open`/`--closed` never claim a permanent gap, both
   flags mean every checkbox, document order always (R317, R318, R319, R320, R321, R322)
-- Migrations(): list specs/migrations/*.md (non-recursive, excludes complete/)
-- UnindexedSpecs(): list specs/*.md not referenced in specs/index.md (exact .md-token match; all specs when index absent)
+- Migrations(): list `specs/migrations/*.md` (non-recursive, excludes complete/)
+- UnindexedSpecs(): list `specs/*.md` not referenced in specs/index.md (exact .md-token match; all specs when index absent)
 - Traceability(path): check one code file through the harvest (`HarvestFile`); a file it
   cannot read reports the reason rather than a missing comment (R519)
 - TraceabilityAll(): the harvest over every code file in Artifacts, its unread list included

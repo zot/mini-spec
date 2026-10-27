@@ -218,6 +218,11 @@ does: **a backtick inside a shell argument is command substitution**, and when i
 text is simply *gone* from what the tool receives, with nothing reporting it. Prose destined
 for a document this tool parses is exactly the payload that must not travel on a command line.
 
+**Every prose slot is held to the delimiter rule** of
+[markdown-delimiters.md](markdown-delimiters.md) — here and in `start`'s context and
+`finish`'s body and discharged text. A refusal prints that spec's block, naming the slot and
+the payload's line, and nothing is written.
+
 **The title is plain text, and the verb supplies the emphasis.** A title wrapped end to end in
 `**…**` is refused, naming the repair. The wrap was unconditional, so an already-emphasised
 title came out as `****…**` — malformed markdown, from valid input, with no complaint; measured
@@ -286,7 +291,7 @@ entry is refused**, the way `--from` refuses an unresolvable part and by the sam
 `--nth N` outside `1 … entries+1` is refused rather than clamped**, because a clamp is a silent
 reinterpretation of an instruction the caller was specific about.
 
-***`--after` addresses by item ID; `--nth` addresses by position***, and this project's standing
+**`--after` addresses by item ID; `--nth` addresses by position**, and this project's standing
 rule is that IDs are addresses and positions are not. `--nth` survives it only because the
 position is **consumed in the same invocation that states it** and is never stored. So
 **`--after` is the safer form and `--nth` is the convenience** — said here so the wrong one does

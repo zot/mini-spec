@@ -2,6 +2,7 @@
 package validate
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -110,5 +111,52 @@ func TestValidateReportsCodeFilesItCouldNotRead(t *testing.T) {
 	}
 	if out := result.FormatText(); !strings.Contains(out, "2 code file(s) were not read") {
 		t.Errorf("the note is missing from the output:\n%s", out)
+	}
+}
+
+// Test: test-Validate.md | R557, R566, R570
+func TestValidateRefusesDelimitersFirst(t *testing.T) {
+	root := t.TempDir()
+	design := filepath.Join(root, "design")
+	write := func(path, body string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(filepath.Join(root, "specs", "a.md"), "# A\n\npattern=\"src/**\" x\n")
+	write(filepath.Join(design, "requirements.md"), "# Requirements\n\n## Feature: f\n**Source:** specs/a.md\n\n- **R1:** a thing\n")
+	write(filepath.Join(design, "design.md"), "# Design\n\n## Artifacts\n\n- [ ] crc-A.md\n\n## Gaps\n")
+	write(filepath.Join(design, "crc-A.md"), "# A\n\nno requirements field\n")
+	v := New(&project.Project{RootPath: root, DesignDir: design, SrcDir: filepath.Join(root, "src"), Config: project.DefaultConfig()})
+	result, err := v.Run()
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := result.FormatText()
+	if !result.HasIssues() || !strings.HasPrefix(out, "issues:\n  markdown delimiters:\n    specs/a.md:3: ") {
+		t.Fatalf("the spec's glob must be the first issue:\n%s", out)
+	}
+	if !strings.Contains(out, "crc-A.md") {
+		t.Errorf("the other issues must still be reported:\n%s", out)
+	}
+
+	var many strings.Builder
+	for i := 0; i < 25; i++ {
+		fmt.Fprintf(&many, "line %d has foo*bar here\n\n", i)
+	}
+	write(filepath.Join(design, "notes-big.md"), many.String())
+	result, err = v.Run()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Delimiters) != 26 {
+		t.Errorf("want every refusal in the result, got %d", len(result.Delimiters))
+	}
+	if out := result.FormatText(); !strings.Contains(out, "… 6 more refusals on 6 lines in 2 files; fix these and run again.") {
+		t.Errorf("the report must cap at 20 lines and count the rest:\n%s", out)
 	}
 }

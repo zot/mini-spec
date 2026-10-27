@@ -211,3 +211,25 @@ open part citing a live item, which is now part of alarm 6's case.
 **Fire alarm:** file the ledger's missing part document as a finding rather than a note. Red: four findings where three are expected, and the note is gone.
 **Inject:** internal/validate/trajectory.go:TrajectoryIssues.noteLedgerLinks
 **Pulled:** 2026-09-16 — rang, by hand after the simplification pass, with the missing part document filed as a finding: four findings where three are expected, the note gone, and the no-git case red on the finding too; restore checksummed clean
+
+## Test: a stray bold in a carve is reported ahead of the orphan it causes
+**Purpose:** R558, R566
+**Input:** a carve whose status block carries `pattern="src/**"` on a part line, a done entry naming a part no carve records, and a finished carve under `carves/done/` holding `foo*bar*`
+**Expected:** refusals in both the live and the finished carve; the delimiter section is printed before the orphans section
+**Refs:** crc-TrajectoryValidate.md, crc-Delimiters.md, seq-validate-trajectory.md#2.14
+**Code:** internal/validate/trajectory_test.go
+**Alarm:** 19
+**Fire alarm:** print the delimiter section after the reference-level findings. Red: `orphans:` appears before `markdown delimiters:`.
+**Inject:** internal/validate/trajectory.go:TrajectoryIssues.FormatText
+**Pulled:** 2026-10-26 — rang, by hand after simplification at `#106`: with the delimiter section moved after the findings in `FormatText`, `the delimiter section must come before the orphans`; restore byte-clean
+
+## Test: the trajectory unread note names each line, and JSON carries the list
+**Purpose:** R574
+**Input:** a done file with two column-0 bullets that open no bold, at lines 5 and 6
+**Expected:** the note names `DONE.md:5` and `DONE.md:6` with their text; under `--json` `unread` is a list of two objects with file, line and text. The cap is the shared formatter's, tested in `test-Validate.md`
+**Refs:** crc-TrajectoryValidate.md, seq-validate-trajectory.md#2.9
+**Code:** internal/validate/trajectory_test.go
+**Alarm:** 20
+**Fire alarm:** record only a count per file. Red: no `DONE.md:5` in the note, and `unread` is an object of counts.
+**Inject:** internal/validate/trajectory.go:TrajectoryIssues.countUnread
+**Pulled:** 2026-10-26 — rang, by hand after simplification at `#106`: with `countUnread` recording one entry per file holding its count, the note names neither `DONE.md:5` nor the second file, and the list is `[{File:DONE.md Line:0 Text:2}]` rather than two lines. The JSON stayed a list, so this injection cannot show an object of counts; restore byte-clean

@@ -284,7 +284,7 @@ func TestUnrecognizedEntryLinesAreCounted(t *testing.T) {
 			"- **2026-08-16 — #4: also recognized.** (`ccc`)\n" +
 			"- 2026-07-15 — **the older shape, date outside the bold (#3)** (`bbb`)\n",
 	})
-	if got.Unread["DONE.md"] != 1 || got.Unread["PENDING.md"] != 1 {
+	if unreadIn(got.Unread, "DONE.md") != 1 || unreadIn(got.Unread, "PENDING.md") != 1 {
 		t.Fatalf("Unread = %v, want one per file", got.Unread)
 	}
 
@@ -461,11 +461,11 @@ func TestCurrentFileAndCarveUnreadAreCounted(t *testing.T) {
 		"CURRENT.md":  "# Current\n\n---\n\n## Active\n\n#2 — live.\n\n```\nnever closed\n",
 		"carves/x.md": "# Carve: x\n\n## Status\n\n- [ ] **Item 1 — live.** **OPEN (#2.)**\n\n## Item 1\n\n`never closed\n",
 	})
-	if got.Unread["CURRENT.md"] != 1 || got.Unread["carves/x.md"] != 1 {
+	if unreadIn(got.Unread, "CURRENT.md") != 1 || unreadIn(got.Unread, "carves/x.md") != 1 {
 		t.Fatalf("Unread = %v, want one for the current file and one for the carve", got.Unread)
 	}
 	out := got.FormatText()
-	if !strings.Contains(out, "CURRENT.md (1)") || !strings.Contains(out, "carves/x.md (1)") {
+	if !strings.Contains(out, "      CURRENT.md:9  ") || !strings.Contains(out, "      carves/x.md:9  ") {
 		t.Errorf("the note does not name both files:\n%s", out)
 	}
 }
@@ -523,5 +523,66 @@ func TestLinksACloneCannotFollowFailThePhase(t *testing.T) {
 	}
 	if !strings.Contains(plain.FormatText(), "note: links") {
 		t.Errorf("the note is not printed:\n%s", plain.FormatText())
+	}
+}
+
+// unreadIn is how many unread lines name file.
+func unreadIn(lines []UnreadLine, file string) int {
+	n := 0
+	for _, u := range lines {
+		if u.File == file {
+			n++
+		}
+	}
+	return n
+}
+
+// Test: test-TrajectoryValidate.md | R558, R566
+// A refusal in a live carve and one in a finished carve, beside an orphan: the refusals print
+// first, because a stray `**` that ate a part line is what makes its done entry an orphan.
+func TestDelimitersAreReportedAheadOfTheOrphanTheyCause(t *testing.T) {
+	got := run(t, map[string]string{
+		"PENDING.md": "# Pending\n\n## 6. **live**. Active.\n",
+		"DONE.md": "# Done\n\n" +
+			"- **2026-08-16 — #9: a thing.** Part `carves/x.md#42`.\n",
+		"carves/x.md": "# Carve: x\n\n## Status\n\n" +
+			"- [ ] **Item 4 — takes pattern=\"src/**\" now.** **OPEN (#6.)**\n",
+		"carves/done/y.md": "# Carve: y\n\nfoo*bar* was the shape.\n",
+	})
+	files := map[string]bool{}
+	for _, r := range got.Delimiters {
+		files[r.File] = true
+	}
+	if !files["carves/x.md"] || !files[filepath.Join("carves", "done", "y.md")] {
+		t.Fatalf("want refusals in the live and the finished carve, got %v", files)
+	}
+	out := got.FormatText()
+	d, o := strings.Index(out, "  markdown delimiters:\n"), strings.Index(out, "  orphans:\n")
+	if d < 0 || o < 0 || d > o {
+		t.Errorf("the delimiter section must come before the orphans:\n%s", out)
+	}
+}
+
+// Test: test-TrajectoryValidate.md | R574
+func TestTrajectoryUnreadNoteNamesEachLine(t *testing.T) {
+	got := run(t, map[string]string{
+		"DONE.md": "# Done\n\n- **2026-08-16 — #1: one.** Body.\n\n- not an entry\n- nor this\n",
+	})
+	if unreadIn(got.Unread, doneFile) != 2 || got.Unread[0].Line != 5 || got.Unread[1].Line != 6 {
+		t.Fatalf("want DONE.md:5 and DONE.md:6 unread, got %+v", got.Unread)
+	}
+	out := got.FormatText()
+	if !strings.Contains(out, "      DONE.md:5  - not an entry\n") || !strings.Contains(out, "      DONE.md:6  - nor this\n") {
+		t.Errorf("the note must name each line with its text:\n%s", out)
+	}
+	b, err := json.Marshal(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var back struct {
+		Unread []UnreadLine `json:"unread"`
+	}
+	if err := json.Unmarshal(b, &back); err != nil || len(back.Unread) != 2 || back.Unread[0].File != doneFile {
+		t.Errorf("under --json, unread is the list of lines: %v %s", err, b)
 	}
 }

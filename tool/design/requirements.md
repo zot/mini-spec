@@ -82,15 +82,16 @@
 - **R30:** Validation output shows what was found (not just pass/fail)
 - **R31:** Exit code 0 if no issues, 1 if issues found
 - **R327:** **The two readers of every design document `minispecsdom` owns must agree, and this check is the second opinion**: for the Gaps section, requirements.md and every test design, an independent line scan — a regex over lines, bounded for the gaps section by its heading and the next level-2 heading, built on nothing the reader is built on — is compared with what the reader returned, IDs for gaps and requirements and entry counts for test designs, and every difference is a finding listed first, because every check below it reads through the document reader alone. A reader that lost a file's tail to one unclosed span agrees with itself forever; only a scan that shares none of its blind spots can say how much of the file it actually saw
-- **R328:** `validate` prints what the design-document readers could not read — an entry-like line outside the shape, a group never closed — as a **coverage note** naming each file and its count, whether or not anything else fired, because a reader takes silence about coverage as a claim of completeness; it is never an issue in itself
+- **~~R328:~~** (Retired T33 — see R573) `validate` prints what the design-document readers could not read — an entry-like line outside the shape, a group never closed — as a **coverage note** naming each file and its count, whether or not anything else fired, because a reader takes silence about coverage as a claim of completeness; it is never an issue in itself
 - **R516:** `validate` lists every code file the harvest could not read in its coverage note, with the reason, beside the design documents' unread lines.
 - **R532:** A CRC card's `**Requirements:**` field is read through the requirement-list grammar traceability comments use: each `Rn` and every member of a range written `R5-8` or `R5-R8` is a reference, so coverage and the unknown-reference check see the members; text in the field that is not a ref is kept as tokens and reported as unknown references, never dropped.
+- **R573:** `validate` prints what the design-document readers could not read, an entry-like line outside the shape or a group never closed, as a coverage note naming each line as `file:line` with the reader's reason or the line's text, whether or not anything else fired, and never as an issue in itself; at most 20 lines, then how many more in how many files, and `--json` lists every one
 
 ## Feature: Configuration
 **Source:** specs/config.md
 
 - **R32:** Design-root detection walks up to find the design/ directory
-- **R33:** Default paths: design/, src/, crc-*.md, seq-*.md
+- **R33:** Default paths: design/, src/, `crc-*.md`, `seq-*.md`
 - **R34:** Optional `.minispec.toml` config file in a **design root**, for overrides
 - **R35:** CLI flags: --design-dir, --src-dir, --quiet, --json
 - **R36:** JSON output mode for tooling integration
@@ -483,7 +484,7 @@
 - **R295:** Item numbers appearing in **no readable entry** are reported: an ID is assigned at creation, so every number from 1 to the maximum assigned should be accounted for, the maximum read from both files (R190). When R297 also fires the report names the unread count beside the gaps, because it very likely explains them. An unrecognized entry holding the *highest* ID leaves no gap, so only R297 can see it
 - **R296:** `CURRENT.md` carries **exactly one `## Active`**, reported before the reference-level findings; both the missing heading and a duplicated one are findings, through the same reader and repair text the write path uses (R250). A missing current file is not this finding
 - **R297:** **Entry-like lines the readers did not recognize** are reported as *coverage*, per file, from `minispecsdom`'s `Unread()` on both queue files — printed whether or not anything else fired, and never an issue in themselves. Every shape-based check is blind by construction to a line outside the shape
-- **R302:** The unread coverage note counts per file across **every document a reader touched** — the two queue files, the current file, and each carve — so a bracket group never closed in any of them is named at that file, at its opener's line
+- **~~R302:~~** (Retired T34 — see R574) The unread coverage note counts per file across **every document a reader touched** — the two queue files, the current file, and each carve — so a bracket group never closed in any of them is named at that file, at its opener's line
 - **R298:** A **status-block line the reader could not read as a part and lists as deviating** (`Stateless()` with deviations) is an issue, named with file, line and reason, and listed first because every other check reads through the parse it reports on; a checkbox-less `SPLIT` or `MOVED` parent carries no deviation and is not one. The August tree's independent flat-scan cross-check of the status block is not carried — see gap `O18`
 - **R299:** `validate trajectory` writes markdown to stdout, honours the global `--json` flag with one key convention, and exits 0 when consistent and 1 when it finds issues
 - **R300:** **The two readers of the queue files must agree, and this check is the second opinion.** `ScanTrajectory` reads item IDs line by line; `minispecsdom`'s document readers return entries. Every ID one saw and the other did not is a finding, listed first, per file. Measured 2026-09-05 on this repository: the line scan read 58 IDs from the done file and the document reader returned 17 entries with nothing unread — one unclosed backtick in an entry body absorbed the remaining 41 entries — and every check downstream reported four landed parts as orphans. A check that reads through one parser cannot see what that parser swallowed
@@ -492,6 +493,7 @@
 - **R487:** Outside a git working tree the link check reports that it could not classify, as a note, and the trajectory checks still run; it never reads clean over links it could not see.
 - **R491:** `validate trajectory` classifies every markdown link in every markdown file git tracks under the repository root as `query links` does; `ignored`, `missing` and `outside` links fail the phase, each reported with the citing file, line, link as written and class; untracked and ignored documents, the trajectory ledgers among them, are not checked.
 - **R499:** `validate trajectory` reports a done entry whose `Part` pointer — a code span ending in `.md` before its `#` — names a document that does not exist, and the trajectory files' unresolvable links, as notes beside the findings, never failures: the ledger is private, and entries naming documents dropped at a restart or belonging to another project are history nobody will repair.
+- **R574:** The unread coverage note of `validate trajectory` names each line as `file:line` with the reader's reason or the line's text, across every document a reader touched (the two queue files, the current file and each carve); at most 20 lines, then how many more in how many files, and `--json` lists every one
 
 ## Feature: traceability comment
 **Source:** specs/traceability-comment.md
@@ -873,4 +875,23 @@
 - **R475:** The report names the move, each rewrite per file with old and new destination, each link left, and the counts of rewritten and left, zeros included; the verb resolves at the repository root and needs no design root.
 - **R490:** Every link in the incoming population — every markdown file git tracks under the repository root, the moved carve excluded — that resolves to the carve is rewritten to reach it at its new path, fragment kept; an untracked or ignored document is outside the population, private by the same rule that makes a tracked one public.
 - **R498:** `finished-carve` rewrites both kinds of reference to the moved carve — links through `SetDest` and pointers through `SetPointerDoc`, keys kept — so that it rewrites exactly what `query refs --to <carve>` listed before the move.
+
+## Feature: markdown delimiters
+**Source:** specs/markdown-delimiters.md
+- **R557:** `validate` holds every markdown file under the design root's `specs/` and `design/` to the delimiter rule, parsed or not; text inside a code span, a fenced block or an HTML comment is exempt
+- **R558:** `validate trajectory` holds the pending, current and done files and every carve, `done/` included, to the delimiter rule, with the same exemptions
+- **R559:** A run is a maximal sequence of `*` or `_` characters; a list bullet (a `*` beginning its line after indentation, followed by a space) and a thematic break (a line of three or more of one marker, spaces allowed between) are not runs, and neither is a run of `_` with a letter or digit on both sides, which no reader treats as emphasis (Bill, 2026-10-26: refusing it refused the tool's own `**Code:**` paths)
+- **R560:** A run of more than two characters, or one mixing `*` and `_`, is refused
+- **R561:** A run is opener-shaped when the character before it is a space, a tab, `(`, `[`, `~` or a dash, or it begins its line, and the character after it is neither whitespace nor the line end
+- **R562:** A run is closer-shaped when the character before it is neither whitespace nor the line start, and the character after it is a space, a tab, `~`, a dash or one of `. , ; : ! ? ) ]`, or it ends its line; punctuation after a closer must itself be followed by whitespace, the line end or more of that punctuation, so `**x**.md` and `"*.md"` are not closers
+- **R563:** A run that is neither opener-shaped nor closer-shaped is refused, so a quote, `/`, `\`, a letter, a digit or `]` on a run's outer side refuses it; a refused `*` with a letter or digit on both sides is of kind `intraword`
+- **R564:** Every run the shape rule allows pairs with a run of the same marker and length in the same paragraph; one that pairs with nothing is refused
+- **R565:** A backslash outside a code span, a fenced block or an HTML comment is refused, in every file the rule covers
+- **R566:** Each refusal is an issue, so the command exits 1; refusals are listed under their own heading, ahead of the other findings over the same documents
+- **R567:** Each line holding refusals is reported as one block: the `file:line`, the line itself (a window reaching 40 runes either side of its refused runs when it is longer than 100), a caret under every refused run, one reason per run naming the characters on either side, and one fix line
+- **R568:** The fix line shows the rewritten text, the smallest whitespace-delimited token holding the run wrapped in backticks; where wrapping is not the repair, it says what to do instead
+- **R569:** The reason is one sentence per kind of refusal: intraword, a bad neighbour, too long or mixed, unpaired, a backslash
+- **R570:** At most 20 blocks are printed per run, in file and line order, followed by one line giving how many more refusals, on how many lines, in how many files, and telling the reader to fix these and run again
+- **R571:** Under `--json` every refusal is listed, uncapped, with its file, line, column, run, kind and fix
+- **R572:** Every verb that writes prose into a file the rule covers refuses a payload the rule refuses before anything is written, printing the same block naming the slot and the payload's line: `pending add-item`, `start` and `finish`, and `update pulled`, `add-gap`, `retire` and `add-req`
 

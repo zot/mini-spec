@@ -1,5 +1,5 @@
 # Validate
-**Requirements:** R24, R25, R26, R27, R28, R29, R30, R31, R3, R40, R41, R42, R43, R63, R64, R65, R66, R68, R69, R70, R72, R76, R78, R84, R85, R86, R88, R90, R91, R92, R93, R97, R98, R99, R100, R101, R179, R183, R184, R188, R327, R328, R516
+**Requirements:** R3, R24-31, R40-43, R63-66, R68-70, R72, R76, R78, R84-86, R88, R90-93, R97-101, R179, R183, R184, R188, R327, R516, R557, R566, R573
 
 Runs structural validations and reports findings.
 
@@ -30,13 +30,19 @@ Runs structural validations and reports findings.
 - checkReaderAgreement(): the second opinion over the gaps section, requirements.md and every
   test design — an independent line scan against the reader's entries, IDs for the first two
   and entry counts for the third, findings listed first, consecutive IDs collapsed to ranges;
-  the readers' unread lines counted per file as a coverage note (R327, R328)
+  the readers' unread lines as a coverage note naming each `file:line` with the reader's
+  reason, at most 20 then how many more, `--json` every one (R327, R573)
+- checkDelimiters(): run [Delimiters](crc-Delimiters.md) over every markdown file under
+  `specs/` and `design/`, recursively, parsed by a reader or not (R557). Each refusal is an
+  issue, under its own `markdown delimiters:` heading ahead of every other issue, since a
+  misread line is a likely explanation for them; the block report capped at 20 (R566)
 - FormatText(): emit issues-only output with Rn ranges, deduplicated; on success a single `phase: validate OK` line
 
 ## Collaborators
 - Project: to locate files
 - Parser: to parse and extract data
 - Query: to compute coverage for reporting
+- Delimiters: the delimiter rule over each markdown file
 - os: to check file existence
 
 ## Sequences

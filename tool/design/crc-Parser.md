@@ -11,8 +11,8 @@ Parses mini-spec design file formats into structured data.
 - CodeFile: {Path, Checked bool, Line int}
 - Gap: {ID, Type, Description, Resolved bool, HasCheckbox bool, Line int}
 - SeqRef: {File string, Fragment string} — Fragment is "" for file-only refs
-- SeqDoc: {Path string, Items map[string]int (id -> line), Ks []int, Trees map[int]*SeqNode}
-- SeqNode: {ID string, Children []*SeqNode}
+- SeqDoc: `{Path string, Items map[string]int (id -> line), Ks []int, Trees map[int]*SeqNode}`
+- SeqNode: `{ID string, Children []*SeqNode}`
 
 ## Does
 - ParseTestDoc(path), ParseTestDocReport(path): the fire alarms a test design records, read
@@ -22,7 +22,7 @@ Parses mini-spec design file formats into structured data.
   - Accepts strikethrough retired form `- **~~Rn:~~** (Retired Tk — see Rxxx) <text>`; sets Retired flag
   - Splits comma-separated paths on `**Source:**` line into Sources []string
 - ScanSourceLineIssues(path): re-scan requirements.md for lines that look like Source markers but don't match the canonical `**Source:** ...` pattern -> []SourceLineIssue
-- ParseCRCCard(path): parse crc-*.md -> CRCCard. The `**Requirements:**` field is read
+- ParseCRCCard(path): parse `crc-*.md` -> CRCCard. The `**Requirements:**` field is read
   through `RequirementsField`, then each ref as an `Rn` followed by the field's non-refs (R532)
 - RequirementsField(field): the one reading of a Requirements field, shared with Update's
   rewrite. `sdom.ParseRequirementList` reads the head; each comma token after it that is itself
