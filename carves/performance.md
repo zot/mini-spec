@@ -1,7 +1,5 @@
 # Carve: performance — a routine check that costs a coffee break
 
-> **DRAFT (Daneel, 2026-10-30) — for Bill to edit before its first part is worked.**
-
 @ark-request-ref: minispec-profiling
 
 On a large corpus the tool's routine checks are slow enough to stall the loop that runs them.
@@ -28,7 +26,7 @@ path** — the census is already on `sdom` — and is not expected to change ark
 
 ## Status
 
-- [ ] **Item 1 — the census parses each file once per run, not once per site.** **OPEN (not queued.)**
+- [x] ~~**Item 1 — the census parses each file once per run, not once per site.**~~ **LANDED (2026-10-30 — `#109`.)**
 - [ ] **Item 2 — profile `phase implementation` and `phase requirements` on ark.** **OPEN (not queued.)**
 - [ ] **Item 3 — a `--timing` line per stage on stderr.** **OPEN (not queued.)**
 - [ ] **Item 4 — the cost of one `sdom` Go parse.** **OPEN (not queued.)** Likely a request to `simple-dom` rather than work here.
@@ -45,6 +43,22 @@ second copy of a file the cache already holds. HEAD's text is immutable and cann
 which makes the census the trivial case; the rule is for the working-tree parses Item 1 touches
 and for any cache over documents the `update` and `pending` verbs write.
 
+**DECIDED (Bill, 2026-10-30): the census indexes HEAD only; working-tree reads stay uncached until
+a cache that writers share earns its place.** The tool writes files all over — checkboxes,
+references, gaps, the trajectory, and traceability comments in code once ref rewriting lands — so
+an index over the working tree would go stale inside one run the moment a verb wrote the file it
+covers. HEAD cannot be written, so its index is safe by construction, and it is where the cost is:
+`siteRange` reads HEAD's copy. `DiskRange` serves `update inject` alone and the `n == 0` branch of
+`siteRange` is rare, so leaving them uncached costs little and cannot go stale. When a working-tree
+cache is wanted, it holds the one `Doc` per the decision above, and Item 1's index is not a
+precedent for a copy.
+
+*Where a shared cache pays (Bill, 2026-10-30):* this is a short-lived CLI, so a cache buys in
+proportion to how many questions one run asks of one file — the census asks dozens, and so would
+other queries over code. A "fixup traceability" operation, if one is made, is the clearest case:
+it reads every traceability comment in a file and rewrites some, which makes it the first writer
+of code files and the natural home for the shared-`Doc` cache, reads and writes through one parse.
+
 ## Item 1
 
 `Git.headFile` caches each file's text at HEAD per invocation (R308), but `siteExtent`
@@ -58,12 +72,12 @@ whole-file parses of two files.
 The repair: parse once per file and keep an index of every declaration's extent and how many
 declarations answer to each name, so each site is a lookup. R308's wording ("the range is
 computed once per site over the same bytes") describes caching the bytes and will need
-rewriting with it. `DiskRange` and the n == 0 branch of `siteRange` parse the working-tree copy,
-which wants the same treatment keyed separately from HEAD's.
+rewriting with it. *Superseded (Bill, 2026-10-30):* the working-tree parses behind `DiskRange` and
+the n == 0 branch of `siteRange` stay uncached — see Decisions.
 
-**Expected, not measured:** the census falls to one parse per distinct file and most of the
-collector's share goes with it, putting ark's `validate` near a minute. Re-time on ark after
-landing; the number in this paragraph is a guess until then.
+**Measured on landing (2026-10-30, ark's corpus, read-only):** `validate` went from 3m03s wall
+(3m34s user) on the installed 4.0.1 to **45s wall (38s user)**, with byte-identical output. The
+estimate written here beforehand was "near a minute"; it is superseded by the measurement.
 
 **Fire alarm wanted:** the property is a parse count, invisible when violated — a regressed
 cache is merely slower. The test should count parses over a fixture with several sites in one

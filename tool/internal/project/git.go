@@ -61,6 +61,10 @@ type Git struct {
 	isRepo bool
 	// head caches each file as committed at HEAD, nil for a path HEAD does not hold. R308
 	head map[string]*string
+	// heads indexes each HEAD copy's declarations, parsed once per file; built counts the
+	// parses, which is what keeps a census from paying one per site. R576
+	heads map[string]declIndex
+	built int
 }
 
 // NewGit returns a Git answering about the given directory.
@@ -264,7 +268,7 @@ func (g *Git) siteRange(file, symbol string) (start, end int, err error) {
 	if !ok {
 		return 0, 0, ErrNoHistory
 	}
-	start, end, n := siteExtent(head, symbol)
+	start, end, n := g.headIndex(file, head).lookup(symbol)
 	switch {
 	case n > 1:
 		// R307 — counted before the extent is trusted, because the extent cannot report
@@ -285,10 +289,28 @@ func (g *Git) siteRange(file, symbol string) (start, end int, err error) {
 	return start, end, nil
 }
 
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.1 | R576
+// headIndex is HEAD's copy of file indexed once per invocation, so every site in the file is a
+// lookup. Only HEAD: nothing writes to a commit, so this index cannot go stale under a verb
+// that writes the working tree.
+func (g *Git) headIndex(file, head string) declIndex {
+	if ix, seen := g.heads[file]; seen {
+		return ix
+	}
+	if g.heads == nil {
+		g.heads = map[string]declIndex{}
+	}
+	ix := indexDecls(head)
+	g.heads[file] = ix
+	g.built++
+	return ix
+}
+
 // R308
 // headFile is the file's content as committed at HEAD, cached per file for one
-// invocation: a census asks about many sites in one file, and the range is computed
-// once per site over the same bytes. False when HEAD holds no such path.
+// invocation: a census asks about many sites in one file. The bytes are read once here and
+// parsed once by headIndex, so each site is a lookup (R576). False when HEAD holds no such
+// path.
 func (g *Git) headFile(file string) (string, bool) {
 	if g.head == nil {
 		g.head = map[string]*string{}

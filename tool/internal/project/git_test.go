@@ -668,3 +668,35 @@ func TestChangesSinceSnapshotReportsAllThreeCategories(t *testing.T) {
 		t.Errorf("the report touched the index or the tree:\n%s", out)
 	}
 }
+
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.1 | R576
+// Every site in a file is a lookup into one parse of HEAD's copy, however it is asked about.
+// The property is invisible when violated — a census that parses per site is merely slow — so
+// the count is asserted directly. Measured on ark 2026-10-29: per-site parsing was 64% of
+// validate.
+func TestHeadCopyIsParsedOncePerFile(t *testing.T) {
+	dir := newRepo(t)
+	write(t, dir, "x.go", "package p\n\ntype A struct{}\n\nfunc (a A) Run() {}\n\nfunc one() {}\n\nfunc two() {}\n")
+	write(t, dir, "y.go", "package p\n\nfunc three() {}\n")
+	run := dated(t, dir)
+	run(nil, "add", "x.go", "y.go")
+	run(nil, "commit", "-qm", "x")
+	g := NewGit(dir)
+	for _, sym := range []string{"A.Run", "one", "two"} {
+		if err := g.SiteResolves("x.go", sym); err != nil {
+			t.Fatalf("SiteResolves(x.go, %s): %v", sym, err)
+		}
+		if _, err := g.LastChanged("x.go", sym); err != nil {
+			t.Fatalf("LastChanged(x.go, %s): %v", sym, err)
+		}
+	}
+	if g.built != 1 {
+		t.Errorf("six questions about three sites in x.go built %d indexes, want 1 — HEAD's copy is being parsed per site", g.built)
+	}
+	if err := g.SiteResolves("y.go", "three"); err != nil {
+		t.Fatal(err)
+	}
+	if g.built != 2 {
+		t.Errorf("a second file built %d indexes in all, want 2", g.built)
+	}
+}

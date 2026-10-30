@@ -168,6 +168,15 @@ that has since been rewritten is void, and nothing about a green suite says so.
   at its own line, and **no comment in the range** — not the successor's, and not the
   declaration's own, which old-sdom measured wrong when three verified alarms went
   stale over traceability lines rewritten inside their doc blocks.
+- **HEAD's copy of a file is parsed once per run, however many sites name it.** Its
+  declarations are indexed once — each name's extent and how many declarations answer to
+  it — and every site in that file is a lookup, whether the census is dating it, checking
+  that it resolves, or both. Parsing once per site was 64% of `validate` on ark's corpus
+  (measured 2026-10-29: 2m48s, with two files holding 65 sites between them parsed about
+  130 times). **Only HEAD is indexed.** Nothing writes to a commit, so its index cannot go
+  stale; the working-tree copy is parsed each time it is asked about, because the tool
+  writes files during a run and an index the writers bypassed would answer about text that
+  no longer exists.
 - **A method is named by its receiver — `Type.Method` — and that form resolves to
   exactly that method's declaration.** Three `Parse` methods on three types are one
   symbol to a bare name; the receiver is the only spelling that can tell them apart, and

@@ -342,6 +342,7 @@
 - **R202:** A brief closes with the evidence contract — return the command, its output before the injection, the diff applied, the output after, and the diff after restoring, and never a verdict on whether the alarm rang — and carries no protocol, which belongs to the agent definition that runs it
 - **R203:** A brief is emitted for **every** alarm the filters selected, and where the material for one of its parts is missing — no `**Inject:**` sites, no Artifacts row for the document — it states the absence in place of that part rather than dropping the line, so the brief count never disagrees with the census
 - **R204:** `--brief` is an output form and `--unverified` a filter, so the two compose; under `--json` the brief is a field on each assessment rather than a separate output
+- **R576:** HEAD's copy of a file is **parsed once per invocation**, its declarations indexed by name with each extent and the count answering to it, so every site in that file — dated, or only checked to resolve — is a lookup. **Only HEAD is indexed**: the working-tree copy is parsed each time it is asked about, because the tool writes files during a run and an index its writers bypassed would answer about text that no longer exists
 
 ## Feature: Next Free Identifier
 **Source:** specs/queries.md

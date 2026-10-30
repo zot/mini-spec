@@ -1,6 +1,6 @@
 # Sequence: Fire alarm freshness — assessing a recorded proof
 
-**Requirements:** R178, R179, R180, R181, R182, R183, R184, R185, R187, R199, R200, R202, R203, R204, R303, R305, R307, R308, R309
+**Requirements:** R178-185, R187, R199, R200, R202-204, R303, R305, R307-309, R576
 
 Three diagrams: assessing one alarm, the two surfaces that consume the assessment, and
 minting the brief a delegated re-pull is spawned with.
@@ -14,8 +14,8 @@ minting the brief a delegated re-pull is spawned with.
 1.3. No Pulled date — resolve each site first, at the cheap half of the cost; a site naming nothing or two things is unresolvable; otherwise unrecorded, and say only that no verification is recorded
 1.4. Ask Git whether this is a working tree; if not, unchecked; stop
 1.5. For each site, ask Git when that function last changed
-1.5.1. Read the file as committed at HEAD, once per file
-1.5.2. Compute the declaration's extent from the Go parse: declaring line through the line its groups close on
+1.5.1. Read the file as committed at HEAD and index its declarations — one parse, once per file per run   // R308, R576
+1.5.2. Look the declaration up in that index: declaring line through the line its groups close on
 1.5.3. Two declarations answer to the name — ambiguous; report it as unresolvable with the count
 1.5.4. git log -L start,end over that range; the first format line is the answer
 1.6. A site git cannot resolve — unresolvable; name the site and stop
@@ -26,7 +26,7 @@ minting the brief a delegated re-pull is spawned with.
 **Step 1.2 needs no git at all, and step 1.3 needs only the cheap half (R309).** The
 history walk stays proportional to the *verified* population: a project adopting the
 convention has many unrecorded alarms and few pulled ones. But a prescription's anchor is
-resolved — one parse of HEAD's file, cached per file — because the site nobody has run is
+resolved — a lookup in HEAD's declaration index, built by one parse per file (R576) — because the site nobody has run is
 the one most likely to have rotted, and until 2026-09-06 it was the only shape never
 looked at. Without git, or with no history yet, the reading stays `unrecorded`.
 

@@ -1,4 +1,4 @@
-// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.1, seq-alarm-freshness.md#1.5.2, seq-alarm-freshness.md#1.5.3 | R303, R304, R305, R306
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.1, seq-alarm-freshness.md#1.5.2, seq-alarm-freshness.md#1.5.3 | R303, R304, R305, R306, R576
 package project
 
 import (
@@ -10,6 +10,10 @@ import (
 
 // siteExtent resolves an `**Inject:**` symbol in Go source to its 1-based line range, and
 // says how many declarations answered to the name.
+//
+// **This is the uncached form, for the working-tree copy**: the tool writes files during a run,
+// so an index of that copy would go stale. HEAD's copy goes through `Git.headIndex` instead,
+// parsed once however many sites name it (R576).
 //
 // **The reader computes the range; git is only asked when those lines changed.** Handing
 // git a pattern asks it to *find* the symbol as well as bound it, and git bounds a
@@ -32,40 +36,48 @@ import (
 // three types are three symbols; a bare name that two declarations answer to is counted,
 // not guessed at, because the anchor would have been watching an arbitrary one of them.
 func siteExtent(src, symbol string) (start, end, count int) {
+	return indexDecls(src).lookup(symbol)
+}
+
+// decl is one declaration: the type its receiver group names ("" for none) and its 1-based
+// line range. Its name is the key it is filed under in a declIndex.
+type decl struct {
+	recv       string
+	start, end int
+}
+
+// declIndex is every declaration in one Go source, by name.
+type declIndex map[string][]decl
+
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.1 | R303, R305, R306, R576
+// indexDecls parses src once and records every declaration, so any number of sites in the
+// file are lookups rather than parses. A source the parse or the declaration pass refuses
+// indexes nothing, and every lookup in it answers zero.
+func indexDecls(src string) declIndex {
 	bp := sdom.NewBracketParser(&sdom.LangGo)
 	d := sdom.Parse(src, 0, bp)
 	ctx := bp.Context()
 	if err := schema.Go(d, ctx); err != nil {
-		return 0, 0, 0
+		return nil
 	}
-	typ, method, isMethod := strings.Cut(symbol, ".")
-	want := symbol
-	if isMethod {
-		want = method
-	}
-	nodes := d.Nodes()
-	for i, n := range nodes {
+	ix := declIndex{}
+	for i, n := range d.Nodes() {
 		kw, ok := n.(*sdom.DeclarationType)
 		if !ok {
 			continue
 		}
 		names, err := ctx.DeclarationNames(kw)
 		if err != nil {
-			return 0, 0, 0
+			return nil
 		}
+		// R304 — only a func has a receiver group. Asking of a grouped const or var would
+		// re-render the whole group once per member, and name its last word as a receiver.
+		keyword, _ := kw.Render()
 		for _, name := range names {
 			text, _ := name.Render()
-			if text != want {
-				continue
-			}
-			// R304 — the receiver group sits between the keyword and the name; its type
-			// is the last word of its text, star stripped.
-			if isMethod && receiverType(d, ctx, i, name) != typ {
-				continue
-			}
-			count++
-			if count > 1 {
-				continue
+			recv := ""
+			if keyword == "func" {
+				recv = receiverType(d, ctx, i, name)
 			}
 			// R305 — a grouped declaration's member starts at its own line; a plain one
 			// at its keyword's.
@@ -73,8 +85,34 @@ func siteExtent(src, symbol string) (start, end, count int) {
 			if len(names) > 1 {
 				from = name.Location().Offset()
 			}
-			start = d.Line(from)
-			end = groupEnd(d, ctx, d.IndexOf(name), d.Line(name.Location().Offset()))
+			ix[text] = append(ix[text], decl{
+				recv:  recv,
+				start: d.Line(from),
+				end:   groupEnd(d, ctx, d.IndexOf(name), d.Line(name.Location().Offset())),
+			})
+		}
+	}
+	return ix
+}
+
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.2 | R304, R307
+// lookup is a site's line range and how many declarations answered to its name: the first
+// match's range, and a count that is the caller's to refuse when it is not one.
+func (ix declIndex) lookup(symbol string) (start, end, count int) {
+	typ, method, isMethod := strings.Cut(symbol, ".")
+	want := symbol
+	if isMethod {
+		want = method
+	}
+	for _, dc := range ix[want] {
+		// R304 — the receiver group sits between the keyword and the name; its type
+		// is the last word of its text, star stripped.
+		if isMethod && dc.recv != typ {
+			continue
+		}
+		count++
+		if count == 1 {
+			start, end = dc.start, dc.end
 		}
 	}
 	return start, end, count

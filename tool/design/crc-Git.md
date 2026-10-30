@@ -1,5 +1,5 @@
 # Git
-**Requirements:** R151, R164, R165, R166, R167, R168, R180, R184, R182, R236, R237, R238, R303, R304, R305, R306, R307, R308, R309, R315, R335, R483, R488, R492, R530
+**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576
 
 Answers questions about the version-controlled working tree by invoking the `git`
 command line. Every question it answers is a **computed property** — there is
@@ -37,13 +37,19 @@ repository: a fake `Git` states the world the check is being run against.
 - SiteResolves(file, symbol): whether a site names exactly one declaration in HEAD's copy of
   the file, with LastChanged's failures kept apart and none of its history walk — what the
   census asks of a prescription (R309)
-- siteExtent(src, symbol): the site's 1-based line range and how many declarations
-  answered to the name, from the dependency's `sdom.LangGo` parse and `schema.Go` pass —
-  the declaring line through the line its groups close on, no comment; `Type.Method`
-  matched on the receiver group's type (R303, R304, R305, R306)
+- indexDecls(src): every declaration in a Go source from one `sdom.LangGo` parse and
+  `schema.Go` pass — name, receiver type, and the declaring line through the line its groups
+  close on, no comment (R303, R305, R306, R576)
+- lookup(symbol): a site's 1-based line range and how many declarations answered to the
+  name; `Type.Method` filters on the receiver type, a bare name takes every declaration of it
+  (R304, R307)
+- siteExtent(src, symbol): `indexDecls(src).lookup(symbol)` — the uncached form, for the
+  working-tree copy, which the tool may write during a run (R576)
 - headFile(file): the file as committed at HEAD, `git show HEAD:./file`, cached per file
-  for one invocation; the range is computed over these bytes and never the working
-  tree's, because `-L <start>,<end>` resolves against HEAD (R308)
+  for one invocation; ranges come from these bytes and never the working tree's, because
+  `-L <start>,<end>` resolves against HEAD (R308)
+- headIndex(file): HEAD's copy indexed once per file per invocation, so every site in the file
+  is a lookup; only HEAD, which nothing writes, so the index cannot go stale (R576)
 - ChangesSinceSnapshot(): what has moved since the anchor — a tree of the working tree now,
   built the anchor's way, diffed against the anchor's tree into M, A and D; reads and builds
   objects, alters nothing; `ErrNoSnapshot` with no anchor (R335)
