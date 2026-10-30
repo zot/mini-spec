@@ -478,6 +478,8 @@
 - **R575:** `finish` resets the current file's `## Active` section **only when its identity line names the item being finished**; an Active section holding another item, or one whose first line names no item, is left untouched and the output says which. Finishing a non-active item is ordinary, and the in-flight item's context is held nowhere else (ark, 2026-10-29)
 - **R587:** `pending commit-message --amend` with **no new done entry composes rather than refuses**: `HEAD`'s message unchanged, and with `--note-file <file>` that file's text appended byte for byte as a paragraph of its own; `--note-file` is refused without `--amend`, and without `--amend` nothing to compose is still a refusal
 - **R588:** Whatever an amend adds — new items, a note — goes **before `HEAD`'s trailer block**, its final paragraph when that paragraph holds a `Key: value` trailer line, so git still reads the trailers; a message with no such paragraph is appended to at its end
+- **R589:** `pending finish` **writes every file it touches or none**: each carve part, the gaps it resolves, the current file, the pending file and the done file are rendered and read back before any is written, edits to one file compose, and a refusal leaves every file as it was; the report names the files whose bytes changed, and a gap is reported resolved only once its write has landed
+- **R590:** `finish` places a done entry's body **two spaces in**, the format's shape, unless every line of it already is, so no body line sits at column zero where the done reader takes `- **` for an entry's header
 
 ## Feature: Trajectory Validation
 **Source:** specs/validate.md

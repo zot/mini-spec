@@ -20,7 +20,8 @@
 **Alarm:** 2
 **Fire alarm:** insert at the end instead of before the first entry. Red: the new entry is last.
 **Inject:** internal/minispecsdom/done.go:Done.Prepend
-**Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang through the guard before the test's own assertion: `Done.Prepend … did not read back`, the first entry read back being the old `#8` one; restore clean. *Earlier —* 2026-09-05 — re-pulled by a delegated puller after Item 10 added the read-back to the site; rang: the read-back caught it — `Done.Prepend … did not read back`, the old first entry still first — only that test. Previously 2026-09-03 — rang: the new entry rendered last, after the entry-like bullet, only that test.
+@alarm-hash: 7904f4ac50c81b06
+**Pulled:** 2026-10-30 — rang, by hand after `#117` rebuilt `Done.Prepend` on one batch: with the entry inserted at the end, `Done.Prepend … did not read back` — the library's own read-back fired before the test's check that the entry is first; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang through the guard before the test's own assertion: `Done.Prepend … did not read back`, the first entry read back being the old `#8` one; restore clean. *Earlier —* 2026-09-05 — re-pulled by a delegated puller after Item 10 added the read-back to the site; rang: the read-back caught it — `Done.Prepend … did not read back`, the old first entry still first — only that test. Previously 2026-09-03 — rang: the new entry rendered last, after the entry-like bullet, only that test.
 ## Test: entries and entry-like bullets carry their line
 **Purpose:** R395, R396
 **Input:** the fixture (folded into "the fixture's entries read back")
@@ -50,4 +51,5 @@
 **Alarm:** 6
 **Fire alarm:** write `header + "x"` as the header line. Red: `Done.Prepend … did not read back`.
 **Inject:** internal/minispecsdom/done.go:Done.Prepend
-**Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `Done.Prepend … did not read back`, the header with its trailing `x`; restore clean. *Earlier —* 2026-09-05 — pulled again after the simplifier restructured the guards, rang again; first: rang.
+@alarm-hash: 7904f4ac50c81b06
+**Pulled:** 2026-10-30 — rang, by hand after `#117` rebuilt `Done.Prepend` on one batch: with `header + "x"` written, `Done.Prepend … did not read back`; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `Done.Prepend … did not read back`, the header with its trailing `x`; restore clean. *Earlier —* 2026-09-05 — pulled again after the simplifier restructured the guards, rang again; first: rang.

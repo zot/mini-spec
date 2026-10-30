@@ -337,7 +337,20 @@ of a text run and a `---` quoted inside an example cannot be reached from there.
 4. **The body is placed with the header**, when `--body` or `--body-file` is given. *One write,
    not two* — the body lands beneath a header the same splice produced, so there is no second
    target and nothing to anchor against. The carve's guarantee is satisfied by construction
-   rather than by a check: an edit that never happens cannot change the wrong region.
+   rather than by a check: an edit that never happens cannot change the wrong region. **The
+   body is placed two spaces in**, the format's shape, unless every line of it already is: at
+   column zero a body bullet sat where the reader takes `- **` for an entry's header, so a plain
+   bullet was left unread and a bold-led one (`- **Read as absent.** …`) read as a phantom entry
+   and failed the read-back mid-completion (reported by ark 2026-10-24, reproduced 2026-10-30).
+
+**All four surfaces are written or none is.** Every file the completion touches — each carve
+part, the gaps it resolves, the current file, the pending file and the done file — is rendered
+and read back by its reader before any is written, and edits to one file compose. A refusal, a
+read-back failure included, then leaves every file as it was, so its *nothing was written* is
+true; written one by one, a refusal at the done file had left the entry gone from the queue and
+the part landed with nothing in the ledger, and a retry could not complete it (ark, gap `O47`).
+The report names the files whose bytes changed, and a gap is reported resolved only once that
+write has landed.
 
 **The identifier slot is filled, not half-filled.** `--discharged <text>` supplies whatever the
 item discharged besides its queue ID, and the tool joins the two with the ` / ` the format
@@ -385,7 +398,7 @@ byte — which is what caught this.
 **The composing/placing boundary does not move, and that is the point.** The agent authors the
 prose — a judgment about what a future reader will need, which no tool holds — and the tool owns
 the format and the position. What changes is only *who types it into the file*, which was never
-the authoring half. `--body-file` is read **byte for byte** and is refused alongside its inline
+the authoring half. `--body-file` is read **byte for byte** — placed two spaces in, as above — and is refused alongside its inline
 twin, the same pair every prose slot on `add-item` already uses.
 
 *A file rather than stdin, and the carve named the test rather than the answer:* **which the

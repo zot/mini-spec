@@ -122,7 +122,7 @@ type Finished struct {
 type GapRoot struct {
 	Doc     string // repository-relative design.md, for the report and the written line
 	Open    func(key string) (carried, open bool, err error)
-	Resolve func(key string) error
+	Resolve func(key string) (parser.FileEdit, error)
 }
 
 // CRC: crc-Pending.md | Seq: seq-queue-item.md#2.2.2 | R543
@@ -404,7 +404,7 @@ type FinishOpts struct {
 	//
 	// *A callback rather than a dependency on the update package*, so this one keeps its
 	// one-way path to parser and two verb layers do not reach into each other.
-	ResolveGap func(gap parser.PartRef) error
+	ResolveGap func(gap parser.PartRef) (parser.FileEdit, error)
 	// DeclineResolve is `--no-resolve`: the caller decided the item does **not** close its
 	// gap. It exists so that decision has a spelling, which is what makes the question
 	// unskippable — a gap-sourced completion supplying neither is refused (R279). R281
@@ -483,50 +483,61 @@ func Finish(repoRoot string, id int, opt FinishOpts) (Finished, error) {
 		// The parts the item recorded, and nothing else. A parent completes when its
 		// subparts do — derived, never stored — so no parent box is set and no sibling is
 		// consulted.
+		// R589 — every file the completion touches is rendered and read back before any is
+		// written, so a refusal leaves all of them as they were and its "nothing was written"
+		// is true. Written one by one, a refusal at the last had left four applied (O47).
+		var b parser.Batch
+		rel := map[string]string{} // absolute path → the name the report uses
+		abs := func(doc string) string {
+			path := filepath.Join(repoRoot, filepath.FromSlash(doc))
+			rel[path] = doc
+			return path
+		}
 		for _, p := range out.Parts {
-			if err := parser.SetPartLanded(filepath.Join(repoRoot, filepath.FromSlash(p.Doc)), p.Key, attribution); err != nil {
-				return err
-			}
-			out.Files = append(out.Files, p.Doc)
+			b.Add(abs(p.Doc), parser.LandPart(p.Key, attribution))
 		}
 		// Seq: seq-queue-item.md#2.3.5 | R277
 		// The gap's answer to the part's `LANDED` marker, and **only when asked**. Source
 		// first, exactly as the part case is, and for the same reason.
-		if out.HasGap && opt.ResolveGap != nil {
-			if err := opt.ResolveGap(out.Gap); err != nil {
+		resolveGap := out.HasGap && opt.ResolveGap != nil
+		if resolveGap {
+			fe, err := opt.ResolveGap(out.Gap)
+			if err != nil {
 				return err
 			}
-			out.GapResolved = true
-			out.Files = append(out.Files, out.Gap.Doc)
+			b.Add(abs(out.Gap.Doc), fe.Render)
 		}
 		// Seq: seq-queue-item.md#2.3.6 | R545
 		// The gaps the parts named, after the parts land and before the current file resets.
 		for _, key := range toResolve {
-			if err := opt.PartGaps.Resolve(key); err != nil {
+			fe, err := opt.PartGaps.Resolve(key)
+			if err != nil {
 				return err
 			}
-			out.PartGapsResolved = append(out.PartGapsResolved, key)
-		}
-		if len(out.PartGapsResolved) > 0 && !slices.Contains(out.Files, opt.PartGaps.Doc) {
-			out.Files = append(out.Files, opt.PartGaps.Doc)
+			b.Add(abs(opt.PartGaps.Doc), fe.Render)
 		}
 		// Seq: seq-queue-item.md#2.3.3 | R249
 		// The `## Active` section and nothing else. How that region is found is the reader's
 		// — this package owns only *when* it happens, which is after the source and before
 		// the queue.
 		// R575 — only when the section holds this item; another item's context is left alone.
-		kept, err := parser.ResetCurrent(filepath.Join(repoRoot, currentFile), id)
+		var kept string
+		parser.AddReset(&b, abs(currentFile), id, &kept)
+		// Seq: seq-queue-item.md#2.3.4 | R476, R478
+		parser.AddCompletion(&b, abs(pendingFile), abs(doneFile), id,
+			doneHeader(id, entry.Title, opt.Discharged, out.Parts, out.Gap), opt.Body)
+		written, err := b.Write()
 		if err != nil {
 			return err
 		}
-		out.ActiveKept = kept
-		if kept == "" {
-			out.Files = append(out.Files, currentFile)
+		// R589 — the report names what was written, and claims a resolution only once it landed.
+		for _, w := range written {
+			out.Files = append(out.Files, rel[w])
 		}
-		// Seq: seq-queue-item.md#2.3.4 | R476, R478
-		out.Files = append(out.Files, pendingFile, doneFile)
-		return parser.CompleteItem(filepath.Join(repoRoot, pendingFile), filepath.Join(repoRoot, doneFile), id,
-			doneHeader(id, entry.Title, opt.Discharged, out.Parts, out.Gap), opt.Body)
+		out.ActiveKept = kept
+		out.GapResolved = resolveGap
+		out.PartGapsResolved = toResolve
+		return nil
 	})
 	return out, err
 }

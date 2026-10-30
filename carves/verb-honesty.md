@@ -19,7 +19,7 @@ none of the four is about speed.
 - [ ] **Item 3 — a verb to move an item in the queue.** **OPEN (not queued.)**
 - [ ] **Item 4 — one path form for naming a test design.** **OPEN (not queued.)**
 - [x] ~~**Item 5 — the census cannot see a change made the same day as the proof.**~~ **LANDED (2026-10-30 — `#114`.)**
-- [ ] **Item 6 — `pending finish` writes all or nothing, and its refusal says what it wrote (`O47`).** **OPEN (not queued.)**
+- [x] ~~**Item 6 — `pending finish` writes all or nothing, and its refusal says what it wrote (`O47`).**~~ **LANDED (2026-10-30 — `#117`.)**
 
 ## Decisions
 

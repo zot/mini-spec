@@ -195,6 +195,32 @@ func (d *Done) MaxID() int {
 	return m
 }
 
+// CRC: crc-Done.md | R590
+// indentBody places a body two spaces in, the format's shape, so a body line can never sit at
+// column zero where the reader takes `- **` for an entry's header: a bold-led bullet in a body
+// had read as a phantom entry and failed the read-back, and a plain one as an unread line.
+// Blank lines stay blank. A body already indented two spaces throughout is placed as written,
+// so a caller following the format's shape is not indented twice.
+func indentBody(body string) string {
+	lines := strings.Split(body, "\n")
+	indented := true
+	for _, l := range lines {
+		if strings.TrimSpace(l) != "" && !strings.HasPrefix(l, "  ") {
+			indented = false
+			break
+		}
+	}
+	if indented {
+		return body
+	}
+	for i, l := range lines {
+		if strings.TrimSpace(l) != "" {
+			lines[i] = "  " + l
+		}
+	}
+	return strings.Join(lines, "\n")
+}
+
 // CRC: crc-Done.md | Seq: seq-done.md#2 | R383
 //
 // Prepend writes the entry as one synthetic text just after the rule: before the first
@@ -202,7 +228,7 @@ func (d *Done) MaxID() int {
 func (d *Done) Prepend(header, body string) error {
 	text := header + "\n"
 	if body != "" {
-		text += strings.TrimSuffix(body, "\n") + "\n"
+		text += indentBody(strings.TrimSuffix(body, "\n")) + "\n"
 	}
 	text += "\n"
 	var before sdom.Node

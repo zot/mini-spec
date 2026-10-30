@@ -1,5 +1,5 @@
 # Trajectory
-**Requirements:** R190, R194, R195, R197, R240, R242, R244, R249-252, R256, R257, R259, R260, R263, R265-267, R270, R287, R292, R296, R297, R302, R476-478, R575
+**Requirements:** R190, R194, R195, R197, R240, R242, R244, R249-252, R256, R257, R259, R260, R263, R265-267, R270, R287, R292, R296, R297, R302, R476-478, R575, R589
 
 Reads and writes the trajectory files at the repository root, as thin path-taking adapters
 over the dependency's `minispecsdom.Pending`, `Current` and `Done` readers. The format is **owned by the skill**
@@ -17,6 +17,8 @@ opening them.
   look like an empty queue
 
 ## Does
+- `Batch`: gathers edits by path, chained per file; `Write` renders and reads back every file before writing any, writes the changed ones and returns them (R589)
+- `LandPart`, `AddCompletion`, `AddReset`: the carve landing, the queue move and the Active reset as edits for a Batch; `SetPartLanded`, `CompleteItem` and `ResetCurrent` are one-edit batches over them (R589)
 - PendingEntries(path): the pending file's entries through `minispecsdom.Pending` — ID, title,
   source document, source key and kind (part or gap), line — as `QueueEntry`. A missing file is
   no entries and no error, since the slot legitimately reads a side that has none (R240)

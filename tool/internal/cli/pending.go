@@ -424,7 +424,7 @@ func (c *CLI) runFinish(repoRoot string, args []string) int {
 			return 1
 		}
 		// R277 — resolve the gap **the entry names**, in the document it named it in.
-		resolveGap := update.New(p).ResolveGap
+		resolveGap := func(key string) (parser.FileEdit, error) { return update.New(p).ResolveGapEdit(key), nil } // R589
 		opts.ResolveGap = gapResolver(resolveGap, p.DesignMdPath(), repoRoot, id)
 		// R545 — the gaps a part's title names carry no document, so they are this root's.
 		opts.PartGaps = gapRoot(p.DesignMdPath(), repoRoot, resolveGap)
@@ -450,10 +450,10 @@ func (c *CLI) runFinish(repoRoot string, args []string) int {
 // created, and in a repository with two design roots those are free to differ. Resolving the
 // same ID in the wrong `design.md` would close a gap nobody asked about and leave the intended
 // one open, and **both documents would still validate**.
-func gapResolver(resolve func(string) error, designMd, repoRoot string, id int) func(parser.PartRef) error {
-	return func(gap parser.PartRef) error {
+func gapResolver(resolve func(string) (parser.FileEdit, error), designMd, repoRoot string, id int) func(parser.PartRef) (parser.FileEdit, error) {
+	return func(gap parser.PartRef) (parser.FileEdit, error) {
 		if got := filepath.Join(repoRoot, filepath.FromSlash(gap.Doc)); got != designMd {
-			return fmt.Errorf("#%d names %s in %s, but this design root is %s.\n"+
+			return parser.FileEdit{}, fmt.Errorf("#%d names %s in %s, but this design root is %s.\n"+
 				"Run --resolve from that project, or resolve it there with `minispec update resolve-gap %s`.",
 				id, gap.Key, gap.Doc, designMd, gap.Key)
 		}
@@ -464,7 +464,7 @@ func gapResolver(resolve func(string) error, designMd, repoRoot string, id int) 
 // CRC: crc-CLI.md | R545
 // gapRoot is this invocation's design root as `Finish` asks about it: whether it carries a gap
 // and whether that gap is still open, and the act that resolves it.
-func gapRoot(designMd, repoRoot string, resolve func(string) error) *pending.GapRoot {
+func gapRoot(designMd, repoRoot string, resolve func(string) (parser.FileEdit, error)) *pending.GapRoot {
 	rel, err := filepath.Rel(repoRoot, designMd)
 	if err != nil {
 		rel = designMd

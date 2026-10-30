@@ -1,5 +1,5 @@
 # Sequence: creating and completing a queue item
-**Requirements:** R587, R588
+**Requirements:** R587-589
 
 Two diagrams over [Pending](crc-Pending.md), and both are the same shape: one `Slot.Record`
 wrapping every write, with the order inside it mandated rather than convenient.
@@ -49,7 +49,7 @@ thinks to check.
 2.2.2. Read each recorded part's bold title from its carve and collect the gap IDs it names — `S`/`D`/`C`/`I`/`O` and digits, bare or backticked, in order, once each; an item whose parts name gaps is refused like 2.2.1 when undecided   // R543, R544
 2.2.3. With `--resolve`, ask the caller's design root about each named gap **before the slot opens**: one it does not carry is refused, naming the gap and the root; one already resolved is set aside to be reported   // R545
 2.2. Collect the parts the entry recorded — a list, since one item may discharge parts in several documents
-2.3. Slot.Record wraps everything below, exactly as in 1.6
+2.3. Slot.Record wraps everything below, exactly as in 1.6; inside it every write of 2.3.1–2.3.6 is queued on one `parser.Batch`, rendered and read back before any file is written, so a refusal leaves all of them as they were   // R589
 2.3.1. For each recorded part, Carve performs the completion write on its line: checkbox to `[x]`, title struck through, and a `LANDED (date — `#N`.)` record — no hash, the item number is the identifier (R477) — replacing the transient
 2.3.2. Nothing else is checked — a parent part completes when its subparts do, derived rather than stored, so no parent box is set and no sibling is consulted
 2.3.3. Reset the current file's `## Active` section — that section and nothing else, and only when 2.3.3.6 finds it holding this item   // R575

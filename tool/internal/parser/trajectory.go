@@ -345,17 +345,24 @@ func PlaceItem(pendingPath string, e Entry, pos int) error {
 // and body in one write. Two files, and the pending side first, so a failure on the done side
 // leaves an ID absent from both rather than present in both.
 func CompleteItem(pendingPath, donePath string, id int, header, body string) error {
-	err := editFile(pendingPath, func(src string) (string, error) {
+	var b Batch
+	AddCompletion(&b, pendingPath, donePath, id, header, body)
+	_, err := b.Write()
+	return err
+}
+
+// CRC: crc-Trajectory.md | R589
+// AddCompletion queues the queue move — the entry out of the pending file, the record into the
+// done file — on a Batch, so it lands with everything else a completion writes or not at all.
+func AddCompletion(b *Batch, pendingPath, donePath string, id int, header, body string) {
+	b.Add(pendingPath, func(src string) (string, error) {
 		pend := minispecsdom.ParsePending(src)
 		if err := pend.Remove(id); err != nil {
 			return "", fmt.Errorf("no entry for #%d in %s: %w", id, pendingPath, err)
 		}
 		return pend.Render()
 	})
-	if err != nil {
-		return err
-	}
-	return editFile(donePath, func(src string) (string, error) {
+	b.Add(donePath, func(src string) (string, error) {
 		done := minispecsdom.ParseDone(src)
 		if err := done.Prepend(header, body); err != nil {
 			return "", err
@@ -367,7 +374,12 @@ func CompleteItem(pendingPath, donePath string, id int, header, body string) err
 // editCurrent parses the current file, refusing as the reader does when `## Active` cannot
 // be told apart, and writes the edit back atomically. R249, R250
 func editCurrent(path string, edit func(*minispecsdom.Current) error) error {
-	return editFile(path, func(src string) (string, error) {
+	return editFile(path, renderCurrent(path, edit))
+}
+
+// renderCurrent is editCurrent's edit as a render, for a Batch.
+func renderCurrent(path string, edit func(*minispecsdom.Current) error) func(src string) (string, error) {
+	return func(src string) (string, error) {
 		cur, err := parseCurrent(path, src)
 		if err != nil {
 			return "", err
@@ -376,7 +388,7 @@ func editCurrent(path string, edit func(*minispecsdom.Current) error) error {
 			return "", fmt.Errorf("%s: %w", path, err)
 		}
 		return cur.Render()
-	})
+	}
 }
 
 // CRC: crc-Trajectory.md | Seq: seq-queue-item.md#2.3.3, seq-queue-item.md#2.3.3.6 | R249, R250, R575
@@ -388,15 +400,30 @@ func editCurrent(path string, edit func(*minispecsdom.Current) error) error {
 // in-flight item's context is held nowhere else, so a region holding another item — or one
 // whose first line names none — is left as it is and its first line returned as kept.
 func ResetCurrent(path string, id int) (kept string, err error) {
-	err = editCurrent(path, func(c *minispecsdom.Current) error {
-		active := c.Active()
-		if active == "" || namesItem(active, id) {
-			return c.Reset()
-		}
-		kept, _, _ = strings.Cut(active, "\n")
-		return nil
-	})
+	var b Batch
+	AddReset(&b, path, id, &kept)
+	_, err = b.Write()
 	return kept, err
+}
+
+// CRC: crc-Trajectory.md | R575, R589
+// AddReset queues ResetCurrent's edit on a Batch; kept receives the first line of an Active
+// section left in place.
+func AddReset(b *Batch, path string, id int, kept *string) {
+	b.Add(path, renderCurrent(path, func(c *minispecsdom.Current) error {
+		return resetIfHeld(c, id, kept)
+	}))
+}
+
+// R575 — resetIfHeld clears the Active section only when it holds item id; otherwise it leaves
+// the section and puts its first line in kept.
+func resetIfHeld(c *minispecsdom.Current, id int, kept *string) error {
+	active := c.Active()
+	if active == "" || namesItem(active, id) {
+		return c.Reset()
+	}
+	*kept, _, _ = strings.Cut(active, "\n")
+	return nil
 }
 
 // R575

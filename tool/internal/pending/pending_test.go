@@ -2,6 +2,7 @@
 package pending
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -926,8 +927,11 @@ func TestFinishResolvesTheGapWhenAsked(t *testing.T) {
 	}
 	var asked string
 	done, err := Finish(root, got.ID, FinishOpts{
-		Body:       "x",
-		ResolveGap: func(g parser.PartRef) error { asked = g.Key; return nil },
+		Body: "x",
+		ResolveGap: func(g parser.PartRef) (parser.FileEdit, error) {
+			asked = g.Key
+			return parser.FileEdit{Render: func(s string) (string, error) { return s, nil }}, nil
+		},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -1008,6 +1012,14 @@ func partGapItem(t *testing.T) (string, int) {
 	if err := os.WriteFile(filepath.Join(root, "carves/g.md"), []byte(partGapCarve), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	// The design root the part's gaps resolve in: finish renders it with everything else it
+	// writes, so it has to exist even when the fake resolver changes nothing. R589
+	if err := os.MkdirAll(filepath.Join(root, "design"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "design/design.md"), []byte("# Design\n\n## Gaps\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	got, err := addItem(root, "carves/g.md#1", "repair the part's gaps", "mini-spec")
 	if err != nil {
 		t.Fatal(err)
@@ -1023,9 +1035,11 @@ func fakeRoot(gaps map[string]bool, resolved *[]string) *GapRoot {
 			open, ok := gaps[key]
 			return ok, open, nil
 		},
-		Resolve: func(key string) error {
+		// The edit changes the file, as a real resolve does, so the batch writes it and the
+		// report names it; an edit that changed nothing would be reported as no write. R589
+		Resolve: func(key string) (parser.FileEdit, error) {
 			*resolved = append(*resolved, key)
-			return nil
+			return parser.FileEdit{Render: func(s string) (string, error) { return s + "- [x] " + key + ": resolved\n", nil }}, nil
 		},
 	}
 }
@@ -1110,5 +1124,63 @@ func TestFinishLeavesAnotherItemsActiveSection(t *testing.T) {
 	}
 	if slices.Contains(got.Files, "CURRENT.md") {
 		t.Errorf("Files = %v names the current file, which was not written", got.Files)
+	}
+}
+
+// CRC: crc-Pending.md | Seq: seq-queue-item.md#2.3 | R589
+// A completion writes every file or none: when a later file's edit refuses, the carve rendered
+// before it, the current file and the queue files are left byte for byte. The refusal comes from
+// inside the batch — a part's gap whose edit refuses after the carve has rendered — since a
+// refusal before the batch would pass whether or not the writes were atomic. Before, each file
+// was written in turn and a refusal at the last left four applied (O47).
+func TestFinishWritesNothingWhenOneFileRefuses(t *testing.T) {
+	root, id := partGapItem(t)
+	before := map[string]string{}
+	for _, f := range []string{"carves/g.md", "design/design.md", "CURRENT.md", "PENDING.md", "DONE.md"} {
+		before[f] = read(t, root, f)
+	}
+	refusing := &GapRoot{
+		Doc:  "design/design.md",
+		Open: func(string) (bool, bool, error) { return true, true, nil },
+		Resolve: func(string) (parser.FileEdit, error) {
+			return parser.FileEdit{Render: func(string) (string, error) { return "", errors.New("refused by the gap's reader") }}, nil
+		},
+	}
+	if _, err := Finish(root, id, FinishOpts{Body: "x", PartGaps: refusing}); err == nil || !strings.Contains(err.Error(), "refused by the gap's reader") {
+		t.Fatalf("want the gap edit's refusal, got %v", err)
+	}
+	for f, b := range before {
+		if got := read(t, root, f); got != b {
+			t.Errorf("%s was written although the completion was refused", f)
+		}
+	}
+}
+
+// CRC: crc-Pending.md | R590
+// ark's fixture: a body bullet that opens with bold. Placed at column zero it read as a phantom
+// entry and failed the read-back mid-completion; indented as the format shows, it is body.
+func TestFinishPlacesABoldLedBulletAsBody(t *testing.T) {
+	root := fixture(t)
+	if _, err := addItem(root, "carves/x.md#7", "a part to queue", "mini-spec"); err != nil {
+		t.Fatal(err)
+	}
+	body := "What changed.\n\n- **Read as absent.** a bold-led bullet\n- a plain one\n"
+	if _, err := Finish(root, 4, FinishOpts{Body: body}); err != nil {
+		t.Fatalf("finish refused a bold-led bullet in the body: %v", err)
+	}
+	d := minispecsdom.ParseDone(read(t, root, "DONE.md"))
+	if es := d.Entries(); len(es) == 0 || !slices.Equal(es[0].IDs, []int{4}) {
+		t.Fatalf("the new entry is not first: %+v", es)
+	}
+	for _, e := range d.Entries() {
+		if e.Title == "" {
+			t.Error("a body bullet was read as an entry")
+		}
+	}
+	if u := d.Unread(); len(u) != 0 {
+		t.Errorf("body lines were left unread: %v", u)
+	}
+	if !strings.Contains(read(t, root, "DONE.md"), "\n  - **Read as absent.** a bold-led bullet\n") {
+		t.Error("the body was not placed two spaces in")
 	}
 }

@@ -65,7 +65,7 @@ func TestPrependLandsAfterTheRule(t *testing.T) {
 		t.Fatal(err)
 	}
 	r, _ := d.Render()
-	if !strings.Contains(r, "---\n\n- **2026-09-03 — #21: the done schema.** (`deadbee`) Part `carves/t.md#5`.\nOne line of body.\n\n- **2026-08-30") {
+	if !strings.Contains(r, "---\n\n- **2026-09-03 — #21: the done schema.** (`deadbee`) Part `carves/t.md#5`.\n  One line of body.\n\n- **2026-08-30") {
 		t.Errorf("after Prepend:\n%s", r)
 	}
 	if es := d.Entries(); len(es) != 4 || !slices.Equal(es[0].IDs, []int{21}) || d.MaxID() != 21 {

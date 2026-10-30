@@ -236,3 +236,23 @@ func TestNamesItemMatchesTheWholeNumber(t *testing.T) {
 		}
 	}
 }
+
+// CRC: crc-Trajectory.md | R589
+// Edits to one file in a Batch compose: each renders the previous one's output, so the second
+// does not discard the first. A completion edits one carve per part and one design.md per gap.
+func TestBatchChainsEditsToOneFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "f.md")
+	if err := os.WriteFile(path, []byte("a\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var b Batch
+	b.Add(path, func(s string) (string, error) { return s + "b\n", nil })
+	b.Add(path, func(s string) (string, error) { return s + "c\n", nil })
+	written, err := b.Write()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(path); string(got) != "a\nb\nc\n" || len(written) != 1 {
+		t.Errorf("chained edits = %q, written %v; want both applied and one write", got, written)
+	}
+}

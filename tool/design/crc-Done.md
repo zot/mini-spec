@@ -1,5 +1,5 @@
 # Done
-**Requirements:** R378, R379, R380, R381, R382, R383, R384, R395, R396, R402, R411, R414, R445
+**Requirements:** R378-384, R395, R396, R402, R411, R414, R445, R590
 
 The done file schema: embeds the markdown base, owns the ledger, and adds the
 completion entry as a view over a list-item region.
@@ -17,7 +17,8 @@ completion entry as a view over a list-item region.
 - `Entries`, `MaxID`, `Unread`, `Render`; `Unread` also carries every group the context
   reports open at end of input, at its opener's line, last
 - `Prepend(header, body)`: one synthetic text just after the rule, before the first
-  entry or at the end; then re-reads the document and reads the entry back as the first,
+  entry or at the end, the body placed two spaces in unless already indented (`indentBody`,
+  R590); then re-reads the document and reads the entry back as the first,
   or panics with `ReadBackError`
 
 ## Constraints

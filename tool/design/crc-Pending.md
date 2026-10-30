@@ -1,5 +1,5 @@
 # Pending
-**Requirements:** R241-250, R252, R253, R256-259, R262-265, R267-269, R271-282, R330, R332-334, R476-478, R543-546, R575
+**Requirements:** R241-250, R252, R253, R256-259, R262-265, R267-269, R271-282, R330, R332-334, R476-478, R543-546, R575, R589, R590
 
 The three verbs over the trajectory files — `pending add-item` and `pending finish`, which
 write **both sides of the item↔part link**, and `pending start`, which opens the item. Package
@@ -87,7 +87,9 @@ readers, the part line to [Carve](crc-Carve.md)'s.
   **already carries a queue ID** — a part records exactly one item, and re-queuing it
   silently would leave the older pointer resolving to work it never described
 - Finish(id): the completion, **in the mandated order — source first** (R476), needing no
-  commit to exist. Each
+  commit to exist, **every file queued on one `parser.Batch` and written all or none** — the
+  gap resolvers return edits, not writes, so `design.md` joins the batch; the report names the
+  files written and a gap resolved only once it landed (R589). Each
   discharged part is checked off in its carve; then the current file's `## Active` section is
   reset; then the entry
   moves from the pending file to the done file. Source first because the carve is the copy a

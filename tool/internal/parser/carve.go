@@ -320,9 +320,19 @@ func SetMarker(path, key, verb, attribution string) error {
 // SetPartLanded is the completion write — box, strike and LANDED record in one act — through
 // the reader's Land.
 func SetPartLanded(path, key, attribution string) error {
-	return editCarve(path, func(c *minispecsdom.Carve) error {
-		return c.Land(key, attribution)
-	})
+	return editFile(path, LandPart(key, attribution))
+}
+
+// CRC: crc-Carve.md | R220, R589
+// LandPart is SetPartLanded's edit as a render, for a Batch.
+func LandPart(key, attribution string) func(src string) (string, error) {
+	return func(src string) (string, error) {
+		c := minispecsdom.ParseCarve(src)
+		if err := c.Land(key, attribution); err != nil {
+			return "", err
+		}
+		return c.Render()
+	}
 }
 
 // CRC: crc-Carve.md | R220

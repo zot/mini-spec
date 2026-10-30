@@ -84,3 +84,15 @@ thought to include, and the author of the shape this replaced had read no corpus
 **Fire alarm:** match a bare prefix — `namesItem` returns `strings.HasPrefix` of the identity span without its closing backtick, so `#4` is a prefix of `#40`. Red: the `#40` line answers `true` for `#4`. Dropping the backtick alone does not reach the property: the following-character check then refuses the exact item too, and the positive cases go red instead.
 **Inject:** internal/parser/trajectory.go:namesItem
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#107`, on the second injection: with a bare prefix match, the `#40` line answered `true` for `#4`. The first injection, the closing backtick dropped alone, rang on the positive cases instead and never reached the property; the prose now names the injection that does; restore byte-clean
+
+## Test: a batch chains edits to one file
+**Purpose:** R589
+**Input:** two edits added to one file, each appending a line
+**Expected:** both applied, in order, and one write
+**Refs:** crc-Trajectory.md
+**Code:** internal/parser/trajectory_test.go
+**Alarm:** 6
+**Fire alarm:** keep only the latest edit per file in `Batch.Add`, as rendering each from disk would. Red: `chained edits = "a\nc\n"`, the first edit discarded.
+**Inject:** internal/parser/batch.go:Batch.Add
+@alarm-hash: ca40cabd06490632
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#117`: with only the latest edit kept per file, `chained edits = "a\nc\n"`, the first discarded; restore byte-clean

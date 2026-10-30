@@ -229,6 +229,19 @@ func (u *Update) ResolveGap(gapID string) error {
 	return u.editGaps(func(g *minispecsdom.Gaps) error { return g.Resolve(gapID) })
 }
 
+// CRC: crc-Update.md | R589
+// ResolveGapEdit is ResolveGap as an edit, for a writer that lands several files together:
+// `pending finish` resolves a gap in the same all-or-nothing write as everything else.
+func (u *Update) ResolveGapEdit(gapID string) parser.FileEdit {
+	return parser.FileEdit{Path: u.Project.DesignMdPath(), Render: func(src string) (string, error) {
+		g := minispecsdom.ParseGaps(src)
+		if err := g.Resolve(gapID); err != nil {
+			return "", err
+		}
+		return g.Render()
+	}}
+}
+
 // CRC: crc-Update.md | Seq: seq-update.md | R83, R326
 // ApproveGap converts a tracked gap to an approved one, minting the next `A` number here
 // and rewriting the head line through the reader; a gap already approved is left as it is

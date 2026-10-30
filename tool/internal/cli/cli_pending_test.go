@@ -294,10 +294,13 @@ func TestResolveOnAPartSourcedItemSaysItDidNothing(t *testing.T) {
 // nobody asked about while both files still validated.
 func TestResolveRefusesAGapInAnotherDesignRoot(t *testing.T) {
 	called := false
-	resolve := gapResolver(func(string) error { called = true; return nil },
+	resolve := gapResolver(func(string) (parser.FileEdit, error) {
+		called = true
+		return parser.FileEdit{}, nil
+	},
 		filepath.Join("/repo", "tool", "design", "design.md"), "/repo", 9)
 
-	err := resolve(parser.PartRef{Doc: "example/design/design.md", Key: "O5", Kind: minispecsdom.SourceGap})
+	_, err := resolve(parser.PartRef{Doc: "example/design/design.md", Key: "O5", Kind: minispecsdom.SourceGap})
 	if err == nil {
 		t.Fatal("a gap in another design root was resolved")
 	}
@@ -310,7 +313,7 @@ func TestResolveRefusesAGapInAnotherDesignRoot(t *testing.T) {
 		}
 	}
 	// And the matching case still resolves, or the guard would be refusing everything.
-	if err := resolve(parser.PartRef{Doc: "tool/design/design.md", Key: "O5", Kind: minispecsdom.SourceGap}); err != nil {
+	if _, err := resolve(parser.PartRef{Doc: "tool/design/design.md", Key: "O5", Kind: minispecsdom.SourceGap}); err != nil {
 		t.Fatalf("the entry's own design root was refused: %v", err)
 	}
 	if !called {
