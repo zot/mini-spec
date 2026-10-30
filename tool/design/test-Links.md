@@ -10,6 +10,7 @@
 **Alarm:** 1
 **Fire alarm:** classify before resolving so `../escape.md` is asked of the disk. Red: `outside` reads `missing` (or `tracked`, when the fixture's parent holds the file).
 **Inject:** internal/query/links.go:classify
+@alarm-hash: 23f1ce491e166ea3
 **Pulled:** 2026-09-15 — rang, by hand, with the root check removed: `[e](../../escape.md): got untracked, want outside` — and `[p](../private/x.md#frag): got untracked, want ignored` with it, because the outside path entered the `check-ignore` batch and git refused the whole batch, so the ordering constraint guards the ignored class too; restore checksummed clean
 
 ## Test: no git is a refusal
@@ -21,6 +22,7 @@
 **Alarm:** 2
 **Fire alarm:** return an empty report instead of the error. Red: the call succeeds with zero links.
 **Inject:** internal/query/links.go:CheckLinks
+@alarm-hash: eb6569988dc31742
 **Pulled:** 2026-09-15 — rang, by hand, at `CheckLinks` — the site the 2026-09-15 pull was actually made at; the design had named it `Check` and the census could not resolve that: `want ErrNoGitTree and no report, got <nil>, &{Files:[] Links:[] Counts:map[]}`; restore checksummed clean
 *Pulled at `internal/query/links.go:Check` — 2026-09-15 — rang, by hand: `want ErrNoGitTree and no report, got <nil>, &{Files:[] Links:[] Counts:map[]}`; restore checksummed clean — and the site has since moved, so this is history rather than a record.*
 ## Test: the default population is the live carves, and the CLI's exit status follows the errors
@@ -32,4 +34,5 @@
 **Alarm:** 3
 **Fire alarm:** walk the tree for every `*.md` instead of asking the index. Red: the untracked `notes.md` is read and its missing link listed.
 **Inject:** internal/query/links.go:defaultPopulation
+@alarm-hash: 7003eca2c26d5b64
 **Pulled:** 2026-09-15 — re-pulled 2026-09-15 after `#90` made the population every tracked markdown file: with a tree walk in place of the index, the untracked `notes.md` and the fixture `x/testdata/s.md` were both read and their missing links listed, `4 links in 5 files … missing 3`; restore checksummed clean. *Earlier —* 2026-09-15 — rang on the first shape, walking `carves/` recursively: `1 links in 1 files` where the done carve had been read *Earlier —* 2026-09-15 — rang, by hand, with the population walked recursively: the done carve's missing link listed and `2 links in 2 files … missing 1` where the summary wants one file; restore checksummed clean

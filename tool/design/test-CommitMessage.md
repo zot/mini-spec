@@ -10,6 +10,7 @@
 **Alarm:** 1
 **Fire alarm:** match `#N` as a prefix rather than bounded. Red: after the `#40` commit the verb refuses, reading `#4` as named. A second injection at `uncommitted`: judge each entry alone instead of stopping at the first named one. Red: the older unnamed entry is composed.
 **Inject:** internal/project/git.go:Git.NamedItems, internal/pending/message.go:uncommitted
+@alarm-hash: 88bece9d4017aa7e
 **Pulled:** 2026-09-29 — rang, by hand after the simplification pass, twice, over the naming-line rule: with `itemRefRe` matching one digit, `#40 was read as naming #4` and the verb refused; with `uncommitted` taking `continue` for `break`, `an entry older than a named one was composed: <nil>`; restore byte-clean by copy both times. First pulled 2026-09-15
 
 ## Test: a #N outside a naming line is a mention, not a landing
@@ -21,6 +22,7 @@
 **Alarm:** 4
 **Fire alarm:** scan the whole message in `Git.NamedItems` instead of its naming lines — the defect `O32` measured. Red: after the planning commit the verb refuses, reading the mentioned `#4` as landed
 **Inject:** internal/project/git.go:Git.NamedItems
+@alarm-hash: 6ed54e58515ae15d
 **Pulled:** 2026-09-29 — rang: with `NamedItems` scanning the whole message, `a mentioned #4 was read as landed: every done entry is named by a commit`; restore byte-clean by copy
 
 ## Test: amend appends after the existing message and refuses on a remote

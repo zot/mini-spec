@@ -10,6 +10,7 @@
 **Alarm:** 1
 **Fire alarm:** end a region at any heading regardless of level. Red: the entry with the nested `###` sub-item loses its Next line to the sub-item's region.
 **Inject:** internal/minispecsdom/pending.go:Pending.regionEnd
+@alarm-hash: bb9790c9d6b616ce
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `the sub-item is not inside entry 12's region`, and `Remove` left the sub-item behind; restore clean. *Earlier —* 2026-09-03 — rang: `the sub-item is not inside entry 12's region`, and `Remove(12)` left the sub-item behind — two tests.
 ## Test: Place by position, refused not clamped
 **Purpose:** R407, R374, R377
@@ -31,6 +32,7 @@
 **Alarm:** 3
 **Fire alarm:** skip the tail split so the next entry's leading bytes go with the removed run. Red: the render loses the following entry's heading.
 **Inject:** internal/minispecsdom/pending.go:Pending.Remove
+@alarm-hash: c13964686f14486b
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `after Remove: "# Pending\n\n---\n"` and the round trip left a `Source:` tail; restore clean. *Earlier —* 2026-09-05 — re-pulled by hand after Item 6 rewrote the site; rang: the rule-ends-region test (`after Remove:`) and the new identity test's rule-and-commentary case, which lost its rule to the run. Previously 2026-09-03 — rang: the rule-ends-region test, `after Remove: "# Pending\n\n---\n\n"` — the rule and the prose went with the run.
 ## Test: a rule ends a region
 **Purpose:** R371, R375 — found by injecting past the alarm list, not by design
@@ -41,6 +43,7 @@
 **Alarm:** 4
 **Fire alarm:** drop the `---` branch in `regionEnd`. Red: the region runs to the end of the file and `Remove` takes the rule and the prose with it. Every other test stayed green under this injection on 2026-09-03, since the fixture's only rule precedes its entries.
 **Inject:** internal/minispecsdom/pending.go:Pending.regionEnd
+@alarm-hash: bb9790c9d6b616ce
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `the region ran past the rule`, and the last-position Place landed after the commentary with it; restore clean. *Earlier —* 2026-09-03 — rang: `the region ran past the rule`, only this test; injection verified applied, restored by reverse edit.
 ## Test: entries and unread headings carry their line
 **Purpose:** R395, R396
@@ -51,6 +54,7 @@
 **Alarm:** 5
 **Fire alarm:** record every line as 0 in `scan` — entries and unread alike. Red: the line assertions and the unread comparison both fail.
 **Inject:** internal/minispecsdom/pending.go:Pending.scan
+@alarm-hash: 8a52575a7e231ab2
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `lines 0 0 0` and the unread items at line 0 and 1; restore clean. *Earlier —* 2026-09-05 — re-pulled by a delegated puller after the reader gained the unclosed report; rang: `unread [{Line:0 Text:Notes} …]` and `lines 0 0 0`, only the fixture read-back. Previously 2026-09-04 — rang: `unread [{Line:0 Text:Notes}]` and `lines 0 0 0`; only that test. A first attempt did not build: the probe comment swallowed the closing parenthesis on the same line. Re-pulled the same day after the simplification pass hoisted the line into a local: rang again.
 ## Test: a source is a part or a gap
 **Purpose:** R399, R400, R401
@@ -90,6 +94,7 @@
 **Alarm:** 8
 **Fire alarm:** drop `closeTail` from `Remove`. Red: the plain fixture ends in a blank line after the round trip — the one-line growth mini-spec measured.
 **Inject:** internal/minispecsdom/pending.go:Pending.Remove
+@alarm-hash: c13964686f14486b
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `not the identity`, a `Source:` tail and an extra blank line in both the plain and the no-final-newline cases; restore clean. *Earlier —* 2026-09-05 — rang: `plain: not the identity; tail "…\n\n"` and the no-final-newline case, only `TestPlaceThenRemoveIsTheIdentity`.
 ## Test: The canonical entry is flush left and an indented one still reads
 **Purpose:** R501
@@ -111,6 +116,7 @@
 **Alarm:** 9
 **Fire alarm:** read the title with the old lazy regex. Red: title `A `.
 **Inject:** internal/minispecsdom/pending.go:Entry.deriveHead
+@alarm-hash: bfca11f5e291545a
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `title "A "`, the rest spilling into the status; restore clean. The entry was unreadable to the tool until this pass: the previous alarm's 2026-09-05 record carried an unclosed backtick span that swallowed this entry, repaired by hand the same day. *Earlier —* 2026-09-05 — pulled again after the simplifier restructured the site; rang. Earlier the same day: rang: `title "A "`, only that test.
 ## Test: a write that does not read back panics
 **Purpose:** R413 — the guard, and the shape of what it says
@@ -133,6 +139,7 @@
 **Fire alarm:** in `ruleAt`, drop the `inCode` guard and the two boundary tests, so any node line reading `---` counts. Red: both cases leave a tail after `Remove`, the span case from the closing backtick on.
 **Inject:** internal/minispecsdom/pending.go:Pending.ruleAt
 
+@alarm-hash: 858d2dbb9ebd524c
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: both cases left a tail after `Remove`, the span case from the closing backtick on; restore clean. *Earlier —* 2026-09-12 — rang: this test alone, both cases (`the region ended at the dashes, leaving a tail`); injection by hand in the live tree, restored from a copy, diff checked.
 
 ## Test: move carries the block as written

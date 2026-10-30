@@ -80,6 +80,7 @@ read before this change — and confirm the missing-only and both cases go red a
 all six content assertions. The `both` case is the one that matters: it stays red while
 the format half still emits, which a header-count-only check would sleep through
 **Inject:** internal/validate/validate.go:sourceFixInstructions
+@alarm-hash: d17627b75c8b8848
 **Pulled:** 2026-08-13 — rang: 8 assertions red across both tests, restore byte-clean.
 Pulled again after the simplification pass restructured the function — still rang
 **Refs:** crc-Validate.md — R188
@@ -100,6 +101,7 @@ Pulled again after the simplification pass restructured the function — still r
 **Alarm:** 2
 **Fire alarm:** make `onlyIn` return nothing — the second opinion agrees with everything — and confirm all three findings vanish while the note stays
 **Inject:** internal/validate/validate.go:onlyIn
+@alarm-hash: fc92797956d1dcd5
 **Pulled:** 2026-09-12 — rang again, the commit having landed five days after the pull, and once more the same day after the fixture moved to fenced samples on the dependency's `b9f4c70`; same injection and signature; restore byte-clean by copy. Previously 2026-09-07 — rang: `missing finding "design.md: the line scan read gap O3 …"` and the other two; restore byte-clean by copy, and again after the simplification pass restructured `readerAgreement`, same signature
 
 ## Test: the readers agree over healthy documents
@@ -111,6 +113,7 @@ Pulled again after the simplification pass restructured the function — still r
 **Alarm:** 3
 **Fire alarm:** widen the gap line scan to any bullet — drop the `X<n>:` key from `gapLineRe` — and confirm the sub-bullet reads as a gap the reader did not return
 **Inject:** internal/validate/validate.go:readerAgreement
+@alarm-hash: 12c119e70f284520
 **Pulled:** 2026-10-30 — rang, by hand after `#106` changed `readerAgreement`, with the gap line scan widened to any bullet (`gapLineRe` keyed on the first word): `healthy documents: findings [design.md: the line scan read gap A1:, O1:, sub that the document reader returned no entry for …]`, the September signature; restore byte-clean. A delegated variant stayed green first: it widened the key to `[^\s:]+:`, which still demands a colon after the label and so never reaches the fixture's sub-bullet — the injection, not the test, was what could not fire *Earlier —* 2026-09-12 — rang again, the commit having landed five days after the pull, and once more the same day after the fixture moved to fenced samples on the dependency's `b9f4c70`; same injection and signature; restore byte-clean by copy. Previously 2026-09-07 — rang: `healthy documents: findings [design.md: the line scan read gap sub …]`; restore byte-clean by copy, and again after the simplification pass restructured `readerAgreement`, same signature
 ## Test: validate reports the code files it could not read
 **Purpose:** R516 — coverage must never read clean over code nobody searched. Found by a probe
@@ -124,6 +127,7 @@ output carries the "2 code file(s) were not read" note
 **Fire alarm:** stop appending the harvest's unread entries to `UnreadCode`, and confirm the test
 sees an empty list and no note
 **Inject:** internal/validate/validate.go:Validate.Run
+@alarm-hash: af758648d517370d
 **Pulled:** 2026-10-30 — rang, by hand after `#113` added stage timing to `Run` the same afternoon as the last pull, a change the census cannot date: with the unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#111` wrapped the harvest block it sits in, a same-day change the census cannot date: with the unread entries no longer appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore byte-clean *Earlier —* 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.Run`: with the harvest's unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore clean *Earlier —* 2026-09-29 — rang on all three assertions; restore byte-clean
 **Refs:** seq-validate.md — R516
 
@@ -136,6 +140,7 @@ sees an empty list and no note
 **Alarm:** 5
 **Fire alarm:** walk `design/` only. Red: the first root reports no delimiter issue and the spec's glob goes unnamed.
 **Inject:** internal/validate/delimiters.go:Validate.checkDelimiters
+@alarm-hash: c3558b2930f20f76
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.checkDelimiters`: with `design/` walked alone, `the spec's glob must be the first issue`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with `checkDelimiters` walking only the design directory, `the spec's glob must be the first issue` in `TestValidateRefusesDelimitersFirst`; restore byte-clean
 ## Test: the unread note names each line
 **Purpose:** R573
@@ -146,6 +151,7 @@ sees an empty list and no note
 **Alarm:** 6
 **Fire alarm:** print the count per file, the form R328 had. Red: no `file:line` in the note.
 **Inject:** internal/validate/validate.go:ValidationResult.unreadLinesNote
+@alarm-hash: 4fa6fab742e8e098
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `ValidationResult.unreadLinesNote`: with the count per file printed, `the note must name the file and line with the reason`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with `unreadLinesNote` printing a count per file, `TestUnreadNoteNamesLinesAndCaps` finds no `file:line`, lists 0 of 20 lines and no cap, and the agreement report loses its note; restore byte-clean
 
 ## Test: every category wanted alone matches the full run
@@ -157,6 +163,7 @@ sees an empty list and no note
 **Alarm:** 7
 **Fire alarm:** drop `MissingImplCoverage` from `harvestCategories`, the omission this guard exists for. Red: `MissingImplCoverage wanted alone reads []; the full run reads [R3]`.
 **Inject:** internal/validate/validate.go:harvestCategories
+@alarm-hash: 67237d118f78af0f
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#111`: with `MissingImplCoverage` dropped from `harvestCategories`, `MissingImplCoverage wanted alone reads []; the full run reads [R3] — a stage it needs was skipped`; restore byte-clean. The census guard, which no alarm names, was injected past the list (wanting a category that does not exist in place of `VoidedAlarms`) and the same test went red on `VoidedAlarms wanted alone reads []`; restore byte-clean
 
 ## Test: timing names every stage and the skipped ones
@@ -168,4 +175,5 @@ sees an empty list and no note
 **Alarm:** 8
 **Fire alarm:** drop the census's `skipped` line — the stage then says nothing when a phase skips it. Red: `census is not reported skipped under a scoped run`.
 **Inject:** internal/validate/validate.go:Validate.Run
+@alarm-hash: af758648d517370d
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#113`: with the census's `skipped` line dropped, `census is not reported skipped under a scoped run`; restore byte-clean

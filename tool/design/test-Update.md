@@ -90,6 +90,7 @@
 **Alarm:** 3
 **Fire alarm:** void on any text change — drop the `!sameCode(...)` conjunct — and confirm the disambiguation case goes red with the record cleared
 **Inject:** internal/update/alarmfields.go:SetInject
+@alarm-hash: 8c155df80885ebb0
 **Pulled:** 2026-09-07 — rang: `disambiguating to the same lines: cleared=true err=<nil>; want the record kept`; restore byte-clean by copy, and again the same day after the simplification pass restructured the file, same signature
 
 ## Test: add-req mints, appends before the sub-heading, and refuses with nothing written
@@ -101,6 +102,7 @@
 **Alarm:** 4
 **Fire alarm:** strip the marker instead of refusing — replace the refusal with `texts[i] = ownMarkerRe.ReplaceAllString(...)` — and confirm the self-labelled body is accepted
 **Inject:** internal/update/update.go:AddReq
+@alarm-hash: a1a92c972e513177
 **Pulled:** 2026-09-07 — rang: `a body writing its own label was not refused naming it: <nil>`; restore byte-clean by copy, and again the same day after the simplification pass restructured `update.go`, same signature
 
 ## Test: the gap verbs write through the reader
@@ -112,6 +114,7 @@
 **Alarm:** 5
 **Fire alarm:** return the minted ID from `ApproveGap` without calling the reader's `Approve` — confirm the head line stays `O3`
 **Inject:** internal/update/update.go:ApproveGap
+@alarm-hash: c48ba27544296f64
 **Pulled:** 2026-09-07 — rang: `O3 was not rewritten as A2`; restore byte-clean by copy, and again the same day after the simplification pass restructured `update.go`, same signature
 
 ## Test: retire writes both documents through the readers
@@ -123,6 +126,7 @@
 **Alarm:** 6
 **Fire alarm:** skip the gaps write — return after the requirements render — and confirm the Tn line is missing
 **Inject:** internal/update/update.go:Retire
+@alarm-hash: fb6f7ba6f6f3512a
 **Pulled:** 2026-10-08 — rang, by hand at `#102`'s commit after `Retire` moved to `EditFiles`: the design-side render returning its source unchanged fails `the Tn gap was not added`, and the refusal and T-number tests beside it; restore byte-clean *Earlier —* 2026-09-07 — rang: `the Tn gap was not added`; restore byte-clean by copy, and again the same day after the simplification pass restructured `update.go`, same signature
 ## Test: add-ref writes the canonical form
 **Purpose:** validates R533 — the whole field comes back sorted, each ref once, a run of three or more as `R5-8`, a pair listed
@@ -133,6 +137,7 @@
 **Alarm:** 7
 **Fire alarm:** render each ref as a separate list item in `rewriteRequirements` instead of `sdom.RequirementText` — sorted, but no range ever forms, and a card already written `R5-8` is expanded on its next add. Keep `sdom` referenced, or the build fails on the unused import and nothing is learned
 **Inject:** internal/update/update.go:rewriteRequirements
+@alarm-hash: d2948194afccbf7c
 **Pulled:** 2026-10-03 — rang: with each ref listed and no range rendered, `got "…R1, R5, R6, R7, R8…", want "…R1, R5-8…"`; the first attempt replaced the only `sdom` call, broke the build on an unused import and was not counted; restore byte-clean by copy
 
 ## Test: add-ref on a card with no Requirements line writes one
@@ -144,6 +149,7 @@
 **Alarm:** 8
 **Fire alarm:** return without inserting when `rewriteRequirements` finds no Requirements line — the O36 defect: the add reports success and the card is unchanged
 **Inject:** internal/update/update.go:rewriteRequirements
+@alarm-hash: d2948194afccbf7c
 **Pulled:** 2026-10-03 — rang: with no insert when the line is absent, `an add with nowhere to write must make the line (O36)`; restore byte-clean by copy
 
 ## Test: remove-ref splits a range, and the last ref takes the line with it
@@ -155,6 +161,7 @@
 **Alarm:** 9
 **Fire alarm:** write the empty field instead of removing the line in `rewriteRequirements` — `**Requirements:**` with nothing after it, which the grammar does not read back
 **Inject:** internal/update/update.go:rewriteRequirements
+@alarm-hash: d2948194afccbf7c
 **Pulled:** 2026-10-03 — rang: with the empty field written instead of the line removed, `got "# Store\n**Requirements:** \n\nA store.\n"`; restore byte-clean by copy
 
 ## Test: tokens that are not refs survive the rewrite
@@ -166,6 +173,7 @@
 **Alarm:** 10
 **Fire alarm:** drop the leftover tokens in `rewriteRequirements` — `TBD` vanishes, and the one thing validate would have reported is gone with no trace
 **Inject:** internal/update/update.go:rewriteRequirements
+@alarm-hash: d2948194afccbf7c
 **Pulled:** 2026-10-03 — rang: with the tokens dropped, `got "**Requirements:** R5, R6, R9", want "…, TBD"`; restore byte-clean by copy
 
 ## Test: removing a ref the card lacks is an error
@@ -177,6 +185,7 @@
 **Alarm:** 11
 **Fire alarm:** let `RemoveRef` succeed when the ref is absent — the old behavior, a silent success that tells the caller something false
 **Inject:** internal/update/update.go:RemoveRef
+@alarm-hash: 757c9cc9ee9a162f
 **Pulled:** 2026-10-03 — rang: with the absence check disabled, `want an error naming R3 and the card, got <nil>`; restore byte-clean by copy
 
 ## Test: an argument that is not a requirement ref is refused
@@ -188,6 +197,7 @@
 **Alarm:** 12
 **Fire alarm:** let `reqNumber` accept any number it can read — `5` writes R5 and `R0` writes a ref to a requirement that cannot exist. Found past the list: the suite stayed green under exactly this injection until this test existed
 **Inject:** internal/update/update.go:reqNumber
+@alarm-hash: 66654136714861ca
 **Pulled:** 2026-10-03 — rang: with only the number checked, `"5" changed the card: … R1, R5` and `"R0" changed the card: … R0, R1`; restore byte-clean by copy
 
 ## Test: retire writes neither document when the gap write is refused
@@ -199,6 +209,7 @@
 **Alarm:** 13
 **Fire alarm:** restore the field defect — write requirements.md through its own `EditFile` before the gap edit renders. Red: requirements.md carries `(Retired T…` after the refusal (ui-engine, 2026-10-07)
 **Inject:** internal/update/update.go:Retire
+@alarm-hash: fb6f7ba6f6f3512a
 **Pulled:** 2026-10-08 — rang, by hand after simplification: writing requirements.md through its own `EditFile` before the paired edits fails `TestRetireWritesNeitherDocumentWhenTheGapWriteIsRefused` (`requirements.md was written although the gap was refused`), and the happy path with it (`the requirement is already retired`); update, parser, query run unfiltered with `-count=1`; restore byte-clean
 
 ## Test: the next Tn counts the retired markers
@@ -210,6 +221,7 @@
 **Alarm:** 14
 **Fire alarm:** mint from the gaps alone (`nextGapID(gaps, "T")`). Red: the retirement is `T3`, a number the marker already holds
 **Inject:** internal/update/update.go:Retire
+@alarm-hash: fb6f7ba6f6f3512a
 **Pulled:** 2026-10-08 — rang, by hand after simplification: minting from the gaps alone gives `retired as "T2", want T6` and `the gap does not carry T6`; restore byte-clean
 
 ## Test: EditFiles writes in the order given
@@ -221,6 +233,7 @@
 **Alarm:** 15
 **Fire alarm:** write the edits in reverse order in `EditFiles`. Red: `the first file was not written before the second failed`
 **Inject:** internal/parser/carve.go:EditFiles
+@alarm-hash: b1e3a356ee2a819f
 **Pulled:** 2026-10-08 — rang, by hand after simplification: writing the edits in reverse order fails `TestEditFilesWritesInTheOrderGiven` (`the first file was not written before the second failed`); restore byte-clean
 
 ## Test: a checkbox already so is not written

@@ -19,6 +19,7 @@ thought to include, and the author of the shape this replaced had read no corpus
 **Alarm:** 1
 **Fire alarm:** make `MaxItemID` return the pending file's maximum alone. The first case goes red with `next=4, want 10`; the mirror case still passes, which is the point — one direction alone cannot detect it
 **Inject:** internal/parser/trajectory.go:MaxItemID
+@alarm-hash: 88923aadb022279d
 **Pulled:** 2026-08-16 — rang, `next = 4, want 10`, and only the done-file-highest subtest failed. Restored byte-clean. *Re-pulled the same day after `parseDoneIDs` was rewritten for the adopted shape — same signature*
 
 ## Test: a citation in an entry body does not raise the maximum
@@ -30,6 +31,7 @@ thought to include, and the author of the shape this replaced had read no corpus
 **Alarm:** 2
 **Fire alarm:** drop the header guard in `parseDoneIDs` so every line is offered to the slot regex. Goes red with `next=100, want 5`. The body line is **ark's real shape** — an older pending entry quoted verbatim inside a later done entry — and measured 2026-08-16, five such lines sit in its ledger
 **Inject:** internal/parser/trajectory.go:parseDoneIDs
+@alarm-hash: c16fde050fe37e9c
 **Pulled:** 2026-08-16 — rang, `next = 100, want 5`. Restored byte-clean. *This is the second pull: the first, earlier the same day, used a body-prose fixture that the rewritten parser would no longer have caught, so both the fixture and the injection are new*
 
 ## Test: only the identifier slot is read
@@ -41,6 +43,7 @@ thought to include, and the author of the shape this replaced had read no corpus
 **Alarm:** 3
 **Fire alarm:** scan the whole header line rather than the slot. Goes red with `DONE.md contributed [117 84 83 4 13 500], want [117 84 83 4]` and `max = 500, want 117` — 13 being a **part key** and 500 prose. The part pointer is the sharp one: the adopted format appends `` Part `<doc>#<key>` `` to every entry, spelled exactly like a queue ID, so this slot restriction is load-bearing against the format's own addition
 **Inject:** internal/parser/trajectory.go:parseDoneIDs
+@alarm-hash: c16fde050fe37e9c
 **Pulled:** 2026-08-16 — rang, both assertions, message as recorded above. Restored byte-clean
 
 ## Test: no files at all has no answer
@@ -84,6 +87,7 @@ thought to include, and the author of the shape this replaced had read no corpus
 **Alarm:** 5
 **Fire alarm:** match a bare prefix — `namesItem` returns `strings.HasPrefix` of the identity span without its closing backtick, so `#4` is a prefix of `#40`. Red: the `#40` line answers `true` for `#4`. Dropping the backtick alone does not reach the property: the following-character check then refuses the exact item too, and the positive cases go red instead.
 **Inject:** internal/parser/trajectory.go:namesItem
+@alarm-hash: 1c767db9e8120a72
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#107`, on the second injection: with a bare prefix match, the `#40` line answered `true` for `#4`. The first injection, the closing backtick dropped alone, rang on the positive cases instead and never reached the property; the prose now names the injection that does; restore byte-clean
 
 ## Test: a batch chains edits to one file

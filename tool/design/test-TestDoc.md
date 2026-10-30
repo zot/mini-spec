@@ -54,6 +54,7 @@
 **Alarm:** 4
 **Fire alarm:** fold the list fields like the prose ones. Red: the demoted line reads as `Inject` sites and the read-back panics.
 **Inject:** internal/minispecsdom/testdoc.go:folds
+@alarm-hash: ec0c3ebad4d49383
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang through the guard: `TestDoc.SetInject on "3" did not read back`, the demoted line folded into the Inject sites; restore clean. *Earlier —* 2026-09-06 — rang, by hand: `SetInject on "3" did not read back: want a.go:A, b.go:B` — the demoted line folded into the sites; restore byte-clean
 ## Test: NumberAlarms numbers above Fire alarm from max+1, once
 **Purpose:** R428
@@ -64,6 +65,7 @@
 **Alarm:** 5
 **Fire alarm:** count from the number of entries rather than the highest number present. Red: the assigned number collides with 3 or is not 4.
 **Inject:** internal/minispecsdom/testdoc.go:TestDoc.NumberAlarms
+@alarm-hash: 06b73a528717f2cd
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `assigned [5], want [4]`; restore clean. *Earlier —* 2026-09-06 — rang, by hand: `assigned [5], want [4]`; restore byte-clean
 ## Test: a title with a code span or bold reads whole
 **Purpose:** R446 — mini-spec's *the pre-`track` refusal asks the intent and stops* read as *the pre-*; 25 of its headings carry a code span
@@ -75,6 +77,7 @@
 **Fire alarm:** cut the title back to the first text node after the marker (`headingText(nodes[i+1])`). Red: no entry titled with the span or the bold; the titles stop at the pre- and at through.
 **Inject:** internal/minispecsdom/testdoc.go:TestDoc.scan
 
+@alarm-hash: eb4eec26976731dd
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: no entry titled with the span or the bold, both titles stopped at their marker; restore clean. *Earlier —* 2026-09-12 — rang: this test alone, both titles missing (`the title stopped at a marker`); injection by hand in the live tree, restored by reverse edit, diff checked.
 
 ## Test: the alarm-hash tag is read and reconciled

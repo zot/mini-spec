@@ -310,7 +310,7 @@ after a later change to its code. HEAD's code is then the code that existed when
 recorded, and the fingerprint is HEAD's (`HeadHash`). What stays invisible is an edit after the
 pull inside the recording commit itself, which the workflow guards by pulling after the
 simplification pass. **An adopted fingerprint carries no mark** (decided in
-`carves/alarm-perf.md`): the commit adding `@alarm-hash:` without touching `**Pulled:**` is the
+`carves/done/alarm-perf.md`): the commit adding `@alarm-hash:` without touching `**Pulled:**` is the
 adoption, and its message says so.
 
 **What it does not adopt, it names**, and it writes nothing else:

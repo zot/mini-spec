@@ -86,6 +86,7 @@ gripe you can discharge
 **Fire alarm:** widen the filter to everything that is not `verified` and confirm the
 count assertion goes red at 4
 **Inject:** internal/alarm/alarm.go:Voided
+@alarm-hash: a29464c6586c8028
 **Pulled:** 2026-08-13 — rang, restore byte-clean
 **Refs:** crc-Alarm.md — R183
 
@@ -147,6 +148,7 @@ signature of this defect
 **Alarm:** 12
 **Fire alarm:** make `printUnread` return unconditionally and confirm the note disappears while the listing is byte-identical — the failure is invisible in the list, which is the point
 **Inject:** internal/cli/cli.go:printUnread
+@alarm-hash: 7641572b910113d9
 **Pulled:** 2026-09-07 — rang: `the census did not say what the reader could not read`, the listing byte-identical; restore byte-clean by copy
 
 ## Test: a brief quotes the fire-alarm prose whole
@@ -160,6 +162,7 @@ line is a different injection. The parser already folds continuation lines into 
 truncated brief still reads as a complete, well-formed brief, which is why the assertion
 is on the last line rather than on the shape
 **Inject:** internal/alarm/brief.go:Brief
+@alarm-hash: df248cdd42ee11cc
 **Pulled:** 2026-09-04 — rang (pulled by a delegated `alarm-puller`, evidence read by hand, restore byte-clean): `TestBriefQuotesProseWhole` named the two dropped lines; every other test stayed green, since the truncated brief is well-formed
 **Refs:** crc-Alarm.md — R200
 
@@ -175,6 +178,7 @@ Artifacts manifest maps to nothing
 bare label, and confirm this goes red. The brief that results is shorter and entirely
 well-formed, so nothing but this assertion notices
 **Inject:** internal/alarm/brief.go:sitesLine, internal/alarm/brief.go:filesLine
+@alarm-hash: 3f33ab31bd0b177a
 **Pulled:** 2026-09-04 — rang (pulled by a delegated `alarm-puller`, evidence read by hand, restore byte-clean): `TestBriefStatesAnAbsentPart` failed both assertions and `TestAlarmBriefsCoverEverySelectedAlarm` failed on the unmapped document — two suites red from one edit, both on the absence rather than the shape
 **Refs:** crc-Alarm.md — R203
 
@@ -190,6 +194,7 @@ root
 **Fire alarm:** return `p.RootPath` from `designRootRel` instead of the relative form, and
 confirm this goes red
 **Inject:** internal/cli/cli.go:designRootRel
+@alarm-hash: e04ec5294561acfd
 **Pulled:** 2026-09-04 — rang (pulled by a delegated `alarm-puller`, evidence read by hand, restore byte-clean): `TestBriefResolvesTestFilesThroughTheManifest` failed on the absolute `Design root:` line
 **Refs:** crc-Query.md — R200
 

@@ -29,6 +29,7 @@ comment, `see R14`, `(R15)`, and prose quoting a comment leader followed by R16
 **Fire alarm:** drop the full-stop candidate from `descSep`, so `R13. Prose` is prose again, and
 confirm the refs come back as R11 and R12 only
 **Inject:** internal/minispecsdom/comment.go:descSep
+@alarm-hash: 5deb669fe6febdde
 **Pulled:** 2026-09-29 — rang: refs [R11 R12]; restore byte-clean
 **Refs:** seq-harvest.md#2.4 — R508, R514
 
@@ -49,6 +50,7 @@ line 3
 **Fire alarm:** skip step 2.5, so a file whose string runs to end of input returns no unread
 entry, and confirm the test sees nil where line 3 was expected
 **Inject:** internal/parser/harvest.go:HarvestFile
+@alarm-hash: 6cd72095a8a3158c
 **Pulled:** 2026-10-08 — rang, by hand at `#104`'s commit after `HarvestFile` reads the file before choosing its table: skipping step 2.5 gives `unread <nil>, want line 3` in `TestHarvestOfAnUnclosedStringKeepsWhatWasRead`; parser and minispecsdom run unfiltered with `-count=1`; restore byte-clean *Earlier —* 2026-09-29 — rang: "unread <nil>, want line 3"; restore byte-clean
 **Refs:** seq-harvest.md#2.5 — R515
 
@@ -62,6 +64,7 @@ inside an unclosed `{` with a traceability comment inside it
 **Fire alarm:** report the first unclosed group whatever its kind, dropping the restricted test,
 and confirm the Go file ending inside `{` is reported unread
 **Inject:** internal/parser/harvest.go:HarvestFile
+@alarm-hash: 6cd72095a8a3158c
 **Pulled:** 2026-10-08 — rang, by hand at `#104`'s commit: reporting every unclosed group gives `an open code bracket reported unread` in `TestHarvestIgnoresStrayClosersAndOpenCodeBrackets`; restore byte-clean *Earlier —* 2026-09-29 — rang: the open `{` reported unread at line 2; restore byte-clean
 **Refs:** seq-harvest.md#2.5 — R515
 
@@ -75,6 +78,7 @@ and confirm the Go file ending inside `{` is reported unread
 **Fire alarm:** consult the built-in map before the configured one in `LanguageFor`, and confirm
 the `//` comment is read instead of the `##` one
 **Inject:** internal/minispecsdom/langs.go:LanguageFor
+@alarm-hash: 348ba09654bf82d2
 **Pulled:** 2026-10-08 — rang, by hand at `#104`'s commit after `LanguageFor` moved to `Configured.Ext`: the built-in map first gives `refs [R2], want [R1] — the configured table, not Go's` in `TestHarvestUsesAConfiguredLanguageFirst`; restore byte-clean *Earlier —* 2026-09-29 — rang: refs [R2], Go's table read instead; restore byte-clean
 **Refs:** seq-harvest.md#2.1 — R527
 
@@ -86,6 +90,7 @@ the `//` comment is read instead of the `##` one
 **Alarm:** 5
 **Fire alarm:** drop the `seen` check in `HarvestArtifacts`, and confirm `a.go` is harvested twice
 **Inject:** internal/parser/harvest.go:HarvestArtifacts
+@alarm-hash: 6cdd78a67922447b
 **Pulled:** 2026-09-29 — rang: files [a.go b.go a.go]; restore byte-clean
 **Refs:** seq-harvest.md#1.1, seq-harvest.md#1.2 — R513
 
@@ -105,4 +110,5 @@ decides the form
 **Alarm:** 6
 **Fire alarm:** choose by extension alone in `HarvestFile`, as before this item. Red: linkapp is unread, `no language for ` (ark, frictionless, 2026-10-07)
 **Inject:** internal/parser/harvest.go:HarvestFile
+@alarm-hash: 6cd72095a8a3158c
 **Pulled:** 2026-10-08 — rang, by hand after simplification: choosing by extension alone leaves linkapp unread — `no language for install/linkapp` — in `TestAnExtensionlessScriptCountsByItsInterpreterLine`, ark's frictionless report reproduced; restore byte-clean

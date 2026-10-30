@@ -38,6 +38,7 @@ with no status block
 **Fire alarm:** skip a document with no status block in `ScanCarves` and confirm this goes red
 with one carve
 **Inject:** internal/parser/carve.go:ScanCarves
+@alarm-hash: 39f7d9307e63afeb
 **Pulled:** 2026-09-04 — rang: `carves=1 noStatus=0 withStatus=1; want 2, 1, 1`; restore byte-clean by copy
 **Refs:** crc-Carve.md — R211
 **Code:** internal/parser/carve_test.go
@@ -49,6 +50,7 @@ with one carve
 **Alarm:** 4
 **Fire alarm:** return an empty scan and nil when both are absent and confirm this goes red
 **Inject:** internal/parser/carve.go:ScanCarves
+@alarm-hash: 39f7d9307e63afeb
 **Pulled:** 2026-09-04 — rang: `got <nil>; want ErrNoCarveDirs`; restore byte-clean by copy
 **Refs:** crc-Carve.md — R214
 **Code:** internal/parser/carve_test.go
@@ -62,6 +64,7 @@ missing checkbox
 **Alarm:** 5
 **Fire alarm:** report the offset instead of the line and confirm this goes red
 **Inject:** internal/parser/carve.go:lineOf
+@alarm-hash: 08d565397f1b953e
 **Pulled:** 2026-09-04 — rang: `stateless = L85 … want L6`, and the CLI listing test went red beside it on
 the `L8` column; restore byte-clean by copy
 **Refs:** crc-Carve.md — R216
@@ -83,6 +86,7 @@ bytes before checking the reader's error left the file byte-identical anyway, be
 reader does not mutate the document when it refuses — so "byte-identical on refusal" has two
 independent guards, and only the cleanup half is this adapter's to prove
 **Inject:** internal/parser/carve.go:editFile
+@alarm-hash: a4fde6677d4d0e28
 **Pulled:** 2026-10-08 — rang, by hand at `#102`'s commit after `editFile` split into `renderFile` and `writeFile`: creating the temp file on a refusal and leaving it fails `TestAMarkerWriteIsAtomicAndARefusalLeavesTheFileByteIdentical` (`temp files left behind`) and the read-back test beside it; parser and cli run unfiltered with `-count=1`; restore byte-clean *Earlier —* 2026-09-15 — rang again after `#84` gave `editFile` the unchanged-render short-circuit, same injection: `TestAMarkerWriteIsAtomicAndARefusalLeavesTheFileByteIdentical` red on the leftover temp file; restore checksummed clean *Earlier —* 2026-09-05 — rang: `temp files left behind: 4 entries in the directory`; restored byte-identical. Re-pulled twice this day: after `#69` moved the temp-and-rename into `editFile`, shared with the trajectory adapters (Inject re-sited), and after `#70` added the read-back recovery around it. *Earlier —* 2026-09-04 — rang, same signature. The write-before-check injection was pulled first the same day and stayed green, recorded above
 **Refs:** crc-Carve.md — R220
 **Code:** internal/parser/carve_test.go
@@ -96,6 +100,7 @@ independent guards, and only the cleanup half is this adapter's to prove
 **Alarm:** 7
 **Fire alarm:** drop the `ReadBackError` branch from the deferred recover so every panic re-panics. Red is the test process dying on the panic rather than an assertion — `panic: &minispecsdom.ReadBackError{…}` — which is the crank handle the recovery exists to replace with a message a caller can read
 **Inject:** internal/parser/carve.go:editFile
+@alarm-hash: a4fde6677d4d0e28
 **Pulled:** 2026-10-08 — rang, by hand at `#102`'s commit, the branch now in `renderFile`: with the `ReadBackError` branch unreachable the parser test process dies on `panic: minispecsdom: Carve.SetMarker on "3" did not read back`, the crank handle the recovery replaces; restore byte-clean *Earlier —* 2026-09-15 — rang again after `#84` gave `editFile` the unchanged-render short-circuit, same injection: the test binary died on the re-panicked `ReadBackError`; restore checksummed clean *Earlier —* 2026-09-05 — rang, the test binary panicked out of `TestAReadBackPanicBecomesARefusalAndTheFileIsUntouched` with the ReadBackError text; restored byte-identical
 ## Test: the command answers with no design root
 **Purpose:** validates R213 — this repository's queue sits above two design roots
@@ -123,6 +128,7 @@ row; with `--open` the open part and the stateless row appear; the census reads
 **Fire alarm:** list a part only when `--open` is given and confirm the no-flag case goes red
 with no rows
 **Inject:** internal/cli/cli.go:listed
+@alarm-hash: 9ca5182e4b981559
 **Pulled:** 2026-09-04 — rang: `without --open, want only the non-conforming row` — no rows at all;
 restore byte-clean by copy
 **Refs:** crc-CLI.md — R207, R212, R216, R217, R218
@@ -137,6 +143,7 @@ restore byte-clean by copy
 **Alarm:** 10
 **Fire alarm:** stop carrying the reader's list — `Unread: rc.Unread()` dropped from `parseCarve` — so the carve reports zero unread while two of its parts are gone. Goes red on the carve line and the census at once
 **Inject:** internal/parser/carve.go:parseCarve
+@alarm-hash: f748395c0d3502cf
 **Pulled:** 2026-09-06 — rang again after item 71's commit landed past midnight and staled it, same injection, `want the count on the carve line and no row` and `want the opener's line and text`; restore byte-clean by copy. First pulled 2026-09-05
 
 ## Test: this repository's carves stay conformant

@@ -122,6 +122,7 @@ a pattern resolving to the first `Run` in the file reports day one for both
 and confirm `A.Run` goes red: it resolves to the first `Run`, B's, and reports day one.
 *Until 2026-09-06 the site was `sitePattern`, the stopgap the extent replaced*
 **Inject:** internal/project/extent.go:declIndex.lookup
+@alarm-hash: d3836858b26e0875
 **Pulled:** 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `declIndex.lookup`: with the receiver compared against `typ+"!"`, `A.Run: … the method anchor did not resolve`; restore byte-clean
 *Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang, and not where predicted: with the receiver ignored both `Run`s answer to `A.Run`, so it read `A.Run is declared 2 times in that file; name the receiver` — the ambiguity check caught it before the date comparison could; restore byte-clean by copy, and rang again the same day after the simplification pass restructured `siteExtent` and `groupEnd`. Previously 2026-09-04 against `sitePattern`, signature `A.Run: git holds no history for that path` — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R304
@@ -140,6 +141,7 @@ returns a date
 in place of equality — and confirm `Lookup` goes green with `LookupPath`'s date. *Until
 2026-09-06 the site was `sitePattern` and the injection dropped its `\b` boundaries*
 **Inject:** internal/project/extent.go:declIndex.lookup
+@alarm-hash: d3836858b26e0875
 **Pulled:** 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `declIndex.lookup`: with every indexed name starting with the site gathered, `Lookup resolved (<nil>); want ErrUnresolvedSite — an unbounded name matched inside LookupPath`; restore byte-clean
 *Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang: `Lookup resolved (<nil>); want ErrUnresolvedSite — an unbounded name matched inside LookupPath`; restore byte-clean by copy, and rang again the same day after the simplification pass restructured `siteExtent` and `groupEnd`. Previously 2026-09-04 against `sitePattern`, same signature — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R303
@@ -151,6 +153,7 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 5
 **Fire alarm:** start the extent one line above the keyword — `d.Line(from) - 1`, which takes the doc comment in — and confirm `Foo` goes red reporting day two
 **Inject:** internal/project/extent.go:indexDecls
+@alarm-hash: e9d8634febda804a
 **Pulled:** 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `indexDecls`: with the extent starting one line above the keyword, `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01 — a comment is in the range`; restore byte-clean
 *Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang: `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01`; restore byte-clean by copy, and again the same day after the simplification pass restructured `siteExtent` and `groupEnd`, same signature — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R303, R306
@@ -163,6 +166,7 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 6
 **Fire alarm:** extend the extent by one line past the close in `groupEnd` and confirm `A.Run` goes red reporting day two
 **Inject:** internal/project/extent.go:groupEnd
+@alarm-hash: 3a180ae6d5cdaec5
 **Pulled:** 2026-09-06 — rang: `A.Run changed 2026-01-02 after an append below it; want 2026-01-01`; restore byte-clean by copy, and again the same day after the simplification pass restructured `siteExtent` and `groupEnd`, same signature
 **Refs:** crc-Git.md — R305
 **Code:** internal/project/git_test.go
@@ -174,6 +178,7 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 7
 **Fire alarm:** stop counting past the first match in `lookup` — `break` after the first hit — and confirm `Run` goes green with a date
 **Inject:** internal/project/extent.go:declIndex.lookup
+@alarm-hash: d3836858b26e0875
 **Pulled:** 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `declIndex.lookup`: with the count stopped after the first match, `Run = <nil>; want AmbiguousSiteError{N: 2} — the anchor watched an arbitrary one of two`; restore byte-clean
 *Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang: `Run = <nil>; want AmbiguousSiteError{N: 2}`; restore byte-clean by copy, and again the same day after the simplification pass restructured `siteExtent` and `groupEnd`, same signature — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R307
@@ -186,6 +191,7 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 8
 **Fire alarm:** stop the walk in `groupEnd` at the first closer instead of the last — confirm `Multi` reads 9–11, the parameter group's close
 **Inject:** internal/project/extent.go:groupEnd
+@alarm-hash: 3a180ae6d5cdaec5
 **Pulled:** 2026-09-06 — rang: `Multi: got 9-11 count 1, want 9-16 count 1`; restore byte-clean by copy, and again the same day after the simplification pass restructured `siteExtent` and `groupEnd`, same signature
 **Refs:** crc-Git.md — R303, R304, R305
 **Code:** internal/project/git_test.go
@@ -199,6 +205,7 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 9
 **Fire alarm:** diff the anchor's tree against `HEAD^{tree}` instead of the fresh scratch tree — the report then describes the last commit rather than the working tree, and the untracked `A` and the deleted `D` both vanish
 **Inject:** internal/project/git.go:ChangesSinceSnapshot
+@alarm-hash: 586c8a71f74831b3
 **Pulled:** 2026-09-14 — rang: `fresh.md: got "", want "A"` and `tracked.go: got "", want "M"`, the report holding only `gone.txt D` — against HEAD's tree the untracked file and the uncommitted edit both vanish and only the deletion survives; restore byte-clean by copy, and again the same day after the simplification pass named the anchor's tree and reused the line splitter, same signature
 
 ## Test: HEAD's copy is parsed once per file
@@ -210,6 +217,7 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 10
 **Fire alarm:** parse per site again — `siteRange` calls `indexDecls(head).lookup(symbol)` directly, bypassing `headIndex`. Red needs the counter to see it, so the injection also counts: the test reads `built` from `headIndex` alone, and a bypass leaves it at zero. Red: `built 0 indexes, want 1`.
 **Inject:** internal/project/git.go:Git.siteRange
+@alarm-hash: b98b5e7e25df98d9
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#109`: with `siteRange` calling `indexDecls(head).lookup` directly, bypassing `headIndex`, `six questions about three sites in x.go built 0 indexes, want 1 — HEAD's copy is being parsed per site`; restore byte-clean
 
 ## Test: the fingerprint matches across the commit and sees an edit

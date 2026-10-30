@@ -96,5 +96,6 @@ pre-fix line — and confirm the three absence rows go red on the authorisation
 assertion. Separately, drop `--repair` from the sentinel's text and confirm the naming
 test goes red
 **Inject:** internal/project/track.go:LoadTrack, internal/project/track.go:ErrNoTrack
+@alarm-hash: 46b280ae7af4d682
 **Pulled:** 2026-08-11 — rang: both, separately, and each restore was byte-clean
 **Refs:** seq-bootstrap.md#1.6 — R131, R152, R173

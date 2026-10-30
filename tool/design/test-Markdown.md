@@ -10,8 +10,8 @@
 **Alarm:** 1
 **Fire alarm:** drop the `inCode` test in the scan. Red: four links read, the code-span one at the line the carve's decision quotes.
 **Inject:** internal/minispecsdom/mdbase.go:Markdown.scanLinks
-**Pulled:** 2026-09-15 — rang, by hand after the simplification pass: `want 2 links, got 4`, the code-span `[text](path)` and the fenced `[fenced](b.md)` both read; restore checksummed clean
-
+@alarm-hash: c9e24300e9486909
+**Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `Markdown.scanLinks` changed 2026-09-15, in a commit after the one recording this pull, the same day, which the day comparison read as verified: with the `inCode` test dropped, `want 2 links, got 4`; restore byte-clean *Earlier —* 2026-09-15 — rang, by hand after the simplification pass: `want 2 links, got 4`, the code-span `[text](path)` and the fenced `[fenced](b.md)` both read; restore checksummed clean
 ## Test: only the inline form, and malformed brackets are text
 **Purpose:** R450
 **Input:** `[text][ref]`, `<https://x>`, a bare URL, an unclosed `[text`, `[text](unclosed`, and a checkbox `- [ ] [real](a.md)`
@@ -21,8 +21,8 @@
 **Alarm:** 2
 **Fire alarm:** accept `[text][ref]` as a link with dest `ref`. Red: two links.
 **Inject:** internal/minispecsdom/mdbase.go:Markdown.scanLinks
-**Pulled:** 2026-09-15 — rang, by hand: `[text][ref]` read as a link with dest `ref`, two links where one exists. *First attempt did not distinguish:* an injection that accepted the `[` but still looked for `)` never reached the property on a line with no `)`, so the injection was rewritten to take `]` as the closer after a `[` — the fixture was right, the injection was not; restore checksummed clean
-
+@alarm-hash: c9e24300e9486909
+**Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `Markdown.scanLinks` changed 2026-09-15, in a commit after the one recording this pull, the same day, which the day comparison read as verified: with `[text][ref]` accepted as a link to `ref`, `want exactly the real link, got` two; restore byte-clean *Earlier —* 2026-09-15 — rang, by hand: `[text][ref]` read as a link with dest `ref`, two links where one exists. *First attempt did not distinguish:* an injection that accepted the `[` but still looked for `)` never reached the property on a line with no `)`, so the injection was rewritten to take `]` as the closer after a `[` — the fixture was right, the injection was not; restore checksummed clean
 ## Test: destination forms
 **Purpose:** R451
 **Input:** `(<a b.md>)`, `(a.md "title")`, `(a.md#frag)`, `(#frag)`
@@ -32,6 +32,7 @@
 **Alarm:** 3
 **Fire alarm:** split path and fragment at the last `#` instead of the first. Red: `a.md#x#y` reads path `a.md#x`.
 **Inject:** internal/minispecsdom/mdbase.go:splitDest
+@alarm-hash: 694de72681b05296
 **Pulled:** 2026-09-15 — rang, by hand: `"a.md#x#y": got path "a.md#x" frag "y"`; restore checksummed clean
 
 ## Test: the render is byte-exact over the real corpus
@@ -43,6 +44,7 @@
 **Alarm:** 4
 **Fire alarm:** retain the source in `parseBase` and make `Render` hand it back rather than the nodes. Red: not the round trip — it stays green, which is the R216 lesson from the first landing; the alarm is the companion check that after a `Split` at a link offset and a `Remove` of the right half, the render shrinks by that node's length.
 **Inject:** internal/minispecsdom/mdbase.go:markdownDoc.parseBase, internal/minispecsdom/mdbase.go:markdownDoc.Render
+@alarm-hash: 0d9457e2d3eb9e68
 **Pulled:** 2026-09-15 — rang, by hand, sited on `parseBase` retaining the source and `Render` handing it back: the plain round trip stayed green over all 955 documents, as R216 predicted, and the removal check went red on every document holding a link — `render does not follow the nodes after a removal at offset 80976 (264551 bytes, want 264482)` on ark's done file among them; restore checksummed clean
 
 ## Test: SetDest rewrites the destination bytes alone
@@ -54,6 +56,7 @@
 **Alarm:** 5
 **Fire alarm:** replace from the `[` rather than from after the `(`, so the text goes with the destination. Red: the read-back panics with a `ReadBackError` — link 0 no longer reads back with the destination written — and the test binary dies on it; a file write through `EditFile` turns the same panic into a refusal.
 **Inject:** internal/minispecsdom/mdbase.go:Markdown.SetDest
+@alarm-hash: 5bc9fa3437c52eb8
 **Pulled:** 2026-09-15 — rang, by hand after the simplification pass, with the span starting at the `[`: the test binary died on the `ReadBackError` panic from `SetDest` — the link no longer read back with the destination written; restore checksummed clean
 
 ## Test: pointers are read outside fences and rewritten with the key kept
@@ -65,4 +68,5 @@
 **Alarm:** 6
 **Fire alarm:** drop the `.md` test so every code span is a pointer. Red: `#7` and `R5` are read as pointers and the count is five.
 **Inject:** internal/minispecsdom/mdbase.go:Markdown.scanPointers
+@alarm-hash: 5d9c749859d4e1c4
 **Pulled:** 2026-09-16 — rang, by hand after the simplification pass, with the `.md` test dropped: `#7` and `R5` read as pointers; restore checksummed clean

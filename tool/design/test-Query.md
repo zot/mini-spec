@@ -10,6 +10,7 @@
 **Alarm:** 1
 **Fire alarm:** drop the cross-type check in `ExpandGapRefs` and confirm `O22-R5` expands
 **Inject:** internal/query/gaps.go:ExpandGapRefs
+@alarm-hash: ace3b879b9eff50f
 **Pulled:** 2026-09-07 — rang: `a range across types was not refused: <nil>`; restore byte-clean by copy
 
 ## Test: nothing matched is an error, partly unassigned is not
@@ -28,6 +29,7 @@
 **Alarm:** 2
 **Fire alarm:** drop the `HasCheckbox` guard in `SelectGaps` so `!Resolved` alone decides — confirm A1 and T2 appear under `--open`, reading exactly like work to do
 **Inject:** internal/query/gaps.go:SelectGaps
+@alarm-hash: 61e0440f0303af67
 **Pulled:** 2026-09-07 — rang: `--open: got "O22 O26 A1 T2 R5", want O22 O26 R5 — a permanent gap read as work to do`; restore byte-clean by copy
 
 ## Test: the arguments classify into number mode or text mode
@@ -39,6 +41,7 @@
 **Alarm:** 3
 **Fire alarm:** drop the every-ID-is-an-R check in `ClassifyImplArgs`, so `D3` reads as number mode — a lookup for a gap that silently answers nothing where the caller meant a text search
 **Inject:** internal/query/implementation.go:ClassifyImplArgs
+@alarm-hash: 590c3ef20e36a57e
 **Pulled:** 2026-09-29 — rang: `D3: want text mode, got {IDs:[D3] Pattern:<nil> …}`; restore byte-clean by copy
 
 ## Test: each selected requirement is answered, in ascending order, from the harvest
@@ -50,8 +53,8 @@
 **Alarm:** 4
 **Fire alarm:** skip a requirement with no locations in `SelectImplementation` — R8 vanishes from the answer, and the output reads exactly like *every match is implemented*, which is the absence the spec says must be stated
 **Inject:** internal/query/implementation.go:SelectImplementation
-**Pulled:** 2026-09-29 — rang: `text mode: got "R5[five] a.go:3; R6[six] a.go:3 b.go:9"` — R8 dropped; restore byte-clean by copy
-
+@alarm-hash: eed667b0aab46eea
+**Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `SelectImplementation` changed 2026-09-29, in a commit after the one recording this pull, the same day, which the day comparison read as verified: skipping a requirement with no locations, `text mode: got "R5[five] a.go:3; R6[six] a.go:3 b.go:9"` — R8 dropped; restore byte-clean *Earlier —* 2026-09-29 — rang: `text mode: got "R5[five] a.go:3; R6[six] a.go:3 b.go:9"` — R8 dropped; restore byte-clean by copy
 ## Test: text mode answers ascending when the document is not
 **Purpose:** validates R504 — `requirements.md` holds requirements in feature order, not numeric order, and text mode reorders them ascending
 **Input:** the fixture above, whose requirements are in document order R8, R6, R7, R5; text `.`
@@ -61,8 +64,8 @@
 **Alarm:** 6
 **Fire alarm:** drop the ascending sort in text mode in `SelectImplementation` — entries come in `requirements.md` document order, which reads as ordered and is not; silent on a fixture already ascending, which is how it was found
 **Inject:** internal/query/implementation.go:SelectImplementation
-**Pulled:** 2026-09-29 — rang: text mode came back `R8; R6; R5` in document order, three assertions red; restore byte-clean by copy
-
+@alarm-hash: eed667b0aab46eea
+**Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `SelectImplementation` changed 2026-09-29, in a commit after the one recording this pull, the same day, which the day comparison read as verified: with the ascending sort dropped, text mode came back `R8[eight]; R6…; R5…` in document order; restore byte-clean *Earlier —* 2026-09-29 — rang: text mode came back `R8; R6; R5` in document order, three assertions red; restore byte-clean by copy
 ## Test: a number that is not a requirement says so
 **Purpose:** validates R531 — in number mode an ID no requirement carries is marked unknown rather than answered as unimplemented, and code still citing it is listed
 **Input:** the fixture above plus `c.go` line 2 `// R99`; number `R8,R99,R100`
@@ -72,6 +75,7 @@
 **Alarm:** 7
 **Fire alarm:** make `Unknown` always false in `SelectImplementation` (`!known && id == ""`, which keeps `known` in use — deleting the field leaves it unused and the build fails, which is no result) — R100 reads as a requirement with no impl refs, the output `R99999` gave before this test
 **Inject:** internal/query/implementation.go:SelectImplementation
+@alarm-hash: eed667b0aab46eea
 **Pulled:** 2026-09-29 — rang: `R99 unknown=false n=1; R100 unknown=false n=0` — a number that is not a requirement read as one; restore byte-clean by copy. The first attempt, deleting the field, broke the build and was not counted
 
 ## Test: retired requirements answer by number, and by text only with --retired
@@ -83,8 +87,8 @@
 **Alarm:** 5
 **Fire alarm:** drop the retired filter in text mode in `SelectImplementation` — R7 appears in a survey of live intent, looking like a requirement that still holds
 **Inject:** internal/query/implementation.go:SelectImplementation
-**Pulled:** 2026-09-29 — rang: `text mode: got "R5[five] a.go:3; R7[seven](retired) a.go:3" — a retired requirement surveyed as live intent`; restore byte-clean by copy
-
+@alarm-hash: eed667b0aab46eea
+**Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `SelectImplementation` changed 2026-09-29, in a commit after the one recording this pull, the same day, which the day comparison read as verified: with the retired filter dropped, `text mode: got "R5[five] a.go:3; R7[seven](retired) a.go:3" — a retired requirement surveyed as live intent`; restore byte-clean *Earlier —* 2026-09-29 — rang: `text mode: got "R5[five] a.go:3; R7[seven](retired) a.go:3" — a retired requirement surveyed as live intent`; restore byte-clean by copy
 ## Test: coverage selects the named requirements, ascending, by file name
 **Purpose:** validates R538 and R539 — named IDs only, in numeric order whatever order they were named or the map holds; design files by base name; an uncovered requirement kept with none; a number no requirement carries marked unknown; no IDs means every requirement
 **Input:** a coverage map R5 → /d/crc-A.md, R6 → /d/crc-A.md and /d/crc-B.md, R10 → none; select `R10,R5-6` and `R99`; then select nothing
@@ -94,6 +98,7 @@
 **Alarm:** 8
 **Fire alarm:** return the selected IDs in the order they were named in `SelectCoverage` — R10 before R5, which reads as ordered on a short list and is not
 **Inject:** internal/query/coverage.go:SelectCoverage
+@alarm-hash: 9cd3956cc3b8d490
 **Pulled:** 2026-10-03 — rang: with the sort skipped in `SelectCoverage`, `unsorted selection: got "R99 ?; R10; R5 crc-A.md"` and the all-requirements case out of order; restore byte-clean by copy
 
 ## Test: coverage refuses an argument that is not a requirement ref
@@ -105,6 +110,7 @@
 **Alarm:** 9
 **Fire alarm:** let `CoverageIDs` accept text mode — `@status` selects nothing and prints an empty answer, which reads as *nothing covers it*
 **Inject:** internal/query/coverage.go:CoverageIDs
+@alarm-hash: 1025cad2bf6fe1fe
 **Pulled:** 2026-10-03 — rang: with text mode accepted in `CoverageIDs`, `"@status": want a refusal, got []` and the same for `D3`; restore byte-clean by copy
 
 

@@ -10,6 +10,7 @@
 **Alarm:** 1
 **Fire alarm:** take the first candidate that resolves instead of requiring exactly one. Red: the ambiguous link is rewritten.
 **Inject:** internal/update/links.go:candidates
+@alarm-hash: c4ac6c6993a64c92
 **Pulled:** 2026-09-15 — rang, by hand after the simplification pass, with the candidate list truncated to its first entry: `live.md`'s ambiguous link was rewritten to `done/sub/both.md`; restore checksummed clean. The same day a probe past the list — dropping the angle-bracket wrap in `newDest` — found nothing asserting it, so the fixture gained `[w](<done/old.md#w>)` and its expectation `<old.md#w>` before this record
 
 ## Test: a pointer is repaired by the same rule
@@ -21,6 +22,7 @@
 **Alarm:** 4
 **Fire alarm:** skip pointers in the repair. Red: the ledger's pointer is left where it was, `rewritten 0`.
 **Inject:** internal/update/links.go:RepairLinks
+@alarm-hash: be7b1ce93aa1dfeb
 **Pulled:** 2026-09-16 — rang, by hand after the simplification pass, with pointers skipped: the ledger still named carves/moved.md in its Part pointer, rewritten 0; restore checksummed clean
 
 ## Test: only missing links are considered, and a second run is a no-op
@@ -32,6 +34,7 @@
 **Alarm:** 2
 **Fire alarm:** consider every link rather than only the missing ones, so every link enters the candidate search. Red: the second run considers every link in the tree, and the clean document's tracked, external and local links are all listed as considered.
 **Inject:** internal/update/links.go:RepairLinks
+@alarm-hash: be7b1ce93aa1dfeb
 **Pulled:** 2026-09-16 — re-pulled by delegation at `ccea59e` after `#91` added the pointer rule to `RepairLinks`; rang on two tests with every link considered: ten considered where seven are expected, the clean document's tracked link `unresolvable` and its local link retargeted; restore clean *Earlier —* 2026-09-15 — rang, by hand, at `RepairLinks` — the site the 2026-09-15 pull was made at; the design had named it `Repair` and the census could not resolve that: with the missing-only filter removed, `TestOnlyMissingLinksAndASecondRunIsANoOp` red on every link in the tree being considered; restore checksummed clean *Pulled at `internal/update/links.go:Repair` — 2026-09-15 — rang, by hand after the simplification pass, with the missing-only filter removed: the second run listed every link in the tree as considered, and the clean document's tracked link came back `unresolvable`; restore checksummed clean — and the site has since moved, so this is history rather than a record.*
 ## Test: the default population, the report and the exit status
 **Purpose:** R489, R467, R468
@@ -42,4 +45,5 @@
 **Alarm:** 3
 **Fire alarm:** exit 0 whenever something was rewritten. Red: the first run exits 0 with two links left.
 **Inject:** internal/cli/cli.go:CLI.runRepairLinks
+@alarm-hash: c38282bfacc3bf30
 **Pulled:** 2026-09-15 — rang, by hand after the simplification pass, exiting 0 whenever a file was written: `first run exited 0; want 1 with a link left`; restore checksummed clean

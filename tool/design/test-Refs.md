@@ -10,6 +10,7 @@
 **Alarm:** 1
 **Fire alarm:** take the tracked documents alone. Red: the private carve and the ledgers vanish from the population.
 **Inject:** internal/query/refs.go:OwnedDocuments
+@alarm-hash: a0f2ce608d552fe2
 **Pulled:** 2026-09-16 — rang, by hand after the simplification pass, with the tracked documents alone: `population: [carves/other.md carves/x.md]`, the private carve and the ledgers gone; restore checksummed clean
 
 ## Test: every kind resolves by its own rule, and --to inverts
@@ -21,6 +22,7 @@
 **Alarm:** 2
 **Fire alarm:** resolve every pointer from the repository root, ignoring the citing directory. Red: the private carve's `../carves/x.md#1` misses and drops out of `--to`.
 **Inject:** internal/query/refs.go:resolvePointer
+@alarm-hash: 4f1cd34fdb379b08
 **Pulled:** 2026-09-16 — rang, by hand after the simplification pass, at `resolvePointer` with every pointer resolved from the root: the private carve's `../carves/x.md#1` dropped out of `--to`, two references where three are expected; restore checksummed clean
 
 ## Test: the CLI lists the inventory and inverts it, needing no design root
@@ -32,4 +34,5 @@
 **Alarm:** 3
 **Fire alarm:** drop the pointer kind from `RefsIn` so only links are listed. Red: the ledger's pointer is missing and the count reads 0.
 **Inject:** internal/query/refs.go:RefsIn
+@alarm-hash: b6dd5f0e87d2dcd6
 **Pulled:** 2026-09-16 — rang, by hand after the simplification pass, with pointers labelled as links: the inventory read `` `carves/x.md#1`  link ``; restore checksummed clean

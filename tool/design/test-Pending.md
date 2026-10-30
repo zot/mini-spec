@@ -41,6 +41,7 @@ are what the cases below spend their injections on.
 **Alarm:** 1
 **Fire alarm:** write the queue entry and skip the marker. Goes red on the part line, and it is the failure the verb exists to prevent: a queue entry pointing at a part that does not know it is queued reads as correct from the queue side, which is the side anyone checks first
 **Inject:** internal/pending/pending.go:mintAndPlace
+@alarm-hash: 3d228f63a138a361
 **Pulled:** 2026-09-05 — rang, `the part line is missing its marker, or lost its record`; the hand-removed-entry test rang with it. Injection is in `mintAndPlace`, where the marker write lives now — Inject re-sited
 
 ## Test: a mint and its write are one act
@@ -52,6 +53,7 @@ are what the cases below spend their injections on.
 **Alarm:** 2
 **Fire alarm:** mint from the pending file alone. Goes red on the fixture, whose maximum lives in the done file — the R190 collision, and the shape that made `next-id item` answer `DONE.md 0` correctly-by-luck in ark on 2026-08-16, right up until a high-numbered item completed
 **Inject:** internal/pending/pending.go:mintAndPlace
+@alarm-hash: 3d228f63a138a361
 **Pulled:** 2026-09-05 — rang, `minted #4, want #10 — the maximum is in the done file`. Site is `mintAndPlace` — Inject re-sited
 
 ## Test: an unresolvable part is refused, and the refusal names what it looked for
@@ -63,8 +65,8 @@ are what the cases below spend their injections on.
 **Alarm:** 3
 **Fire alarm:** drop the already-queued check. Goes red with a second entry pointing at the same part — the state that leaves the *older* pointer resolving to work it never described, which nothing downstream can detect because both entries are individually well-formed
 **Inject:** internal/pending/pending.go:AddItem
-**Pulled:** 2026-09-13 — rang again after `#76` added the reverted-attempt exemption to the check: `expected a refusal`, and the new re-add test went red beside it, so the two discriminate; restore byte-clean by copy. Previously 2026-09-05 — rang, `expected a refusal` on the already-queued subtest
-
+@alarm-hash: b0431252d722cc30
+**Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `AddItem` changed 2026-09-13, in a commit after the one recording this pull, the same day, which the day comparison read as verified: with the already-queued check dropped, `expected a refusal`; restore byte-clean *Earlier —* 2026-09-13 — rang again after `#76` added the reverted-attempt exemption to the check: `expected a refusal`, and the new re-add test went red beside it, so the two discriminate; restore byte-clean by copy. Previously 2026-09-05 — rang, `expected a refusal` on the already-queued subtest
 ## Test: completion writes the source first
 **Purpose:** the carve is the copy a future reader trusts, and the one nobody thinks to check (R244)
 **Input:** a completion whose queue write is made to fail after the carve write succeeds
@@ -108,6 +110,7 @@ injection is *stop after the first part*, and this test is what will fail first.
 **Alarm:** 8
 **Fire alarm:** wrap each file write in its own `Slot.Record`. **Silent on the happy path** — the files end up identical — and red here, where a revert undoes only the last of three writes and leaves the queue in a state no hand edit produced. This is the slot's first production caller, so nothing before this test has ever exercised the distinction
 **Inject:** internal/pending/pending.go:mintAndPlace
+@alarm-hash: 3d228f63a138a361
 **Pulled:** 2026-09-05 — **silent first, then rang.** The August test stopped at the stamp and could not tell one Record from three; a revert is the only witness — with a Record per write the second backup already holds the entry. Test strengthened with the revert, then rang: `revert left the new entry in place — the slot covered a fragment of the invocation`. Inject re-sited to `mintAndPlace`
 
 ## Test: the done entry carries a header and no body
@@ -119,6 +122,7 @@ injection is *stop after the first part*, and this test is what will fail first.
 **Alarm:** 9
 **Fire alarm:** compose a body from the title and the part list. Goes red on the entry's shape, and the reason is not fastidiousness: a generated summary reads exactly like an authored one, so the file's stated purpose — *enough to reconstruct the change without re-reading the code* — quietly becomes a claim nobody made
 **Inject:** internal/pending/pending.go:doneHeader
+@alarm-hash: 53bc837cb6352a69
 **Pulled:** 2026-09-15 — re-pulled by delegation at `17d2e63` after `#86` changed `doneHeader`; rang on eight pending tests and two CLI tests, this time through the reader's guard — `Done.Prepend … did not read back … nothing was written` — before the shape assertion ran: a header with a composed body beneath it does not read back as a header; restore clean *Earlier —* 2026-09-05 — rang on three tests, `the entry carries a body the tool wrote`
 ## Test: the LANDED record carries the date and the item number, and no hash
 **Purpose:** R476, R477 — the item number is the identifier (Bill, 2026-09-15), so the completion needs no commit and the flip lands in its own item's commit
@@ -140,6 +144,7 @@ injection is *stop after the first part*, and this test is what will fail first.
 **Alarm:** 10
 **Fire alarm:** stop lifting positionals out and re-parsing the remainder — return at the first one, which is Go's own behaviour
 **Inject:** internal/cli/cli.go:parseFlagsAnywhere
+@alarm-hash: 1551765e85211077
 **Pulled:** 2026-09-05 — rang, `positional = "a --skill x title", want "a title" — a flag was folded into it`
 
 *The sharp part is that this trap was **already found, fixed and commented** in `finish` an
@@ -191,6 +196,7 @@ What it adds is that the pieces compose into the thing that was actually done by
 **Alarm:** 13
 **Fire alarm:** resolve `--next` to position 1 unconditionally — the `--first` this flag replaced. Red reads *"the new entry displaced the item being worked, making itself active"*, which is exactly the objection `--next` was designed to dissolve
 **Inject:** internal/pending/pending.go:resolveNext
+@alarm-hash: a249237567b4dd5e
 **Pulled:** 2026-09-05 — rang, `with a step in progress --next placed at 1, want 2 — it displaced the active item`
 
 ## Test: `--nth 1` is refused while a step is in progress
@@ -202,6 +208,7 @@ What it adds is that the pieces compose into the thing that was actually done by
 **Alarm:** 14
 **Fire alarm:** name only `--next` in the message. Red reads *"the refusal offered one repair, so preempting the active item reads as forbidden"* — a real thing to want, refused by omission rather than by decision
 **Inject:** internal/pending/pending.go:resolvePlacement
+@alarm-hash: 46b34c06a4959a9f
 **Pulled:** 2026-09-05 — rang, `the refusal never mentions "park", so one repair reads as forbidden`
 
 ## Test: a prose slot given twice is refused
@@ -213,6 +220,7 @@ What it adds is that the pieces compose into the thing that was actually done by
 **Alarm:** 15
 **Fire alarm:** let the file form win silently. Red reads *"both were given and one was used with nothing reporting the other"* — a precedence rule is a silent choice between two things the caller believed were one
 **Inject:** internal/cli/pending.go:resolveSlot
+@alarm-hash: e672dec73e4525a4
 **Pulled:** 2026-09-05 — rang, `both forms were accepted and "from the file" was used with nothing reporting the other`
 
 ## Test: the status sentence is required
@@ -224,6 +232,7 @@ What it adds is that the pieces compose into the thing that was actually done by
 **Alarm:** 16
 **Fire alarm:** default the status to the empty string. Red reads *"the heading stopped after the skill and the verb reported success"* — the original defect restored as a default, which is how a required field quietly becomes optional
 **Inject:** internal/cli/pending.go:runAddItem
+@alarm-hash: 1508b89cf68ae026
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `runAddItem`: with the empty-status guard removed, `the refusal never names --status-file, so the verb failed for some other reason`. The fixture carries no trajectory layer, so the injected run still exits 1 on the missing layer: the message check is what rang, and the exit-code half proves nothing here; restore clean *Earlier —* 2026-09-13 — rang again after the simplification pass for `#78` folded the queue verbs' error reporting — same injection, a new signature: with the guard gone the verb ran on into the missing-layer refusal `The trajectory layer is not here: PENDING.md, CURRENT.md, DONE.md missing`, since the fixture has no queue files; restore byte-clean by copy. Previously 2026-09-12 — rang again after `#31` threaded the repository root through `reportFinished` and labelled the written line; same injection and signature; restore byte-clean by copy. Previously 2026-09-05 — rang, and the red text is the point: the refusal never names `--status`, because the verb got as far as the carve and failed there instead
 ## Test: a body-file slot is read byte for byte
 **Purpose:** the file forms exist so prose carrying backticks reaches the document intact (R254)
@@ -234,6 +243,7 @@ What it adds is that the pieces compose into the thing that was actually done by
 **Alarm:** 17
 **Fire alarm:** keep the heredoc's trailing newline — trim nothing at all. Red reads *"the status came back with a line break on the end, which lands mid-heading in the line the verb mints"*. The trailing newline is the shell's, not the prose's, and it is the **only** byte that comes off: everything the file says reaches the document unaltered
 **Inject:** internal/cli/pending.go:readSlot
+@alarm-hash: 38f170485dbd0dda
 **Pulled:** 2026-09-05 — rang, `the file's bytes came back altered`. The trim lives in `readSlot` — Inject re-sited
 
 ## Test: the placement flags are mutually exclusive
@@ -245,6 +255,7 @@ What it adds is that the pieces compose into the thing that was actually done by
 **Alarm:** 18
 **Fire alarm:** let the last flag given win. Red reads *"`--next --nth 3` was accepted"* — a precedence between placements silently puts the entry somewhere the caller did not ask for, in a file with no diff
 **Inject:** internal/cli/pending.go:placeFrom
+@alarm-hash: 2223841f540f671f
 **Pulled:** 2026-09-05 — rang, `--next and --nth were both accepted`
 
 ## Test: start writes the identity line and the caller's context
@@ -256,6 +267,7 @@ What it adds is that the pieces compose into the thing that was actually done by
 **Alarm:** 29
 **Fire alarm:** take the title from the caller's context instead of the entry — compose the line as `` `#N` — <context> ``. Red as `the identity line does not carry the entry's title`, which is the active block and a later done header disagreeing about what was worked
 **Inject:** internal/pending/pending.go:Start
+@alarm-hash: a497ff884a1ff5a4
 **Pulled:** 2026-09-13 — after `#78` added the missing-layer guard to `Finish` and `Start` (delegated `alarm-puller`s in worktrees at `d3cfe3e`, evidence read by hand): rang: `the active section is missing "`#4` — a part to queue"`; restore byte-clean. Previously 2026-09-05 — rang, `the active section is missing "`#4` — a part to queue"`
 
 ## Test: start refuses an occupied active section
@@ -267,6 +279,7 @@ What it adds is that the pieces compose into the thing that was actually done by
 **Alarm:** 30
 **Fire alarm:** reset the region before setting it — call `Reset` then `SetActive` in the adapter, so the occupied guard sees an empty region. Red as `an occupied active section was overwritten`
 **Inject:** internal/parser/trajectory.go:SetActive
+@alarm-hash: d843a97bb813ca06
 **Pulled:** 2026-09-05 — rang, `an occupied `## Active` was overwritten without complaint` — a `Reset` before `SetActive` in the adapter walks past the reader's guard
 
 ## Test: the identifier slot carries what the item discharged
@@ -278,6 +291,7 @@ What it adds is that the pieces compose into the thing that was actually done by
 **Alarm:** 31
 **Fire alarm:** drop the ` / ` join and write only `#N` — the half-filled field this requirement exists to end. Red as `the identifier slot lost what the item discharged`
 **Inject:** internal/pending/pending.go:doneHeader
+@alarm-hash: 53bc837cb6352a69
 **Pulled:** 2026-09-15 — re-pulled by delegation at `17d2e63` after `#86` changed `doneHeader`; rang on two tests: `the identifier slot was written half-filled` and the CLI's `the identifier slot never reached DONE.md`; restore clean *Earlier —* 2026-09-05 — rang, `the identifier slot was written half-filled`
 ## Test: a colon in the identifier slot is refused
 **Purpose:** a colon inside the slot ends it early for the reader, silently (R269)
@@ -304,6 +318,7 @@ too. `SetMarker` then edits `design.md` looking for a part line, and the byte-co
 only assertion that objects — a stray marker in a 145-gap document is not something a reader
 finds. Red as `the gap side was written to`
 **Inject:** internal/pending/pending.go:mintAndPlace
+@alarm-hash: 3d228f63a138a361
 **Pulled:** 2026-09-05 — rang, and as in August **not on the predicted assertion**: `SetMarker` against `design.md` errors `no part with that key`, so four gap tests fail on the error rather than on the byte comparison
 
 ## Test: a gap range is refused by the one-pointer rule
@@ -319,6 +334,7 @@ the rest are dropped. **Nothing errors and an entry appears**, pointing at the f
 the caller believes it named several — a silent narrowing of what the item claims to repair.
 Red as `a range was accepted as a source`
 **Inject:** internal/pending/pending.go:gapSource
+@alarm-hash: 13bdf8722f9e5696
 **Pulled:** 2026-09-05 — rang, `the refusal does not name the rule` — the range fell through to the not-a-gap-ID message
 
 ## Test: a gap source with no design root is refused
@@ -349,6 +365,7 @@ landed inside `design.md` (R271, R275)
 part. `finish` then opens `design.md` as a carve and looks for a part keyed `O5`. Red as
 `a gap read back as 1 part(s)`
 **Inject:** internal/parser/trajectory.go:QueueEntry.Parts
+@alarm-hash: 9f011f2c0d4e61ec
 **Pulled:** 2026-09-05 — rang, `a gap read back as 1 part(s) — completion would mark a part landed in design.md`
 
 ## Test: finish requires a decision, and the ledger keeps the pointer
@@ -366,6 +383,7 @@ leaving the gap unresolved, `design.md` byte-identical, and the done entry carry
 survives only in whatever free text `--discharged` carried, which is a record by luck and reads
 exactly like a record. Red as `the done entry lost the gap pointer`
 **Inject:** internal/pending/pending.go:doneHeader
+@alarm-hash: 53bc837cb6352a69
 **Pulled:** 2026-09-15 — re-pulled by delegation at `17d2e63` after `#86` changed `doneHeader`; rang: `the done entry lost the gap pointer`, the clause disabled with `if false &&` since the brief's `hasGap` names no symbol — the conditional is `gap.Kind == SourceGap`, as the 2026-09-05 record already said; restore clean *Earlier —* 2026-09-05 — rang, `the done entry lost the gap pointer`. *First attempt landed on the wrong anchor* — `&& false` on the file's first `gap.Kind == SourceGap`, which is `AddItem`'s dispatch, and the four gap tests failed as part-pointer refusals; that rings and proves nothing about the header. Re-anchored on `doneHeader`'s own clause and pulled again.
 ## Test: finish resolves the gap when asked
 **Purpose:** with the act supplied the gap is resolved, source first exactly as a part is (R277)
@@ -395,6 +413,7 @@ which would report a decision as an oversight
 record of *why* the gap is open is gone — `design.md` cannot tell a decision from an oversight,
 so this line is the only place it was ever written down. Red as `the record is missing "left open"`
 **Inject:** internal/cli/pending.go:reportFinished
+@alarm-hash: 857ba7a05b192956
 **Pulled:** 2026-10-30 — rang, by hand after `#107` changed `reportFinished`: with the left-open block disabled, `the record is missing "left open"`; restore byte-clean *Earlier —* 2026-10-08 — rang, by delegation at the batch commit: deleting the gap-sourced left-open block in `reportFinished` fails `TestAGapLeftOpenIsRecordedAsADecision` on `left open`, `O136` and `--no-resolve`; the R546 part-gap block left in place does not mask it; restore clean *Earlier —* 2026-09-15 — re-pulled by delegation at `17d2e63` after `reportFinished`'s anchor comment changed for `#86`; rang on three assertions: `the record is missing "left open"`, `"O136"`, `"--no-resolve"`; restore clean *Earlier —* 2026-09-12 — rang again after `#31` threaded the repository root through `reportFinished` and labelled the written line; same injection and signature; restore byte-clean by copy. Previously 2026-09-05 — rang on all three strings, `the record is missing "left open"`
 ## Test: a resolved gap is reported and the notice stays quiet
 **Purpose:** a report that both resolves a gap and warns it is open contradicts itself (R277)
@@ -415,6 +434,7 @@ completion succeeds, the flag resolved nothing, and the report is indistinguisha
 where it worked — the same silence R279's refusal prevents, arriving on the side that has no
 refusal to lean on. Red as `a flag that did nothing said nothing`
 **Inject:** internal/cli/pending.go:reportFinished
+@alarm-hash: 857ba7a05b192956
 **Pulled:** 2026-10-30 — rang, by hand after `#107` changed `reportFinished`: with the block disabled, `a flag that did nothing said nothing`; restore byte-clean *Earlier —* 2026-10-08 — rang, by delegation at the batch commit after `#105` widened its guard to part gaps: deleting the did-nothing note fails `TestResolveOnAPartSourcedItemSaysItDidNothing`; restore clean *Earlier —* 2026-09-15 — re-pulled by delegation at `17d2e63` after `reportFinished`'s anchor comment changed for `#86`; rang: `a flag that did nothing said nothing`; restore clean *Earlier —* 2026-09-12 — rang again after `#31` threaded the repository root through `reportFinished` and labelled the written line; same injection and signature; restore byte-clean by copy. Previously 2026-09-05 — rang, `a flag that did nothing said nothing`
 ## Test: --resolve refuses a gap in another design root
 **Purpose:** the gap resolved must be the one the **entry** named, in the document it named it
@@ -483,6 +503,7 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Alarm:** 33
 **Fire alarm:** print the names bare — return `strings.Join(files, ", ")` before asking git — and confirm all four words go missing while the completion still reports success
 **Inject:** internal/cli/pending.go:describeWrites
+@alarm-hash: 1535e88018bcd59c
 **Pulled:** 2026-09-12 — rang: `the written line does not say "carves/x.md (tracked, uncommitted)"` and the three ignored ones; restore byte-clean by copy, and again after the simplification pass hoisted the git calls, same signature
 
 ## Test: a reverted part can be queued again
@@ -494,8 +515,8 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Alarm:** 34
 **Fire alarm:** drop the `releasable` conjunct from the collision check — the pre-fix shape — and confirm the re-add is refused with `already carries queue ID`
 **Inject:** internal/pending/pending.go:AddItem
-**Pulled:** 2026-09-13 — rang: `re-adding the part the revert released was refused: carves/x.md part 7 already carries queue ID #4; a part records exactly one item`; restore byte-clean by copy
-
+@alarm-hash: b0431252d722cc30
+**Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `AddItem` changed 2026-09-13, in a commit after the one recording this pull, the same day, which the day comparison read as verified: with the `releasable` conjunct dropped, `re-adding the part the revert released was refused: … already carries queue ID #4`; restore byte-clean *Earlier —* 2026-09-13 — rang: `re-adding the part the revert released was refused: carves/x.md part 7 already carries queue ID #4; a part records exactly one item`; restore byte-clean by copy
 ## Test: a missing layer is refused by name and created whole
 **Purpose:** validates R332 and R333 — a queue verb with no layer refuses by type naming the missing files; creation writes only the missing ones, with their preambles and rules and the current file's Active region; a second creation writes nothing; the verb then proceeds
 **Input:** a project with a carve and a DONE.md but no PENDING.md or CURRENT.md
@@ -505,6 +526,7 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Alarm:** 35
 **Fire alarm:** make `missingTrajectory` return nil — the pre-fix shape, where the verb reaches the raw open error — and confirm the refusal assertion goes red
 **Inject:** internal/pending/create.go:missingTrajectory
+@alarm-hash: 95c431753bcb59f8
 **Pulled:** 2026-09-13 — rang: `add-item with no layer = open …/PENDING.md: no such file or directory; want a refusal naming PENDING.md and CURRENT.md`; restore byte-clean by copy
 
 ## Test: init carve scaffolds a readable carve
@@ -516,6 +538,7 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Alarm:** 36
 **Fire alarm:** write the block under `## Progress` instead of `## Status` and confirm the reader finds no status block
 **Inject:** internal/pending/create.go:CreateCarve
+@alarm-hash: 83ddde18b54d1df1
 **Pulled:** 2026-09-13 — rang: `the scaffold does not read as one open conforming part: status=false open=0`; restore byte-clean by copy
 
 ## Test: finish follows the part to the gaps its title names
@@ -538,6 +561,7 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Alarm:** 39
 **Fire alarm:** widen the letter class to `[SRDCIOAT]` in `titleGapRe`. Red: `PartGaps = "O5 O6 D3 R7 A1 T2"`
 **Inject:** internal/pending/pending.go:titleGapRe
+@alarm-hash: a7d0c87ebcc7ac37
 **Pulled:** 2026-10-08 — rang, by hand after simplification: `[SRDCIOAT]` reads `R7` as a gap — `#4's parts name gap R7, which design/design.md does not carry` in the resolve test, and `PartGaps=[O5 O6 D3 R7 A1 T2]` in the --no-resolve test; restore byte-clean
 
 ## Test: a named gap the root does not carry is refused before anything is written
@@ -560,6 +584,7 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Alarm:** 41
 **Fire alarm:** delete the part-gap left-open block in `reportFinished`. Red: `the --no-resolve report is missing "left open gap O5, named by the part, by decision (--no-resolve)"`
 **Inject:** internal/cli/pending.go:reportFinished
+@alarm-hash: 857ba7a05b192956
 **Pulled:** 2026-10-30 — rang, by hand after `#107` changed `reportFinished`: with the part-gap left-open block disabled, `the --no-resolve report is missing "left open gap O5, named by the part, by decision (--no-resolve)"`; restore byte-clean *Earlier —* 2026-10-08 — rang, by hand after simplification: with the left-open block disabled, `the --no-resolve report is missing "left open gap O5, named by the part, by decision (--no-resolve)"` and the O6 line; restore byte-clean
 ## Test: add-item refuses a status the delimiter rule refuses, and writes nothing
 **Purpose:** R572
@@ -570,6 +595,7 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Alarm:** 42
 **Fire alarm:** check the title and next action but not the status. Red: the item is added with the faux-italic status.
 **Inject:** internal/cli/pending.go:CLI.runAddItem
+@alarm-hash: 1508b89cf68ae026
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `CLI.runAddItem`: with the status dropped from the delimiter check, `a refused status must exit 1 and leave the pending file as it was: code 0`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with the status payload dropped from the check in `runAddItem`, the item is written with the faux-italic status and exits 0. The first pull did not ring this way: the fixture lacked CURRENT.md and DONE.md and used a two-line status, which fails the entry's read-back, so the write-nothing guard passed on its own and only the stderr check caught the injection. The fixture now has the whole layer, a one-line status, and a control run that must write; restore byte-clean
 ## Test: finish leaves the Active section of another item alone
 **Purpose:** R575
@@ -592,6 +618,7 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Alarm:** 44
 **Fire alarm:** drop the `kept` line from `reportFinished`. Red: a kept Active section is not reported — the completion reads like the defect it repairs.
 **Inject:** internal/cli/pending.go:reportFinished
+@alarm-hash: 857ba7a05b192956
 **Pulled:** 2026-10-30 — rang, by hand at `#107`: with the `kept` line disabled in `reportFinished`, a kept Active section is not reported; restore byte-clean
 
 ## Test: finish writes nothing when one file refuses

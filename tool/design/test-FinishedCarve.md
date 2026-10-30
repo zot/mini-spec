@@ -10,6 +10,7 @@
 **Alarm:** 1
 **Fire alarm:** compute the outgoing rewrite by the repair's search after the move rather than from the current target, with `carves/done/nowhere.md` present. Red: `nowhere.md` is retargeted to a file the carve never pointed at.
 **Inject:** internal/update/finish.go:outgoingPlan
+@alarm-hash: 44c974ca42e008bd
 **Pulled:** 2026-09-15 — rang, by hand after the simplification pass, with the left link re-searched from the old location: `nowhere.md` was rewritten at the twin `carves/done/nowhere.md` and the report read rewritten 7, left 0; restore checksummed clean
 
 ## Test: the refusals leave every file as it was
@@ -21,6 +22,7 @@
 **Alarm:** 2
 **Fire alarm:** check the destination after the rename instead of before. Red: `os.Rename` overwrites the file already at `done/`, the twin's bytes are gone, and the tree comparison names it.
 **Inject:** internal/update/finish.go:FinishCarve
+@alarm-hash: c7694d4fca633b39
 **Pulled:** 2026-09-15 — rang, by hand after the simplification pass, with the destination check moved after the write: `a refusal created or removed a file: 11 files before, 10 after` — the twin at `done/` overwritten and the old file removed; restore checksummed clean. *First attempt did not distinguish:* the colliding fixture carve had no status block, so it was refused on that before either ordering reached the destination, and red came from the message rather than the tree; the fixture gained a landed status block before this record
 
 ## Test: the CLI verb, the report and the design-root independence

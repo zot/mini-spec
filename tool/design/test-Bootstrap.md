@@ -77,6 +77,7 @@ authorisation
 **Fire alarm:** put the malformed refusal's "you are authorised to edit this file by
 hand" clause into this message and confirm the negative assertion goes red
 **Inject:** internal/cli/bootstrap.go:preTrackMessage
+@alarm-hash: 587736d21fd84cb2
 **Pulled:** 2026-08-11 — rang, restore byte-clean
 **Refs:** seq-bootstrap.md#1.6.1 — R174
 
@@ -110,6 +111,7 @@ red — that is the real-world slip. Separately, pass a literal in place of `cfg
 confirm this goes red while both clause-style tests stay green, which is what proves
 this assertion strictly stronger
 **Inject:** internal/cli/bootstrap.go:trackRefusal
+@alarm-hash: eaaab3b6d49a7010
 **Pulled:** 2026-08-11 — rang: both, separately, each restore byte-clean. A third
 attempt deleted the branch outright, which orphaned an import and broke the *build* —
 the test never ran, so it proved nothing and was reshaped
@@ -127,5 +129,6 @@ no-configuration refusal
 **Fire alarm:** make the gate's `LegacyConfigError` check never fire, and confirm the test sees
 the no-configuration refusal instead
 **Inject:** internal/cli/bootstrap.go:gate
+@alarm-hash: 30c7117e58ba9710
 **Pulled:** 2026-09-29 — rang: with the gate's `LegacyConfigError` check disabled, `gate did not report the YAML configuration` and `showed the no-configuration refusal over an existing YAML file`; restore clean (empty diff), delegated
 **Refs:** seq-bootstrap.md#1 — R522

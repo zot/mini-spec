@@ -29,6 +29,7 @@ balance
 **Fire alarm:** remove the named `delim` groups from both raw-string patterns, so the string closes
 at the first `)` followed by a quote, and confirm the `// R1` inside it is read
 **Inject:** internal/minispecsdom/langs.go:LangCPP
+@alarm-hash: 6bb754a0072235d2
 **Pulled:** 2026-09-29 — rang: refs [1], unbalanced; the first pull, whose exposed text was no valid comment, stayed green and the fixture was rewritten; restore byte-clean
 **Refs:** crc-Languages.md — R510
 
@@ -49,6 +50,7 @@ traceability comment is read
 **Fire alarm:** remove the char-literal group's `BeforeOpen`, so `?` opens one inside `f-exists?`,
 and confirm the brackets no longer balance
 **Inject:** internal/minispecsdom/langs.go:LangElisp
+@alarm-hash: 2e6858f735974132
 **Pulled:** 2026-09-29 — rang: "balanced false"; the first pull, on a fixture with no `?)`, stayed green and the fixture was rewritten; restore byte-clean
 **Refs:** crc-Languages.md — R525
 
@@ -64,6 +66,7 @@ commented-out `<script>`
 **Fire alarm:** drop `AllowedParent` from HTML's `//` group, so a `//` in page text opens a
 comment, and confirm the refs no longer match
 **Inject:** internal/minispecsdom/langs.go:LangHTML
+@alarm-hash: 780415773e3820f3
 **Pulled:** 2026-09-29 — rang: refs [2 3], R1 swallowed; the first pull, with R1 on its own line, stayed green and the fixture was rewritten; restore byte-clean
 **Refs:** crc-Languages.md — R511
 
@@ -115,6 +118,7 @@ reports the example's c differing from the built-in table
 **Alarm:** 5
 **Fire alarm:** consult the extension before the patterns. Red: `bin/tool.go` reads through Go, not the pattern's table
 **Inject:** internal/minispecsdom/langs.go:LanguageForFile
+@alarm-hash: ae998552de96a48a
 **Pulled:** 2026-10-08 — rang, by hand after simplification: consulting the extension before the patterns reads `bin/tool.go` through the configured `.go` table, not the pattern's, in `TestAFilesTableIsChosenByPatternThenExtensionThenInterpreter`; minispecsdom, parser, project run unfiltered with `-count=1`; restore byte-clean
 
 ## Test: an interpreter line is read strictly
@@ -126,6 +130,7 @@ reports the example's c differing from the built-in table
 **Alarm:** 6
 **Fire alarm:** take the first word after `env` without skipping options. Red: the second line reads as `-S`
 **Inject:** internal/minispecsdom/langs.go:Interpreter
+@alarm-hash: 70a0a06d7481c3a7
 **Pulled:** 2026-10-08 — rang, by hand after simplification: not skipping `env`'s options reads `#! /usr/bin/env -S python3.11 -u` as `-S` in `TestAnInterpreterLineIsReadStrictly`; restore byte-clean
 
 ## Test: a definition attaches files to a built-in by name
@@ -137,6 +142,7 @@ reports the example's c differing from the built-in table
 **Alarm:** 7
 **Fire alarm:** drop the attach branch in `Build`, so an attaching definition is held to a definition's own rules. Red: `language shell: comment is required`
 **Inject:** internal/minispecsdom/langs.go:LanguageDef.Build
+@alarm-hash: bf08bd3b894d45e5
 **Pulled:** 2026-10-08 — rang, by hand after simplification: with the attach branch unreachable, `TestADefinitionAttachesFilesToABuiltIn` gets `language shell: comment is required`; restore byte-clean
 
 ## Test: configured files reach the harvest in order
@@ -148,4 +154,5 @@ reports the example's c differing from the built-in table
 **Alarm:** 8
 **Fire alarm:** drop the `files` loop in `Project.Languages`. Red: `patterns [], want configuration order`
 **Inject:** internal/project/config.go:Project.Languages
+@alarm-hash: a0c1cede5d9a3f63
 **Pulled:** 2026-10-08 — rang, by hand after simplification: dropping the `files` loop in `Project.Languages` gives `patterns [], want configuration order` in `TestLanguagesCarryFilesInOrder`; restore byte-clean

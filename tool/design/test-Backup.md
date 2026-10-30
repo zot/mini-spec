@@ -14,6 +14,7 @@ adapters; every alarm is a prescription until pulled here.
 **Fire alarm:** skip the drift check and revert unconditionally; goes red on the untouched-file assertion, which is the one that matters
 **Inject:** internal/backup/backup.go:toggle
 **Refs:** crc-Backup.md — R227
+@alarm-hash: c70c4c5b48376ed3
 **Pulled:** 2026-09-04 — rang: `err = <nil>, want a DriftError`; restore byte-clean by copy
 **Code:** internal/backup/backup_test.go
 
@@ -25,6 +26,7 @@ adapters; every alarm is a prescription until pulled here.
 **Fire alarm:** replace the temp-then-move with a direct write to the backup path before `perform`; goes red on the backup-contents assertion. This is the alarm most likely to be "simplified" away
 **Inject:** internal/backup/backup.go:swap
 **Refs:** crc-Backup.md — R224
+@alarm-hash: c9ca9fcf6b58d858
 **Pulled:** 2026-09-04 — rang: `a failed operation replaced the backup`, and three restore tests beside it since the backup already held the post-mutation bytes; restore byte-clean by copy
 **Code:** internal/backup/backup_test.go
 
@@ -36,6 +38,7 @@ adapters; every alarm is a prescription until pulled here.
 **Fire alarm:** allow revert from `reverted`; goes red on the refusal
 **Inject:** internal/backup/backup.go:legal
 **Refs:** crc-Backup.md — R228
+@alarm-hash: cb72938a9c6c5c0e
 **Pulled:** 2026-09-04 — rang: `revert from reverted: err = <nil>, want IllegalError`, and four tests refusing replay; restore byte-clean by copy
 **Code:** internal/backup/backup_test.go
 
@@ -46,6 +49,7 @@ adapters; every alarm is a prescription until pulled here.
 **Alarm:** 4
 **Fire alarm:** stamp `Replayed` when the prior state was `Replayed`; goes red — a stamp that lies
 **Inject:** internal/backup/backup.go:Record
+@alarm-hash: 11068679ddfe6524
 **Pulled:** 2026-09-04 — rang: `state after a fresh mutation from replayed = replayed, want changed`; restore byte-clean by copy
 **Refs:** crc-Backup.md — R228
 **Code:** internal/backup/backup_test.go
@@ -57,6 +61,7 @@ adapters; every alarm is a prescription until pulled here.
 **Alarm:** 5
 **Fire alarm:** skip the swap when the slot is `reverted`, preserving the prior backup; goes red on the replay refusal — the beginning of an undo stack
 **Inject:** internal/backup/backup.go:Record
+@alarm-hash: 11068679ddfe6524
 **Pulled:** 2026-09-04 — rang: `backup = "…second", want the state before the second mutation ("…third")`, and the release test beside it; restore byte-clean by copy
 **Refs:** crc-Backup.md — R229
 **Code:** internal/backup/backup_test.go
@@ -69,6 +74,7 @@ adapters; every alarm is a prescription until pulled here.
 **Fire alarm:** skip the marker write at the end of `toggle`; goes red on the revert-trace assertion. *The injection first written here — add the carve to the covered set — cannot reach the property in this code:* the covered names are flat files and the staging directory has no `carves/` in it, so it crashes on the copy (and, with the directory created, on the rename) before any assertion runs. A crash reads like a red test and proves nothing
 **Inject:** internal/backup/backup.go:toggle
 **Refs:** crc-Backup.md, crc-Carve.md — R222, R230
+@alarm-hash: c70c4c5b48376ed3
 **Pulled:** 2026-09-04 — rang: `the carve does not carry the revert trace`; restore byte-clean by copy
 **Code:** internal/backup/backup_test.go
 
@@ -89,6 +95,7 @@ adapters; every alarm is a prescription until pulled here.
 **Fire alarm:** write a done entry for the ended attempt in `releaseAttempt`; goes red on the unchanged-ledger assertion — proposed and rejected during design
 **Inject:** internal/backup/backup.go:releaseAttempt
 **Refs:** crc-Backup.md — R231, R234
+@alarm-hash: 6d0c5a6312ee071f
 **Pulled:** 2026-09-04 — rang: `an unfinished attempt was written to the completion ledger`; restore byte-clean by copy
 **Code:** internal/backup/backup_test.go
 
@@ -100,6 +107,7 @@ adapters; every alarm is a prescription until pulled here.
 **Fire alarm:** reverse the diff direction in `Released`; goes red by naming a live number
 **Inject:** internal/backup/backup.go:Released
 **Refs:** crc-Backup.md — R231, R234
+@alarm-hash: aabb139f6033d3a1
 **Pulled:** 2026-09-04 — rang: `Released() from changed = [16], want none` and the mirror from replayed; the ended-attempt test lost its `[16]`; restore byte-clean by copy
 **Code:** internal/backup/backup_test.go
 
@@ -111,6 +119,7 @@ adapters; every alarm is a prescription until pulled here.
 **Fire alarm:** normalise a copied file's modification time with `Chtimes(time.Now())` in `copyFile`; goes red with a `DriftError` on the replay. The bug was written once: the kernel stamps ordinary writes from a coarse clock and `Chtimes` from a fine one, so the restore lands milliseconds ahead of the stamp
 **Inject:** internal/backup/backup.go:copyFile
 **Refs:** crc-Backup.md — R227
+@alarm-hash: e2962910c36dc415
 **Pulled:** 2026-09-04 — rang: `replay read the restore as a hand edit: refusing: PENDING.md changed since the backup was taken`, and four more replays refused — the two-clocks bug, reproduced; restore byte-clean by copy
 **Code:** internal/backup/backup_test.go
 
@@ -122,6 +131,7 @@ adapters; every alarm is a prescription until pulled here.
 **Fire alarm:** neuter both guards — release from any state and drop the landed check; goes red. Either alone is insufficient by design. *Since 2026-09-04 a third guard stands beneath both:* the dependency's `SetMarker` refuses `OPEN` over a checked part (`ErrReopen`), so with both of this package's guards gone the write surfaces as that error rather than as a reopened part
 **Inject:** internal/backup/backup.go:Record, internal/backup/backup.go:mark
 **Refs:** crc-Backup.md — R232, R233
+@alarm-hash: 6adb435fef77bfee
 **Pulled:** 2026-09-04 — rang: `minispecsdom: the part is landed; a write may not reopen it` — the dependency's third guard caught what this package's two no longer did; the hand-removed-entry test went red on its own assertion; restore byte-clean by copy
 **Code:** internal/backup/backup_test.go
 
@@ -132,6 +142,7 @@ adapters; every alarm is a prescription until pulled here.
 **Alarm:** 11
 **Fire alarm:** make the state test stop discriminating (`present || cur == Reverted`); goes red — the part is `[ ]`, so the landed guard has nothing to refuse
 **Inject:** internal/backup/backup.go:Record
+@alarm-hash: 11068679ddfe6524
 **Pulled:** 2026-09-04 — rang: `a diff the tool did not cause was read as an abandoned attempt`; restore byte-clean by copy
 **Refs:** crc-Backup.md — R232
 **Code:** internal/backup/backup_test.go
@@ -144,6 +155,7 @@ adapters; every alarm is a prescription until pulled here.
 **Fire alarm:** remove the `Snapshot()` call from `swap`; goes red with `invalid object name 'refs/minispec/snapshot'`
 **Inject:** internal/backup/backup.go:swap
 **Refs:** crc-Backup.md, crc-Git.md — R236
+@alarm-hash: c9ca9fcf6b58d858
 **Pulled:** 2026-09-04 — rang: `no anchor was written by the swap: exit status 128`; restore byte-clean by copy
 **Code:** internal/backup/backup_test.go
 
@@ -155,6 +167,7 @@ adapters; every alarm is a prescription until pulled here.
 **Fire alarm:** treat `ErrNoGit` from the anchor as fatal in `swap`; goes red
 **Inject:** internal/backup/backup.go:swap
 **Refs:** crc-Backup.md — R239
+@alarm-hash: c9ca9fcf6b58d858
 **Pulled:** 2026-09-04 — rang: `not a git working tree` from every slot test, twelve of them; restore byte-clean by copy
 **Code:** internal/backup/backup_test.go
 
@@ -165,6 +178,7 @@ adapters; every alarm is a prescription until pulled here.
 **Alarm:** 14
 **Fire alarm:** drop `GIT_INDEX_FILE` from `scratchTree`; goes red on the status comparison
 **Inject:** internal/project/git.go:scratchTree
+@alarm-hash: f0a0b45d3135d55c
 **Pulled:** 2026-09-04 — rang: `the anchor changed index or worktree state` — `seed.txt` came back staged; restore byte-clean by copy
 **Refs:** crc-Git.md — R237
 **Code:** internal/project/git_test.go
@@ -176,6 +190,7 @@ adapters; every alarm is a prescription until pulled here.
 **Alarm:** 15
 **Fire alarm:** `add -A` → `add -u` in `scratchTree`; goes red on the untracked file
 **Inject:** internal/project/git.go:scratchTree
+@alarm-hash: f0a0b45d3135d55c
 **Pulled:** 2026-09-04 — rang: `untracked contents are absent from the anchor: []`, and with nothing tracked-and-changed the tree was empty, so three anchor tests and the swap test failed on `exit status 128`; restore byte-clean by copy
 **Refs:** crc-Git.md — R237
 **Code:** internal/project/git_test.go
@@ -187,6 +202,7 @@ adapters; every alarm is a prescription until pulled here.
 **Alarm:** 16
 **Fire alarm:** write the second anchor to a different ref name; goes red
 **Inject:** internal/project/git.go:Snapshot
+@alarm-hash: 276c0f380a1d26e4
 **Pulled:** 2026-09-04 — rang: the ref never existed under its own name, so every reader of it failed with `exit status 128`, five tests; restore byte-clean by copy
 **Refs:** crc-Git.md — R236
 **Code:** internal/project/git_test.go
@@ -198,6 +214,7 @@ adapters; every alarm is a prescription until pulled here.
 **Alarm:** 17
 **Fire alarm:** drop the `err == nil` guard, keeping only `h != ""`; goes red with `git commit-tree: exit status 128`
 **Inject:** internal/project/git.go:Snapshot
+@alarm-hash: 276c0f380a1d26e4
 **Pulled:** 2026-09-04 — rang: `no anchor in a repository with no commits: git failed: git commit-tree: exit status 128` — `-p HEAD` passed on the printed word; restore byte-clean by copy
 **Refs:** crc-Git.md — R238
 **Code:** internal/project/git_test.go
@@ -209,6 +226,7 @@ adapters; every alarm is a prescription until pulled here.
 **Alarm:** 18
 **Fire alarm:** build the commit with no parent; goes red because `^1` does not resolve
 **Inject:** internal/project/git.go:Snapshot
+@alarm-hash: 276c0f380a1d26e4
 **Pulled:** 2026-09-04 — rang: `the anchor has no first parent, so what it was taken from is unrecoverable: exit status 128`; restore byte-clean by copy
 **Refs:** crc-Git.md — R238
 **Code:** internal/project/git_test.go

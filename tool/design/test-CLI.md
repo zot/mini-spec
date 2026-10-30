@@ -32,4 +32,5 @@
 **Alarm:** 3
 **Fire alarm:** stop lifting the flag — drop the `liftFlag` call, leaving `--timing` to the global flag set, which never sees a flag after the subcommand. Red: `--timing after the subcommand wrote no timing lines`.
 **Inject:** internal/cli/cli.go:CLI.Run
+@alarm-hash: 2e736000f80483bf
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#113`: with the `liftFlag` call removed, `--timing after the subcommand wrote no timing lines`; restore byte-clean
