@@ -20,7 +20,7 @@ Uncheck a checkbox in the specified file.
 the mark asked for, nothing is written — the file's bytes and its modification time are left as
 they were — and the report says the box was *already* checked or unchecked and that nothing was
 written. A report of `Unchecked` over a line that was unchecked before the command ran describes
-an intent rather than the file system, the shape `carves/verb-honesty.md` collects (met
+an intent rather than the file system, the shape `carves/done/verb-honesty.md` collects (met
 2026-10-30: `uncheck design.md seq-alarm-freshness.md` printed `Unchecked` over a line that was
 already `- [ ]`, and `git diff` showed nothing).
 
