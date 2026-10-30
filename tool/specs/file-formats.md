@@ -16,7 +16,7 @@
 | `crc-*.md` | CRC card. Heading sets class name; `**Requirements:** R1, R3, R7` line links to requirements (a range such as `R5-8` names every member); optional `## Sequences` section lists related `seq-*.md` files. | [validate.md](validate.md) (Requirements field rules, Sequences validation), [updates.md](updates.md) (`add-ref`, `remove-ref`) |
 | `seq-*.md` | Sequence diagram. Optional dotted-number anchors (`1.`, `1.1`, `1.1.1.`) within tree/UML/lane drawings. Numbering is opt-in per file; once present it must be contiguous from `1.` per diagram. | [validate.md](validate.md) (numbering rules, anchor resolution) |
 | `ui-*.md`, `manifest-*.md` | Other design artifacts. Tool tracks presence/listing only — content is not parsed. | [validate.md](validate.md)
-| `test-*.md` | Test designs, read through `minispecsdom`'s test-document reader: `## Test:` entries with the five alarm fields (`**Fire alarm:**`, `**Inject:**`, `**Pulled:**`, `**Code:**`, `**Alarm:**`); written by `update pulled`, `update inject`, `update number-alarms`. | [queries.md](queries.md), [updates.md](updates.md) (Artifacts manifest completeness) |
+| `test-*.md` | Test designs, read through `minispecsdom`'s test-document reader: `## Test:` entries with the five alarm fields (`**Fire alarm:**`, `**Inject:**`, `**Pulled:**`, `**Code:**`, `**Alarm:**`) and the `@alarm-hash:` tag `update pulled` writes beside a record; written by `update pulled`, `update inject`, `update number-alarms`. | [queries.md](queries.md), [updates.md](updates.md) (Artifacts manifest completeness) |
 
 ## Spec files (`specs/`)
 

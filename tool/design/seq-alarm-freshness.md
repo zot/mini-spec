@@ -1,6 +1,6 @@
 # Sequence: Fire alarm freshness — assessing a recorded proof
 
-**Requirements:** R178-185, R187, R199, R200, R202-204, R303, R305, R307-309, R576
+**Requirements:** R178-185, R187, R199, R200, R202-204, R303, R305, R307-309, R576, R583
 
 Three diagrams: assessing one alarm, the two surfaces that consume the assessment, and
 minting the brief a delegated re-pull is spawned with.
@@ -9,7 +9,7 @@ minting the brief a delegated re-pull is spawned with.
 
 ```
 1. Assess an alarm against git
-1.1. Parse the test document's alarm blocks: Inject sites, Pulled date, prose
+1.1. Parse the test document's alarm blocks: Inject sites, Pulled date, `@alarm-hash:` fingerprint, prose
 1.2. No Inject sites — unanchored; stop, since nothing can be checked
 1.3. No Pulled date — resolve each site first, at the cheap half of the cost; a site naming nothing or two things is unresolvable; otherwise unrecorded, and say only that no verification is recorded
 1.4. Ask Git whether this is a working tree; if not, unchecked; stop
@@ -21,6 +21,7 @@ minting the brief a delegated re-pull is spawned with.
 1.6. A site git cannot resolve — unresolvable; name the site and stop
 1.7. Any change dated strictly after the pull date — stale; name the site and the date
 1.8. Otherwise verified
+1.9. A record carrying `@alarm-hash:` is decided before 1.5, by its fingerprint: Git hashes the sites' extents in HEAD's copy through the per-file index; equal is verified with no history walk; unequal, with the working tree still hashing to the record, is unchecked because the proved code is not committed yet; otherwise stale with the latest day git dates any site; sites that cannot be hashed fall through to 1.5   // R583
 ```
 
 **Step 1.2 needs no git at all, and step 1.3 needs only the cheap half (R309).** The

@@ -69,6 +69,7 @@
 - **R547:** `retire` renders both edits and reads both back in memory before writing either file: a refusal or failed read-back from either reader leaves both files untouched
 - **R548:** `retire` writes `design.md`'s `Tn` gap before `requirements.md`'s marker, so a file write failing between them leaves the number held by a gap
 - **R549:** The next `Tn` is one past the highest `T` number in `design.md`'s gaps or in any `(Retired Tn …)` marker in `requirements.md`; `retire` mints by this rule and `query next-id gap` reports by it
+- **R584:** `update inject` **removes the `@alarm-hash:` line** whether or not it voids the record: the fingerprint was taken over the old sites
 
 ## Feature: Validate
 **Source:** specs/validate.md
@@ -347,6 +348,8 @@
 - **R203:** A brief is emitted for **every** alarm the filters selected, and where the material for one of its parts is missing — no `**Inject:**` sites, no Artifacts row for the document — it states the absence in place of that part rather than dropping the line, so the brief count never disagrees with the census
 - **R204:** `--brief` is an output form and `--unverified` a filter, so the two compose; under `--json` the brief is a field on each assessment rather than a separate output
 - **R576:** HEAD's copy of a file is **parsed once per invocation**, its declarations indexed by name with each extent and the count answering to it, so every site in that file — dated, or only checked to resolve — is a lookup. **Only HEAD is indexed**: the working-tree copy is parsed each time it is asked about, because the tool writes files during a run and an index its writers bypassed would answer about text that no longer exists
+- **R582:** `update pulled` writes an `@alarm-hash:` line beside the record: each `**Inject:**` site's extent in the **working tree** is hashed, several sites combined in strict order, sorted by file then declaration; a site it cannot fingerprint means no tag, and any old one is removed
+- **R583:** The census compares a record's `@alarm-hash:` with the same hash over **HEAD's** extents: equal is **verified** with no history walk; unequal, and the **working tree** still hashing to the record, is **unchecked: the proved code is not committed yet**; otherwise **stale**, and only then is git asked when the code changed; a record with no tag keeps the strictly-after-the-day comparison
 
 ## Feature: Next Free Identifier
 **Source:** specs/queries.md
@@ -763,6 +766,7 @@
 - **R446:** The title is every byte after `Test:` to the end of the heading's line, read from the
   source, so a code span or emphasis in the heading is part of the title as its own bytes.
 - **R542:** `SetPulled` inserting a first `**Pulled:**` line starts it on a line of its own: when the field it follows has no final newline, it writes that newline first
+- **R585:** The test-design reader ends any field at an **ark tag line** (`@name:` at a line's start, outside code), so a tag under a folding `**Pulled:**` is never folded into it; it reads `@alarm-hash:` into the entry, and a second one is a deviation; `SetPulled` replaces, inserts before `**Pulled:**`, or removes the tag in the same window as the record
 
 ## Feature: gaps schema
 **Source:** specs/gaps-schema.md

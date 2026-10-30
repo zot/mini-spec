@@ -14,6 +14,7 @@ import (
 
 	"github.com/zot/minispec/internal/parser"
 	"github.com/zot/minispec/internal/minispecsdom"
+	"github.com/zot/minispec/internal/project"
 )
 
 // Ranger resolves an injection site to a line range, in history and on disk. It is what
@@ -64,14 +65,36 @@ func editTestDoc(path string, write func(td *minispecsdom.TestDoc) error) error 
 // byte for byte. The reader folds the previous line after it as history: the leading date
 // is what the census reads, so a re-pull moves it, and a pull's history is the only record
 // of what an injection used to do.
-func (u *Update) SetPulled(key, body string, now time.Time) error {
+//
+// **It fingerprints the code the pull proved** (R582): every `**Inject:**` site's extent in the
+// working tree, hashed by h. A site h cannot fingerprint leaves no tag — and removes an old one —
+// so the record falls back to the census's day comparison rather than vouching for code nobody
+// hashed; why is returned, so the caller can say so.
+func (u *Update) SetPulled(key, body string, now time.Time, h Hasher) (hash string, why error, err error) {
 	path, n, err := u.resolveAlarm(key)
 	if err != nil {
-		return err
+		return "", nil, err
 	}
-	return editTestDoc(path, func(td *minispecsdom.TestDoc) error {
-		return td.SetPulled(n, now.Format("2006-01-02"), strings.TrimSpace(body))
+	err = editTestDoc(path, func(td *minispecsdom.TestDoc) error {
+		if e := td.Alarm(n); e != nil && len(e.Inject) > 0 && h != nil {
+			sites := make([]project.Site, len(e.Inject))
+			for i, s := range e.Inject {
+				sites[i] = project.Site{File: s.File, Symbol: s.Symbol}
+			}
+			hash, why = h.DiskHash(sites)
+			if why != nil {
+				hash = ""
+			}
+		}
+		return td.SetPulled(n, now.Format("2006-01-02"), strings.TrimSpace(body), hash)
 	})
+	return hash, why, err
+}
+
+// Hasher fingerprints injection sites in the working tree. An interface for the same reason
+// Ranger is one: the write is testable against a stated world. R582
+type Hasher interface {
+	DiskHash(sites []project.Site) (string, error)
 }
 
 // CRC: crc-Update.md | Seq: seq-update.md | R315

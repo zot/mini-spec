@@ -263,6 +263,16 @@ of stamps and staled three alarms on the next commit. **No commit follows the da
 2026-09-04): items are squashed to one commit before they finish, so a hash written during the
 work names a commit the squash rewrites away.
 
+**It fingerprints the code the pull proved.** Beside the record it writes an `@alarm-hash:`
+line: each `**Inject:**` site's extent in the working tree is hashed, and an alarm with several
+sites combines their hashes in strict order, sorted by file then declaration. The working tree,
+because that is the code the injection was run against, committed or not. The census compares
+this against HEAD's copy (see [validate.md](validate.md)), which is what lets it see a change made
+the same day as the pull. A site the tool cannot fingerprint — one that resolves to nothing, or
+sits in a language with no declaration reader — means no tag is written and any old one is
+removed, so that record falls back to the day comparison rather than vouching for code nobody
+hashed.
+
 **What the tool does not supply is the verdict.** Whether the alarm rang, on which assertion,
 with what caveat — that is the reader's judgment, and the one thing a delegate is forbidden to
 send back. The tool supplies the placement, the stamp and the fold.
@@ -286,7 +296,9 @@ moves it vouches for nothing — and nothing can detect that: the census asks gi
 the field now names and answers confidently about a function the injection was never run
 against. **The claim is voided and the record is kept**: the line is demoted out of field
 shape, naming the sites the pull was earned at, rather than deleted. The alarm reads
-`unrecorded`, which is the truthful state.
+`unrecorded`, which is the truthful state. **It always removes the `@alarm-hash:` line**, voiding or not: the
+fingerprint was taken over the old sites, and whether the new sites hash the same is a question
+for the next pull, not one to guess at here.
 
 **A site that resolves to nothing counts as different**, since an anchor naming no code cannot
 be shown to name the *same* code, and the conservative direction is to clear: understating a

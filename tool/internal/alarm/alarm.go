@@ -4,6 +4,8 @@ package alarm
 import (
 	"errors"
 	"sort"
+	"strings"
+	"time"
 
 	"github.com/zot/minispec/internal/parser"
 	"github.com/zot/minispec/internal/project"
@@ -17,8 +19,9 @@ type State string
 const (
 	// Verified: pulled, and no injection site has changed since. R185
 	Verified State = "verified"
-	// Stale: pulled, but a site changed strictly after that date — the proof is
-	// void. R179
+	// Stale: pulled, but the proved code has changed since — by its fingerprint when the
+	// record carries one, else by a change dated strictly after the pull. The proof is
+	// void. R179, R583
 	Stale State = "stale"
 	// Unrecorded: anchored, but no verification is recorded. **Not** a claim that the
 	// injection was never run — the documents cannot answer that, and asserting the
@@ -94,6 +97,29 @@ func assessOne(a parser.Alarm, g project.GitFacts) Assessment {
 	// step 1.4 — could not look.
 	if !g.IsRepo() {
 		return Assessment{Alarm: a, State: Unchecked}
+	}
+	// R583 — a fingerprinted record asks whether the proved code changed, not when: equal is
+	// verified with no history walk, and unequal is stale whatever day the change was made —
+	// the same-day change the date comparison below cannot see. A site that cannot be hashed
+	// falls through to that comparison, which names why.
+	if a.Hash != "" {
+		sites := make([]project.Site, len(a.Sites))
+		for i, s := range a.Sites {
+			sites[i] = project.Site{File: s.File, Symbol: s.Symbol}
+		}
+		if h, err := g.HeadHash(sites); err == nil {
+			if h == a.Hash {
+				return Assessment{Alarm: a, State: Verified}
+			}
+			// R583 — HEAD differs, but the working tree may still hold the proved code: the
+			// workflow pulls before the batch commit, so every fresh record is in this state
+			// until the commit lands, and reading it stale would fail every pre-commit
+			// validate. That is "not committed yet", as for a function written since HEAD.
+			if d, derr := g.DiskHash(sites); derr == nil && d == a.Hash {
+				return Assessment{Alarm: a, State: Unchecked, Site: "the proved code is not committed yet"}
+			}
+			return staleByHash(a, g)
+		}
 	}
 	// A site git could not answer for is remembered rather than returned at once: a
 	// later site may be definitely stale, and a definite finding must not be masked by
@@ -175,4 +201,24 @@ func Voided(as []Assessment) []Assessment {
 		return out[i].Alarm.Test < out[j].Alarm.Test
 	})
 	return out
+}
+
+// CRC: crc-Alarm.md | Seq: seq-alarm-freshness.md#1.7 | R583
+// staleByHash reports a record whose fingerprint no longer matches. The fingerprint covers all
+// the sites at once, so the report names them all, with the latest day git dates any of them —
+// which may be the pull's own day, the case the fingerprint exists to catch.
+func staleByHash(a parser.Alarm, g project.GitFacts) Assessment {
+	names := make([]string, len(a.Sites))
+	var latest time.Time
+	for i, s := range a.Sites {
+		names[i] = s.String()
+		if when, err := g.LastChanged(s.File, s.Symbol); err == nil && when.After(latest) {
+			latest = when
+		}
+	}
+	changed := "since the pull"
+	if !latest.IsZero() {
+		changed = latest.Format("2006-01-02")
+	}
+	return Assessment{Alarm: a, State: Stale, Site: strings.Join(names, ", "), Changed: changed}
 }

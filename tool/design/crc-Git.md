@@ -1,5 +1,5 @@
 # Git
-**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576
+**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583
 
 Answers questions about the version-controlled working tree by invoking the `git`
 command line. Every question it answers is a **computed property** — there is
@@ -48,6 +48,9 @@ repository: a fake `Git` states the world the check is being run against.
 - headFile(file): the file as committed at HEAD, `git show HEAD:./file`, cached per file
   for one invocation; ranges come from these bytes and never the working tree's, because
   `-L <start>,<end>` resolves against HEAD (R308)
+- HeadHash(sites) / DiskHash(sites): fingerprint the sites' extents — HEAD's copy through the
+  index for the census, the working tree uncached for a pull — each site hashed alone and the
+  root over them in file-then-declaration order (`fingerprint`, `Site`) (R582, R583)
 - headIndex(file): HEAD's copy indexed once per file per invocation, so every site in the file
   is a lookup; only HEAD, which nothing writes, so the index cannot go stale (R576)
 - ChangesSinceSnapshot(): what has moved since the anchor — a tree of the working tree now,

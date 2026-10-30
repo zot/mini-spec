@@ -76,16 +76,16 @@ func TestTestDocDeviations(t *testing.T) {
 	orphan := ParseTestDoc("## Test: numbered, no alarm\n**Alarm:** 5\n**Refs:** x\n")
 	if o := orphan.Tests()[0]; len(o.Deviations()) != 1 {
 		t.Errorf("an Alarm with no Fire alarm is not a deviation: %+v", o)
-	} else if err := orphan.SetPulled(5, "2026-09-06", "x"); !errors.As(err, &de) {
+	} else if err := orphan.SetPulled(5, "2026-09-06", "x", ""); !errors.As(err, &de) {
 		t.Errorf("write over the orphan number: %v", err)
 	}
 	if len(d.Unread()) != 3 {
 		t.Errorf("unread = %v", d.Unread())
 	}
-	if err := d.SetPulled(1, "2026-09-06", "x"); !errors.As(err, &de) {
+	if err := d.SetPulled(1, "2026-09-06", "x", ""); !errors.As(err, &de) {
 		t.Errorf("write over deviations: %v", err)
 	}
-	if err := d.SetPulled(7, "2026-09-06", "x"); !errors.Is(err, ErrNoAlarm) {
+	if err := d.SetPulled(7, "2026-09-06", "x", ""); !errors.Is(err, ErrNoAlarm) {
 		t.Errorf("absent number: %v", err)
 	}
 }
@@ -93,7 +93,7 @@ func TestTestDocDeviations(t *testing.T) {
 // CRC: crc-TestDoc.md | R425, R426
 func TestTestDocSetPulled(t *testing.T) {
 	d, src := loadTestDoc(t)
-	if err := d.SetPulled(3, "2026-09-07", "rang: `boom`"); err != nil {
+	if err := d.SetPulled(3, "2026-09-07", "rang: `boom`", ""); err != nil {
 		t.Fatal(err)
 	}
 	out, _ := d.Render()
@@ -123,7 +123,7 @@ func TestTestDocSetPulled(t *testing.T) {
 		t.Fatal(err)
 	}
 	e := d.Tests()[2]
-	if err := d.SetPulled(e.Alarm, "2026-09-07", "rang"); err != nil {
+	if err := d.SetPulled(e.Alarm, "2026-09-07", "rang", ""); err != nil {
 		t.Fatal(err)
 	}
 	out, _ = d.Render()
@@ -133,7 +133,7 @@ func TestTestDocSetPulled(t *testing.T) {
 
 	// With no Inject, after Fire alarm.
 	d = ParseTestDoc("## Test: bare\n**Fire alarm:** break it\nand more\n**Alarm:** 1\n**Refs:** x\n")
-	if err := d.SetPulled(1, "2026-09-07", "rang"); err != nil {
+	if err := d.SetPulled(1, "2026-09-07", "rang", ""); err != nil {
 		t.Fatal(err)
 	}
 	if out, _ = d.Render(); out != "## Test: bare\n**Fire alarm:** break it\nand more\n**Pulled:** 2026-09-07 — rang\n**Alarm:** 1\n**Refs:** x\n" {
@@ -225,7 +225,7 @@ func TestATitleWithACodeSpanOrBoldReadsWhole(t *testing.T) {
 func TestTestDocSetPulledAfterUnterminatedInject(t *testing.T) {
 	src := "# Test Design: S\n\n## Test: t\n**Purpose:** p\n**Alarm:** 1\n**Fire alarm:** f\n**Inject:** a.go:F"
 	d := ParseTestDoc(src)
-	if err := d.SetPulled(1, "2026-10-08", "rang"); err != nil {
+	if err := d.SetPulled(1, "2026-10-08", "rang", ""); err != nil {
 		t.Fatal(err)
 	}
 	if out, _ := d.Render(); out != src+"\n**Pulled:** 2026-10-08 — rang\n" {
@@ -233,5 +233,50 @@ func TestTestDocSetPulledAfterUnterminatedInject(t *testing.T) {
 	}
 	if e := d.Alarm(1); len(e.Inject) != 1 || e.Inject[0] != (Site{"a.go", "F"}) || e.Pulled == nil {
 		t.Errorf("read back %+v", e)
+	}
+}
+
+// R585 — the fingerprint is a tag line: read into the entry, never folded into a `**Pulled:**`
+// above it, and reconciled by SetPulled (written before the record, replaced, removed) and
+// dropped by SetInject.
+func TestAlarmHashTagIsReadAndReconciled(t *testing.T) {
+	src := "# Test Design: X\n\n## Test: one\n**Purpose:** R1\n**Fire alarm:** break it\n**Inject:** a.go:Foo\n**Pulled:** 2026-10-01 — rang\n@alarm-hash: 0123456789abcdef\n"
+	e := ParseTestDoc(src).Tests()[0]
+	if e.AlarmHash != "0123456789abcdef" {
+		t.Fatalf("AlarmHash = %q", e.AlarmHash)
+	}
+	if strings.Contains(e.Pulled.Body, "alarm-hash") {
+		t.Errorf("the tag was folded into the record: %q", e.Pulled.Body)
+	}
+	numbered := ParseTestDoc(strings.Replace(src, "**Fire alarm:**", "**Alarm:** 1\n**Fire alarm:**", 1))
+	if err := numbered.SetPulled(1, "2026-10-30", "rang again", "fedcba9876543210"); err != nil {
+		t.Fatal(err)
+	}
+	if out, _ := numbered.Render(); strings.Count(out, "@alarm-hash:") != 1 || !strings.Contains(out, "@alarm-hash: fedcba9876543210\n") {
+		t.Errorf("the tag was not replaced in place:\n%s", out)
+	}
+	if err := numbered.SetPulled(1, "2026-10-31", "unhashable now", ""); err != nil {
+		t.Fatal(err)
+	}
+	if out, _ := numbered.Render(); strings.Contains(out, "@alarm-hash") {
+		t.Errorf("an empty hash left the old tag behind:\n%s", out)
+	}
+	fresh := ParseTestDoc("# Test Design: X\n\n## Test: one\n**Alarm:** 1\n**Fire alarm:** break it\n**Inject:** a.go:Foo\n")
+	if err := fresh.SetPulled(1, "2026-10-30", "rang", "0011223344556677"); err != nil {
+		t.Fatal(err)
+	}
+	out, _ := fresh.Render()
+	if !strings.Contains(out, "**Inject:** a.go:Foo\n@alarm-hash: 0011223344556677\n**Pulled:** 2026-10-30") {
+		t.Errorf("a first pull did not write the tag before the record:\n%s", out)
+	}
+	if err := fresh.SetInject(1, []Site{{File: "a.go", Symbol: "Bar"}}, false); err != nil {
+		t.Fatal(err)
+	}
+	if out, _ := fresh.Render(); strings.Contains(out, "@alarm-hash") {
+		t.Errorf("SetInject left the fingerprint of the old sites:\n%s", out)
+	}
+	doubled := ParseTestDoc(strings.Replace(src, "@alarm-hash: 0123456789abcdef\n", "@alarm-hash: 0123456789abcdef\n@alarm-hash: 1111111111111111\n", 1))
+	if len(doubled.Tests()[0].Deviations()) == 0 {
+		t.Error("a doubled tag is not a deviation")
 	}
 }

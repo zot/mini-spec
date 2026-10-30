@@ -21,6 +21,9 @@ import (
 var (
 	fieldHeadRe = regexp.MustCompile(`^\*\*([A-Z][A-Za-z ]*):\*\*[ \t]*(.*)$`)
 	pulledRe    = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2})\s*(?:[—–-]\s*)?(.*)$`)
+	// tagLineRe is an ark tag at a line's head. It ends any field above it, folding or not,
+	// so a tag under `**Pulled:**` is never read as part of the record. R585
+	tagLineRe = regexp.MustCompile(`^@([A-Za-z][\w-]*):[ \t]*(.*)$`)
 )
 
 const (
@@ -29,6 +32,9 @@ const (
 	fieldPulled    = "Pulled"
 	fieldCode      = "Code"
 	fieldAlarm     = "Alarm"
+	// tagAlarmHash is the one tag read: the fingerprint `update pulled` writes. Kept apart from
+	// the bold names by its `@`, so no `**Name:**` can collide with it. R585
+	tagAlarmHash = "@alarm-hash"
 )
 
 // CRC: crc-TestDoc.md | R425, R427
@@ -70,6 +76,7 @@ type TestEntry struct {
 	FireAlarm string
 	Inject    []Site
 	Pulled    *Pulled
+	AlarmHash string // the `@alarm-hash:` fingerprint, empty when the record has none. R585
 	Code      []string
 	Alarm     int
 
@@ -198,7 +205,16 @@ func (t *TestDoc) readFields(e *TestEntry, run []sdom.Node) {
 		if i == 0 || l == "" {
 			continue
 		}
-		m := fieldHeadRe.FindStringSubmatch(strings.TrimRight(l, "\n"))
+		text := strings.TrimRight(l, "\n")
+		// R585 — a tag line ends the field above it; the fingerprint is kept as a one-line field.
+		if tm := tagLineRe.FindStringSubmatch(text); tm != nil && !t.inCode(lineStart) {
+			closeField(lineStart)
+			if "@"+tm[1] == tagAlarmHash {
+				e.fields = append(e.fields, field{name: tagAlarmHash, start: lineStart, end: off, content: strings.TrimSpace(tm[2])})
+			}
+			continue
+		}
+		m := fieldHeadRe.FindStringSubmatch(text)
 		if m != nil && !t.inCode(lineStart) {
 			closeField(lineStart)
 			if named(m[1]) {
@@ -240,7 +256,11 @@ func (t *TestDoc) derive(e *TestEntry) {
 	var kept []field
 	for _, f := range e.fields {
 		if seen[f.name] {
-			e.deviations = append(e.deviations, Deviation{"a field appears once in an entry", fmt.Sprintf("`**%s:**` again at line %d", f.name, t.doc.Line(f.start))})
+			what := "`**" + f.name + ":**`"
+			if f.name == tagAlarmHash {
+				what = "`" + f.name + ":`"
+			}
+			e.deviations = append(e.deviations, Deviation{"a field appears once in an entry", fmt.Sprintf("%s again at line %d", what, t.doc.Line(f.start))})
 			continue
 		}
 		seen[f.name] = true
@@ -259,6 +279,8 @@ func (t *TestDoc) derive(e *TestEntry) {
 				continue
 			}
 			e.Pulled = &Pulled{Date: m[1], Body: strings.TrimSpace(m[2])}
+		case tagAlarmHash:
+			e.AlarmHash = f.content
 		case fieldAlarm:
 			n, err := strconv.Atoi(f.content)
 			if err != nil || n <= 0 {
@@ -315,7 +337,7 @@ func (t *TestDoc) writable(n int) (*TestEntry, error) {
 }
 
 // CRC: crc-TestDoc.md | Seq: seq-testdoc.md#2.2.1 | R426, R542
-func (t *TestDoc) SetPulled(n int, date, body string) error {
+func (t *TestDoc) SetPulled(n int, date, body, hash string) error {
 	e, err := t.writable(n)
 	if err != nil {
 		return err
@@ -327,20 +349,50 @@ func (t *TestDoc) SetPulled(n int, date, body string) error {
 		line += " *Earlier —* " + old.content
 	}
 	line += "\n"
+	// R585 — the fingerprint is reconciled in the same window: its own line replaced or removed
+	// where there is one, else written directly before the record.
+	tag := e.field(tagAlarmHash)
+	if hash != "" && tag == nil {
+		line = tagAlarmHash + ": " + hash + "\n" + line
+	}
 	write := func() error {
 		if old == nil { // a first record
+			if tag != nil {
+				if err := t.replaceSpan(tag.start, tag.end, tagLine(hash)); err != nil {
+					return err
+				}
+			}
 			return t.insertLine(e.insertionPoint(), line)
 		}
-		return t.replaceSpan(old.start, old.end, line)
+		writes := []replacement{{old.start, old.end, line}}
+		if tag != nil {
+			writes = append(writes, replacement{tag.start, tag.end, tagLine(hash)})
+		}
+		// The earlier span first, as SetInject does: a tag may sit on either side of the record.
+		slices.SortFunc(writes, func(a, b replacement) int { return cmp.Compare(a.start, b.start) })
+		for _, w := range writes {
+			if err := t.replaceSpan(w.start, w.end, w.text); err != nil {
+				return err
+			}
+		}
+		return nil
 	}
 	if err := t.doc.Mutate(write); err != nil {
 		return err
 	}
 	t.reload()
 	got := t.Alarm(n)
-	ok := got != nil && got.Pulled != nil && got.Pulled.Date == date && strings.HasPrefix(got.Pulled.Body, body)
+	ok := got != nil && got.Pulled != nil && got.Pulled.Date == date && strings.HasPrefix(got.Pulled.Body, body) && got.AlarmHash == hash
 	mustReadBack("TestDoc", "SetPulled", strconv.Itoa(n), ok, fmt.Sprintf("%s — %s", date, body), fmt.Sprintf("%+v", got))
 	return nil
+}
+
+// tagLine is the fingerprint's line, or nothing when there is no fingerprint. R585
+func tagLine(hash string) string {
+	if hash == "" {
+		return ""
+	}
+	return tagAlarmHash + ": " + hash + "\n"
 }
 
 // insertionPoint is where a new `**Pulled:**` line goes: after `Inject`, else after `Fire alarm`.
@@ -367,12 +419,16 @@ func (t *TestDoc) SetInject(n int, sites []Site, void bool) error {
 	joined := joinSites(sites)
 	pulled := e.field(fieldPulled)
 	writes := []replacement{{inj.start, inj.end, "**" + fieldInject + ":** " + joined + "\n"}}
+	// R584 — the fingerprint was taken over the old sites, so it goes whether or not the record does.
+	if tag := e.field(tagAlarmHash); tag != nil {
+		writes = append(writes, replacement{tag.start, tag.end, ""})
+	}
 	if void && pulled != nil {
 		demoted := "*Pulled at `" + inj.content + "` — " + pulled.content + " — and the site has since moved, so this is history rather than a record.*\n"
 		writes = append(writes, replacement{pulled.start, pulled.end, demoted})
-		// The earlier span first: its end boundary is a parsed node the later span still owns.
-		slices.SortFunc(writes, func(a, b replacement) int { return cmp.Compare(a.start, b.start) })
 	}
+	// The earlier span first: its end boundary is a parsed node the later span still owns.
+	slices.SortFunc(writes, func(a, b replacement) int { return cmp.Compare(a.start, b.start) })
 	err = t.doc.Mutate(func() error {
 		for _, w := range writes {
 			if err := t.replaceSpan(w.start, w.end, w.text); err != nil {
@@ -386,7 +442,7 @@ func (t *TestDoc) SetInject(n int, sites []Site, void bool) error {
 	}
 	t.reload()
 	got := t.Alarm(n)
-	ok := got != nil && joinSites(got.Inject) == joined && (!void || got.Pulled == nil)
+	ok := got != nil && joinSites(got.Inject) == joined && (!void || got.Pulled == nil) && got.AlarmHash == ""
 	mustReadBack("TestDoc", "SetInject", strconv.Itoa(n), ok, joined, fmt.Sprintf("%+v", got))
 	return nil
 }

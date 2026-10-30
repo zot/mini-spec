@@ -44,6 +44,11 @@ type GitFacts interface {
 	// SiteResolves answers only whether a site names exactly one declaration in the
 	// file as committed — the cheap half of LastChanged, without the history walk. R309
 	SiteResolves(file, symbol string) error
+	// HeadHash fingerprints sites in HEAD's copy, for a record carrying `@alarm-hash:`. R583
+	HeadHash(sites []Site) (string, error)
+	// DiskHash fingerprints the same sites in the working tree, to tell a proof not yet
+	// committed from one the code has moved past. R583
+	DiskHash(sites []Site) (string, error)
 }
 
 // CRC: crc-Git.md | Seq: seq-bootstrap.md#1.7 | R166, R167

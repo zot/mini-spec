@@ -79,8 +79,8 @@
 **Alarm:** 2
 **Fire alarm:** format the date as `02-01-2006` and confirm the write is refused by the reader's read-back — a `**Pulled:**` must lead with `YYYY-MM-DD`, so a wrongly formatted stamp cannot reach the file
 **Inject:** internal/update/alarmfields.go:SetPulled
-**Pulled:** 2026-09-07 — rang, through the reader's guard rather than the assertion: `TestDoc.SetPulled on "1" did not read back … leads with a YYYY-MM-DD date … nothing was written`; restore byte-clean by copy, and again the same day after the simplification pass restructured the file, same signature
-
+@alarm-hash: f677038e8b501861
+**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `update.SetPulled`, which gained the fingerprint,: with the date formatted `02-01-2006`, the reader's read-back refuses the write; restore byte-clean *Earlier —* 2026-09-07 — rang, through the reader's guard rather than the assertion: `TestDoc.SetPulled on "1" did not read back … leads with a YYYY-MM-DD date … nothing was written`; restore byte-clean by copy, and again the same day after the simplification pass restructured the file, same signature
 ## Test: re-siting voids the record only when the code moves
 **Purpose:** validates R315 — a rewrite to the same text changes nothing; a disambiguation resolving to the same lines keeps the record; a move to other lines demotes it to history naming the old sites; an empty site list is refused
 **Input:** a fake ranger placing `a.go:F` in HEAD and `a.go:T.F` on disk at the same lines, and `c.go:Moved` elsewhere

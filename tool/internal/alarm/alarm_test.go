@@ -16,6 +16,10 @@ type stubGit struct {
 	changed    map[string]time.Time
 	unresolved map[string]bool
 	nohistory  map[string]bool
+	// hash is what HeadHash answers; empty answers that the sites cannot be fingerprinted.
+	hash string
+	// disk is what DiskHash answers, the working tree's fingerprint; empty cannot be hashed.
+	disk string
 }
 
 func (s *stubGit) IsRepo() bool                              { return s.repo }
@@ -38,6 +42,20 @@ func (s *stubGit) LastChanged(file, sym string) (time.Time, error) {
 func (s *stubGit) SiteResolves(file, sym string) error {
 	_, err := s.LastChanged(file, sym)
 	return err
+}
+
+func (s *stubGit) DiskHash([]project.Site) (string, error) {
+	if s.disk == "" {
+		return "", project.ErrNoHistory
+	}
+	return s.disk, nil
+}
+
+func (s *stubGit) HeadHash([]project.Site) (string, error) {
+	if s.hash == "" {
+		return "", project.ErrNoHistory
+	}
+	return s.hash, nil
 }
 
 func day(s string) time.Time {
@@ -231,5 +249,39 @@ func TestAPrescriptionsRottedAnchorIsUnresolvable(t *testing.T) {
 	}
 	if got := Assess([]parser.Alarm{alarmWith(siteA, "")}, &stubGit{repo: false})[0]; got.State != Unrecorded {
 		t.Errorf("prescription with no git = %q, want unrecorded — nothing could be checked", got.State)
+	}
+}
+
+// R583 — a fingerprinted record asks whether the proved code changed, not when. Git dates the
+// change to the pull's own day here, which the day comparison reads as verified; the mismatched
+// fingerprint must read stale. And a matching one is verified though git dates a change after
+// the pull: the code the proof ran against is still the code in HEAD.
+func TestAFingerprintSeesTheSameDayChange(t *testing.T) {
+	sameDay := &stubGit{repo: true, changed: map[string]time.Time{"a.go:Foo": day("2026-10-30")}, hash: "new"}
+	a := alarmWith(siteA, "2026-10-30")
+	a.Hash = "old"
+	if got := assessOne(a, sameDay); got.State != Stale || got.Changed != "2026-10-30" {
+		t.Errorf("same-day change under a mismatched fingerprint = %s (changed %q), want stale on 2026-10-30", got.State, got.Changed)
+	}
+	later := &stubGit{repo: true, changed: map[string]time.Time{"a.go:Foo": day("2026-11-02")}, hash: "same"}
+	b := alarmWith(siteA, "2026-10-30")
+	b.Hash = "same"
+	if got := assessOne(b, later); got.State != Verified {
+		t.Errorf("matching fingerprint = %s, want verified whatever git dates", got.State)
+	}
+	// Pulled before the commit: HEAD still holds the old code, the working tree the proved
+	// code. That is not committed yet, never stale, or every pre-commit validate would fail.
+	fresh := &stubGit{repo: true, changed: map[string]time.Time{"a.go:Foo": day("2026-09-06")}, hash: "old", disk: "proved"}
+	p := alarmWith(siteA, "2026-10-30")
+	p.Hash = "proved"
+	if got := assessOne(p, fresh); got.State != Unchecked {
+		t.Errorf("a proof of uncommitted code = %s, want unchecked: the code is not committed yet", got.State)
+	}
+	// A record whose sites cannot be hashed falls back to the day comparison.
+	fallback := &stubGit{repo: true, changed: map[string]time.Time{"a.go:Foo": day("2026-11-02")}}
+	c := alarmWith(siteA, "2026-10-30")
+	c.Hash = "old"
+	if got := assessOne(c, fallback); got.State != Stale {
+		t.Errorf("unhashable sites = %s, want the day comparison's stale", got.State)
 	}
 }

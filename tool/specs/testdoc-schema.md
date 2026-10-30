@@ -17,7 +17,7 @@ func (t *TestDoc) Tests() []*TestEntry        // every `## Test:` entry, in orde
 func (t *TestDoc) Alarm(n int) *TestEntry     // the entry whose `**Alarm:**` is n; nil when none
 func (t *TestDoc) Unread() []Unread           // level-2 headings that are not tests, doubled fields, groups never closed
 
-func (t *TestDoc) SetPulled(n int, date, body string) error
+func (t *TestDoc) SetPulled(n int, date, body, hash string) error
 func (t *TestDoc) SetInject(n int, sites []Site, void bool) error
 func (t *TestDoc) NumberAlarms() ([]int, error) // the numbers assigned, in document order
 
@@ -31,6 +31,7 @@ type TestEntry struct {
     FireAlarm string    // "" when the entry records no alarm
     Inject    []Site
     Pulled    *Pulled   // nil when never pulled: a prescription, not a record
+    AlarmHash string    // the `@alarm-hash:` value, empty when the record has none
     Code      []string
     Alarm     int       // 0 when unnumbered
 }
@@ -50,6 +51,11 @@ unread rather than guessed at, and a fenced `## Test:` is no heading at all to t
 it neither opens an entry nor ends one.
 
 **A field is `**Name:**` at the head of a line inside the entry, outside any code group.**
+**An ark tag line — `@name:` at a line's start, outside code — ends any field above it, as a
+field line does**, so a tag written under a folding `**Pulled:**` is never folded into its body.
+One tag is read: `@alarm-hash:`, the fingerprint `update pulled` writes, one value on one line,
+into `AlarmHash`; a second one is a deviation like a doubled field.
+
 Five names are read: `Fire alarm`, `Inject`, `Pulled`, `Code`, `Alarm`. Any other
 `**Name:**` at a line head — `Purpose`, `Input`, `Expected`, `Refs` — is the test design's
 own and is body here, though it still ends the field above it. **The two prose fields fold**:
@@ -98,7 +104,9 @@ panicking with a `ReadBackError`. A number no entry carries is `ErrNoAlarm`; an 
 carrying deviations refuses with a `DeviationError` naming each, and the bytes are
 unchanged. A refusal is decided before any byte moves.
 
-**`SetPulled(n, date, body)`** writes the `**Pulled:**` line as `**Pulled:** <date> — <body>`.
+**`SetPulled(n, date, body, hash)`** writes the `**Pulled:**` line as `**Pulled:** <date> — <body>`,
+and reconciles the entry's `@alarm-hash:` line in the same window: replaced when there is one,
+inserted directly before the `**Pulled:**` line when there is none, removed when `hash` is empty.
 When the entry already carries one, the new line replaces it and the old line's content is
 folded after the body as ` *Earlier —* <old content>`, so the leading date moves and the
 history is kept in one line. When it carries none, the line is inserted directly after the

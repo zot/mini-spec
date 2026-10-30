@@ -27,7 +27,8 @@ reporting the site changed `2026-08-05`
 first version — and confirm the same-day case goes red while the later one stays green.
 The two differ only in the boundary, which is the whole property
 **Inject:** internal/alarm/alarm.go:assessOne
-**Pulled:** 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `same-day = "stale", want verified — an inclusive boundary fires on every fresh alarm`; restore byte-clean. First pulled 2026-08-13, same signature
+@alarm-hash: 7c994a1522d779f1
+**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with the comparison made inclusive, `same-day = "stale", want verified — an inclusive boundary fires on every fresh alarm`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `same-day = "stale", want verified — an inclusive boundary fires on every fresh alarm`; restore byte-clean. First pulled 2026-08-13, same signature
 **Refs:** crc-Alarm.md — R181
 
 ## Test: a site git cannot resolve is reported, not skipped
@@ -39,7 +40,8 @@ there would be the tool declining to report its own mechanism failing
 **Fire alarm:** treat the lookup error as "unchanged" and confirm the alarm reports
 `verified` instead — the exact silent-pass this field exists to prevent
 **Inject:** internal/alarm/alarm.go:assessOne
-**Pulled:** 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): the puller's injection dropped the generic-error record and rang the masking test instead, so the case was re-run by hand with the `ErrUnresolvedSite` arm made a `continue`: `state = "verified", want unresolvable`; restore byte-clean both times. First pulled 2026-08-13
+@alarm-hash: 7c994a1522d779f1
+**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with an unresolvable site skipped, `unresolvable: state = "verified", want "unresolvable"`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): the puller's injection dropped the generic-error record and rang the masking test instead, so the case was re-run by hand with the `ErrUnresolvedSite` arm made a `continue`: `state = "verified", want unresolvable`; restore byte-clean both times. First pulled 2026-08-13
 **Refs:** crc-Alarm.md — R182
 
 ## Test: a prescription's rotted anchor is unresolvable
@@ -49,7 +51,8 @@ there would be the tool declining to report its own mechanism failing
 **Alarm:** 3
 **Fire alarm:** restore the short-circuit — return `unrecorded` before resolving any site — and confirm the rotted case goes red
 **Inject:** internal/alarm/alarm.go:assessOne
-**Pulled:** 2026-09-06 — rang: `state = "unrecorded" site = ""; want unresolvable at a.go:Foo`; restore byte-clean by copy, and again the same day after the simplification pass rewrote the check as a switch, same signature
+@alarm-hash: 7c994a1522d779f1
+**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with the prescription short-circuit restored, `state = "unrecorded" … want unresolvable at a.go:Foo`; restore byte-clean *Earlier —* 2026-09-06 — rang: `state = "unrecorded" site = ""; want unresolvable at a.go:Foo`; restore byte-clean by copy, and again the same day after the simplification pass rewrote the check as a switch, same signature
 **Refs:** crc-Alarm.md, crc-Git.md — R309
 **Code:** internal/alarm/alarm_test.go
 
@@ -61,7 +64,8 @@ clean result
 **Alarm:** 4
 **Fire alarm:** return `verified` when git is absent and confirm this goes red
 **Inject:** internal/alarm/alarm.go:assessOne
-**Pulled:** 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `with no git = "verified", want unchecked`; restore byte-clean. First pulled 2026-08-13
+@alarm-hash: 7c994a1522d779f1
+**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with no git returning verified, `unchecked: state = "verified", want "unchecked"`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `with no git = "verified", want unchecked`; restore byte-clean. First pulled 2026-08-13
 **Refs:** crc-Alarm.md — R184, R187
 
 ## Test: the census counts every alarm exactly once
@@ -96,7 +100,8 @@ stale; and the same first site alone
 **Fire alarm:** return `Unchecked` on the first erroring site — the pre-fix
 short-circuit — and confirm the pair reports `unchecked` instead of `stale`
 **Inject:** internal/alarm/alarm.go:assessOne
-**Pulled:** 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `state = "unchecked", want stale — an unanswerable first site hid a definite finding`; restore byte-clean. First pulled 2026-08-13
+@alarm-hash: 7c994a1522d779f1
+**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with the first erroring site returned at once, `state = "unchecked", want stale — an unanswerable first site hid a definite finding`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `state = "unchecked", want stale — an unanswerable first site hid a definite finding`; restore byte-clean. First pulled 2026-08-13
 **Refs:** crc-Alarm.md — R179
 
 ## Test: `--unverified` narrows the list and leaves the census whole
@@ -195,3 +200,15 @@ names, an injection that breaks the build teaching nothing because the test neve
 **Expected:** the brief names the five things to return and says no verdict; it does not
 contain a runnable test command
 **Refs:** crc-Alarm.md — R201, R202
+
+## Test: a fingerprint sees the same-day change
+**Purpose:** R583
+**Input:** a record pulled 2026-10-30 carrying `@alarm-hash: old`, with git dating the site's last change to that same day and HEAD hashing to `new`; a record whose fingerprint matches HEAD though git dates a change after the pull; a record whose sites cannot be hashed
+**Expected:** stale on 2026-10-30; verified; and the day comparison's stale for the unhashable one
+**Refs:** crc-Alarm.md, seq-alarm-freshness.md
+**Code:** internal/alarm/alarm_test.go
+**Alarm:** 13
+**Fire alarm:** drop the fingerprint branch from `assessOne`, so every record is dated by day again. Red: `same-day change under a mismatched fingerprint = verified`, the blind spot this closes.
+**Inject:** internal/alarm/alarm.go:assessOne
+@alarm-hash: 7c994a1522d779f1
+**Pulled:** 2026-10-30 — rang, by hand after `#114` added the not-committed-yet case to `assessOne` — a same-day edit its first fingerprint caught as stale, which is the case this alarm guards: with the fingerprint branch disabled, `same-day change under a mismatched fingerprint = verified`, and the matching and uncommitted records misread too; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#114`: with the fingerprint branch disabled, `same-day change under a mismatched fingerprint = verified (changed ""), want stale on 2026-10-30`, and the matching record read stale; restore byte-clean

@@ -104,7 +104,7 @@ func TestNumberAlarmsIsAppendOnlyAndIdempotent(t *testing.T) {
 func TestSetPulledMovesTheLeadingDateAndInsertsAFirstRecord(t *testing.T) {
 	u, path := alarmProject(t, alarmsDoc)
 	now := time.Date(2026, 9, 7, 9, 0, 0, 0, time.UTC)
-	if err := u.SetPulled("test-X.md#1", "rang: `state = \"x\"`", now); err != nil {
+	if _, _, err := u.SetPulled("test-X.md#1", "rang: `state = \"x\"`", now, nil); err != nil {
 		t.Fatal(err)
 	}
 	got := read(t, path)
@@ -112,17 +112,17 @@ func TestSetPulledMovesTheLeadingDateAndInsertsAFirstRecord(t *testing.T) {
 	if !strings.Contains(got, want) {
 		t.Errorf("the new date does not lead with the old record folded after it:\n%s", got)
 	}
-	if err := u.SetPulled("test-X.md#3", "first pull", now); err != nil {
+	if _, _, err := u.SetPulled("test-X.md#3", "first pull", now, nil); err != nil {
 		t.Fatal(err)
 	}
 	got = read(t, path)
 	if !strings.Contains(got, "**Inject:** b.go:G\n**Pulled:** 2026-09-07 — first pull\n**Alarm:** 3") {
 		t.Errorf("a first pull was not inserted after the site it vouches for:\n%s", got)
 	}
-	if err := u.SetPulled("test-X.md#9", "x", now); err == nil {
+	if _, _, err := u.SetPulled("test-X.md#9", "x", now, nil); err == nil {
 		t.Error("an alarm number the document does not hold was accepted")
 	}
-	if err := u.SetPulled("test-X.md", "x", now); err == nil {
+	if _, _, err := u.SetPulled("test-X.md", "x", now, nil); err == nil {
 		t.Error("a key with no number was accepted")
 	}
 }

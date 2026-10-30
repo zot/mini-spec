@@ -1,5 +1,5 @@
 # Update
-**Requirements:** R4, R18-23, R62, R80-83, R103, R310, R311, R313-316, R324-326, R533-537, R547-549
+**Requirements:** R4, R18-23, R62, R80-83, R103, R310, R311, R313-316, R324-326, R533-537, R547-549, R582, R584
 
 Atomic modifications to structured parts of design files.
 
@@ -11,9 +11,10 @@ Atomic modifications to structured parts of design files.
 - NumberAlarms(paths): number every unnumbered alarm in the named test designs, all by
   default, through the reader's append-only `NumberAlarms`; reports what each document was
   assigned and refuses a document whose entry deviates, before any byte moves (R311, R313)
-- SetPulled(key, body, now): write an alarm's `**Pulled:**` line through the reader —
+- SetPulled(key, body, now, hasher): write an alarm's `**Pulled:**` line through the reader —
   `now` from the system clock, the body from the caller's file — the old line folded after
-  it (R314)
+  it (R314); the hasher fingerprints the sites' extents in the working tree for the
+  `@alarm-hash:` line, and a site it cannot hash leaves no tag and is reported (R582)
 - SetInject(key, sites, ranger): rewrite the sites and decide `void` by comparing the old
   sites' extents in HEAD with the new sites' on disk through a `Ranger`, so a rename or a
   disambiguation keeps the record and a move demotes it (R315)

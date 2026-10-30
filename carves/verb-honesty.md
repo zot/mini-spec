@@ -18,9 +18,19 @@ none of the four is about speed.
 - [ ] **Item 2 — `pending commit-message --amend` refuses an amend that carries only census re-pulls.** **OPEN (not queued.)**
 - [ ] **Item 3 — a verb to move an item in the queue.** **OPEN (not queued.)**
 - [ ] **Item 4 — one path form for naming a test design.** **OPEN (not queued.)**
-- [ ] **Item 5 — the census cannot see a change made the same day as the proof.** **OPEN (not queued.)**
+- [x] ~~**Item 5 — the census cannot see a change made the same day as the proof.**~~ **LANDED (2026-10-30 — `#114`.)**
 
 ## Decisions
+
+**DECIDED (Bill, 2026-10-30): Item 5 fingerprints the code an alarm proved, not the time it was
+proved.** Comparing times of day would make every alarm stale on every batch, because the workflow
+pulls alarms before the batch commit lands. At pull time `update pulled` hashes each `**Inject:**`
+site's extent in the working tree; an alarm with several sites combines their hashes Merkle-style
+in strict order, sorted by file then declaration. The hash is written on its own line as an ark
+tag, `@alarm-hash:`. The census hashes the same extents in HEAD's copy: equal is verified, unequal
+is stale, whatever day the change was made. A change inside an extent that alters no behaviour —
+a reformat, a comment in a body — reads stale, as it does under `git log -L` today; accepted.
+A record without the tag keeps the day comparison until it is next pulled.
 
 ## Item 1
 
@@ -69,6 +79,6 @@ had touched. Strictly-after is right for the day the proof was taken — the cha
 usually committed that day — so the day alone cannot answer. A census that reports clean over a
 change it could not date is the shape this carve exists for. The fix needs a finer record than a
 date: a pull's time, compared against the commit time of the site's last change, or the commit the
-proof was taken at. `**Pulled:**` carries no hash on purpose (it would be rewritten by amend and
-squash), so a time of day is the likelier repair, and it must stay readable as the leading date.
+proof was taken at. *Superseded (Bill, 2026-10-30):* a time of day is not the repair — see
+Decisions; the fingerprint of the proved code is.
 

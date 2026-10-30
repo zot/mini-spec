@@ -700,3 +700,33 @@ func TestHeadCopyIsParsedOncePerFile(t *testing.T) {
 		t.Errorf("a second file built %d indexes in all, want 2", g.built)
 	}
 }
+
+// CRC: crc-Git.md | R582, R583
+// The fingerprint a pull writes from the working tree is the one the census reads back from
+// HEAD once the work is committed; an edit to one site changes it; the order the sites are
+// listed in does not.
+func TestFingerprintMatchesAcrossTheCommitAndSeesAnEdit(t *testing.T) {
+	dir := newRepo(t)
+	run := dated(t, dir)
+	write(t, dir, "x.go", "package p\n\nfunc one() int { return 1 }\n\nfunc two() int { return 2 }\n")
+	g := NewGit(dir)
+	sites := []Site{{"x.go", "two"}, {"x.go", "one"}}
+	pulled, err := g.DiskHash(sites)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run(nil, "add", "x.go")
+	run(nil, "commit", "-qm", "x")
+	g = NewGit(dir)
+	head, err := g.HeadHash([]Site{{"x.go", "one"}, {"x.go", "two"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if head != pulled {
+		t.Errorf("HEAD's fingerprint %s differs from the one taken before the commit %s, so every fresh record would read stale", head, pulled)
+	}
+	write(t, dir, "x.go", "package p\n\nfunc one() int { return 1 }\n\nfunc two() int { return 3 }\n")
+	if edited, _ := g.DiskHash(sites); edited == pulled {
+		t.Error("an edit inside a site's extent left the fingerprint unchanged")
+	}
+}

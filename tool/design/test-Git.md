@@ -209,3 +209,15 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Fire alarm:** parse per site again — `siteRange` calls `indexDecls(head).lookup(symbol)` directly, bypassing `headIndex`. Red needs the counter to see it, so the injection also counts: the test reads `built` from `headIndex` alone, and a bypass leaves it at zero. Red: `built 0 indexes, want 1`.
 **Inject:** internal/project/git.go:Git.siteRange
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#109`: with `siteRange` calling `indexDecls(head).lookup` directly, bypassing `headIndex`, `six questions about three sites in x.go built 0 indexes, want 1 — HEAD's copy is being parsed per site`; restore byte-clean
+
+## Test: the fingerprint matches across the commit and sees an edit
+**Purpose:** R582, R583
+**Input:** a file with two functions; `DiskHash` over them listed one way, then a commit and `HeadHash` listed the other way; then an edit inside one function
+**Expected:** the two hashes equal across the commit and the reordering; the edit changes `DiskHash`
+**Refs:** crc-Git.md
+**Code:** internal/project/git_test.go
+**Alarm:** 11
+**Fire alarm:** stop sorting the sites in `fingerprint`, so the root depends on the order they are listed in. Red: `HEAD's fingerprint … differs from the one taken before the commit`, which would make every record read stale.
+**Inject:** internal/project/fingerprint.go:fingerprint
+@alarm-hash: 17451aa5cf1a9d6a
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#114`, on the second injection: with the site sort's comparator made constant, `HEAD's fingerprint … differs from the one taken before the commit`, red in most of five runs since the order then follows the map. The first injection, the comparator returning 0, left `cmp` unused and failed to build, which is not a pull; restore byte-clean

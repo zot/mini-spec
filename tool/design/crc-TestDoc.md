@@ -1,5 +1,5 @@
 # TestDoc
-**Requirements:** R418-428, R445, R446, R542
+**Requirements:** R418-428, R445, R446, R542, R585
 
 The test-design file schema: embeds the markdown base, owns the document, and adds the
 `## Test:` entry with its five alarm fields. The first reader over a design document rather
@@ -15,8 +15,11 @@ than a trajectory file.
   field lines inside it — outside any code group — folding bodies to the next field line
 - `Tests`, `Alarm(n)`, `Render`, `Doc`; `Unread`: non-test headings, deviant entries, and every
   group the context reports open or closing nothing, ordered by line
-- `SetPulled(n, date, body)`: replace with the old content folded as history, or insert after
-  `Inject`, else after `Fire alarm`, on a line of its own, ending an unterminated field first
+- `SetPulled(n, date, body, hash)`: replace with the old content folded as history, or insert after
+  `Inject`, else after `Fire alarm`, on a line of its own, ending an unterminated field first;
+  the `@alarm-hash:` line reconciled in the same window (R585)
+- read the `@alarm-hash:` tag line into `AlarmHash`; any `@name:` line ends the field above it,
+  so a tag under a folding `Pulled` is never folded in (R585)
 - `SetInject(n, sites, void)`: rewrite the sites; when `void`, demote the `Pulled` line to the
   history shape naming the old sites, in the same write
 - `NumberAlarms`: `**Alarm:** <n>` above every unnumbered alarm's `Fire alarm`, from max+1

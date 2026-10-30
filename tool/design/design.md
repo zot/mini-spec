@@ -17,14 +17,14 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 ### CRC Cards
 - [x] crc-Project.md → `cmd/minispec/main.go`, `internal/project/project.go`, `internal/project/config.go`
 - [x] crc-RepoRoot.md → `internal/project/reporoot.go`
-- [x] crc-Git.md → `internal/project/git.go`
+- [ ] crc-Git.md → `internal/project/git.go`, `internal/project/fingerprint.go`
 - [x] crc-Track.md → `internal/project/track.go`
 - [x] crc-Init.md → `internal/project/init.go`
 - [x] crc-Parser.md → `internal/parser/testdoc.go`, `internal/parser/types.go`, `internal/parser/requirements.go`, `internal/parser/crc.go`, `internal/parser/design.go`, `internal/parser/seqdoc.go`
 - [x] crc-Query.md → `internal/query/query.go`, `internal/query/alarms.go`, `internal/query/gaps.go`, `internal/query/implementation.go`, `internal/query/coverage.go`
 - [x] crc-Carve.md → `internal/parser/carve.go`
 - [x] crc-Backup.md → `internal/backup/backup.go`
-- [x] crc-Update.md → `internal/update/update.go`, `internal/update/alarmfields.go`
+- [ ] crc-Update.md → `internal/update/update.go`, `internal/update/alarmfields.go`
 - [ ] crc-Validate.md → `internal/validate/validate.go`, `internal/validate/delimiters.go`
 - [x] crc-CLI.md → `internal/cli/cli.go`, `internal/cli/bootstrap.go`, `internal/cli/pending.go`
 - [x] crc-Phase.md → `internal/phase/phase.go`
@@ -42,7 +42,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] crc-TraceabilityComment.md → `internal/minispecsdom/comment.go`
 - [x] crc-Languages.md → `internal/minispecsdom/langs.go`
 - [x] crc-Harvest.md → `internal/parser/harvest.go`
-- [x] crc-TestDoc.md → `internal/minispecsdom/testdoc.go`, `internal/minispecsdom/mdbase.go`
+- [ ] crc-TestDoc.md → `internal/minispecsdom/testdoc.go`, `internal/minispecsdom/mdbase.go`
 - [x] crc-Gaps.md → `internal/minispecsdom/gaps.go`
 - [x] crc-Requirements.md → `internal/minispecsdom/requirements.go`
 - [x] crc-Markdown.md → `internal/minispecsdom/mdbase.go`
@@ -75,7 +75,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] seq-partline.md → `internal/minispecsdom/partline.go`
 - [x] seq-anchor.md → `internal/minispecsdom/comment.go`
 - [x] seq-harvest.md → `internal/parser/harvest.go`, `internal/minispecsdom/langs.go`
-- [x] seq-testdoc.md → `internal/minispecsdom/testdoc.go`
+- [ ] seq-testdoc.md → `internal/minispecsdom/testdoc.go`
 - [x] seq-gaps.md → `internal/minispecsdom/gaps.go`
 - [x] seq-requirements.md → `internal/minispecsdom/requirements.go`
 

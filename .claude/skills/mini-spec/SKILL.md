@@ -1086,9 +1086,11 @@ Principles: Single Responsibility, minimal collaborations, PascalCase.
 **Code:** store_test.go
 **Fire alarm:** what to break so this test goes red, and what red looks like
 **Inject:** links.go:SyncLinkPath
+@alarm-hash: 3f9a2c1e7b04d856
 **Pulled:** 2026-08-05 — rang
 ```
-Cover: happy path, errors, edge cases.
+Cover: happy path, errors, edge cases. The `@alarm-hash:` line is written by `minispec update
+pulled`, never by hand — see `**Pulled:**` below.
 
 ### The fire-alarm fields
 
@@ -1107,8 +1109,17 @@ its subject is rewritten and nothing in a green suite will say so.
   *consults*. "Return early when `Lookup` already knows the path" edits the caller —
   `Lookup` is context, and recording it there points every future check at the wrong
   function.
-- **`**Pulled:**`** — the date it was actually run and what happened. **The census reads the
-  *leading* date**, so a re-pull moves that date; appending *"re-pulled today"* further along
+- **`**Pulled:**`** — the date it was actually run and what happened. **Write it with
+  `minispec update pulled <doc>#<n> --body-file <f>`**, which also writes the record's
+  **fingerprint**: an `@alarm-hash:` line hashing the code at every `**Inject:**` site, as the
+  working tree holds it when the injection ran. The census compares that fingerprint with HEAD's
+  copy of the same code — equal is verified, different is stale, **whatever day the change was
+  made**, so an edit later the same afternoon is caught. Before the batch commit the record
+  reads `unchecked` with the reason *the proved code is not committed yet*, which is expected and
+  closes when the commit lands. **Never write or copy an `@alarm-hash:` line by hand**: one the
+  tool did not compute vouches for code nobody hashed. *A record with no fingerprint* — written
+  before 2026-10-30, or at a site the tool cannot hash, which `update pulled` says — is dated
+  instead, and for it **the census reads the *leading* date**, so a re-pull moves that date; appending *"re-pulled today"* further along
   the line records the history for a human and leaves the alarm stale for the tool. Measured
   2026-08-18: three alarms re-pulled, all three rang, and the census stayed red until the
   leading dates moved. **Absence is
@@ -1261,6 +1272,12 @@ spawn per run, forever, to perform an omission a filter performs for nothing, an
 filter it can be **wrong**. Delegate the loop; filter the list.
 
 ### The census is blind to whatever git cannot see — scaffolding, and dated as such
+
+*Partly superseded (2026-10-30):* a record with an `@alarm-hash:` fingerprint is checked by
+comparing code, and when the proof is of uncommitted code the census says so by name — *the
+proved code is not committed yet* — which is the closable reason this section asked the tool to
+name. What follows still holds for records without a fingerprint; re-pulling an alarm gives it
+one, and this section goes when no such records remain.
 
 `minispec query alarms` answers freshness by asking git when each `**Inject:**` symbol last
 changed. **So it can only speak for code git already holds.** On an untracked file, or a

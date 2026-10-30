@@ -90,7 +90,8 @@ unparseable `**Pulled:**`
 filter in `alarmOf` — and confirm the malformed sites appear. *Re-sited 2026-09-07 from
 `parseSites`, which went with the line reader*
 **Inject:** internal/parser/testdoc.go:alarmOf
-**Pulled:** 2026-09-07 — rang: `Sites = [good.go:Fine garbage-no-colon: nosymbol:], want only good.go:Fine`; restore byte-clean by copy, and again after the simplification pass touched the file, same signature. Previously 2026-08-13 against `parseSites`
+@alarm-hash: 04708e00eb32924e
+**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `alarmOf`: with the empty-symbol half of the filter dropped, `Sites = [good.go:Fine garbage-no-colon: nosymbol:], want only good.go:Fine`; restore byte-clean *Earlier —* 2026-09-07 — rang: `Sites = [good.go:Fine garbage-no-colon: nosymbol:], want only good.go:Fine`; restore byte-clean by copy, and again after the simplification pass touched the file, same signature. Previously 2026-08-13 against `parseSites`
 **Refs:** crc-Parser.md — R178, R316
 
 ## Test: a CRC card's Requirements field reads ranges as their members

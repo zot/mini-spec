@@ -1,5 +1,5 @@
 # Sequence: reading a test design and writing an alarm field
-**Requirements:** R418, R419, R420, R421, R422, R423, R425, R426, R427, R428
+**Requirements:** R418-423, R425-428, R584, R585
 
 ## 1. Reading
 
@@ -19,15 +19,17 @@
 
 ## 2. Writing
 
-2. `SetPulled(n, date, body)`, `SetInject(n, sites, void)`, `NumberAlarms()`
+2. `SetPulled(n, date, body, hash)`, `SetInject(n, sites, void)`, `NumberAlarms()`
    2.1. Find the entry by number — `ErrNoAlarm`; refuse with a `DeviationError` over
         deviations; `SetInject` refuses `ErrNoInject` and `ErrEmptyInject`
    2.2. Compute the new line text from the old field's lines
         2.2.1. `SetPulled`: fold the old content as ` *Earlier —* …`, or choose the insertion
                point after `Inject`, else after `Fire alarm` — inserted after a newline of its
-               own when that field ends no line (`insertLine`)
+               own when that field ends no line (`insertLine`); the `@alarm-hash:` line is
+               replaced, removed for an empty hash, or written directly before the record, in
+               the same window, earlier span first   // R585
         2.2.2. `SetInject` with `void`: rewrite the `Pulled` line to the history shape naming
-               the old sites
+               the old sites; with or without `void`, remove the `@alarm-hash:` line   // R584
         2.2.3. `NumberAlarms`: next number is max+1; insertion is above `Fire alarm`
    2.3. Inside `Mutate`: split the region's text at the field's line bounds and replace the
         middle, or insert a synthetic text at the insertion point

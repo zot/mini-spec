@@ -39,6 +39,7 @@ type Alarm struct {
 	Prose  string // the `**Fire alarm:**` body
 	Sites  []AlarmSite
 	Pulled time.Time
+	Hash   string   // the `@alarm-hash:` fingerprint of the code the pull proved, "" when none. R583
 	Code   []string // the `**Code:**` files, as written
 	ID     int      // the `**Alarm:**` number, 0 when unnumbered
 	Line   int      // the entry's heading line, 1-based
@@ -107,5 +108,6 @@ func alarmOf(doc string, e *minispecsdom.TestEntry) Alarm {
 			a.Pulled = when
 		}
 	}
+	a.Hash = e.AlarmHash // R583
 	return a
 }

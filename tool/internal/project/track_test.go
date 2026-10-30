@@ -67,6 +67,10 @@ func (f *fakeGit) SiteResolves(file, symbol string) error {
 	return err
 }
 
+func (f *fakeGit) HeadHash([]Site) (string, error) { return "", ErrNoHistory }
+
+func (f *fakeGit) DiskHash([]Site) (string, error) { return "", ErrNoHistory }
+
 func gitWith(ignored ...string) *fakeGit {
 	f := &fakeGit{repo: true, ignored: map[string]bool{}, tracked: map[string]bool{}}
 	for _, p := range ignored {

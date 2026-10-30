@@ -1,5 +1,5 @@
 # Alarm
-**Requirements:** R179, R180, R181, R182, R183, R185, R186, R187, R200, R201, R202, R203, R309, R310, R312
+**Requirements:** R179-183, R185-187, R200-203, R309, R310, R312, R583
 
 Assesses recorded fault injections. Given the alarms a test design carries and a Git
 that can answer "has this function changed", it says which proofs are still good.
@@ -17,8 +17,11 @@ expiry a computed property instead of something a person has to remember.
 ## Does
 - Assess(alarms, git): resolve each alarm to a State, and nothing else. Pure over its
   two inputs, so the whole table is testable against a fake Git with no repository
-- staleness(alarm, git): for an alarm with sites and a pull date, ask Git whether any
-  named symbol changed **on or after** that date (R179, R181)
+- staleness(alarm, git): for a record carrying `@alarm-hash:`, compare it with Git's hash of
+  HEAD's extents — equal verified; unequal but the working tree still hashing to the record,
+  unchecked as not committed yet; else stale (`staleByHash`) — whatever day git dates the
+  change (R583); otherwise ask Git whether any named symbol changed **strictly after** the pull
+  date (R179, R181)
 - census(assessments): the four counts `query alarms` closes with (R185)
 - Brief(assessment, designRoot, testFiles): the spawn prompt for one delegated re-pull.
   Pure over its three inputs, so the whole shape is testable with no repository and no

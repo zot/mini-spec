@@ -146,7 +146,20 @@ that has since been rewritten is void, and nothing about a green suite says so.
   The rule marked two of ark's three verified alarms stale the day they were written.
   A check that fires on arrival is ignored, which is a worse failure than the blind
   spot it was avoiding — a change made later the same day is missed, and caught by the
-  next change on any later day.
+  next change on any later day. **That rule now governs only records with no fingerprint.**
+- **A fingerprinted record compares code, not dates** (Bill, 2026-10-30). `update pulled` writes
+  an `@alarm-hash:` line: a hash of each site's extent in the working tree at the pull, combined
+  over several sites in a fixed order. The census hashes the same extents in HEAD's copy: equal
+  is **verified**, with no `git log` at all. Unequal, it hashes the working tree too: if that still
+  holds the proved code, the proof is of code **not committed yet** — `unchecked`, naming that
+  reason, as for a function written since the last commit — since the workflow pulls before the
+  batch commit and every fresh record is in this state until it lands. Otherwise **stale**, and
+  only then is git asked when the code changed, for the report. The question is *did the proved code change*, not *when*,
+  so the normal workflow — pull, then commit that day — reads verified, and a change made later
+  the same day reads stale. Met 2026-10-30: an alarm pulled in the morning, its function
+  rewritten that afternoon, and the census reading verified until it was re-pulled by hand.
+  A change inside an extent that alters no behaviour, a reformat or a comment in a body, reads
+  stale, as any changed line did under `git log -L`.
 - An `**Inject:**` naming a symbol git cannot find is reported as **unresolvable**,
   not silently skipped. That is the anchor rotting, which is the failure the field
   exists to prevent. **A prescription is checked too**: an alarm with an `**Inject:**`

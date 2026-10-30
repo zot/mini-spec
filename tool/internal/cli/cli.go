@@ -1080,11 +1080,19 @@ func (c *CLI) runPulled(u *update.Update, args []string) int {
 		return 1
 	}
 	now := time.Now()
-	if err := u.SetPulled(rest[0], string(body), now); err != nil {
+	hash, why, err := u.SetPulled(rest[0], string(body), now, project.NewGit(u.Project.RootPath))
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return 1
 	}
 	fmt.Printf("Pulled %s, %s\n", rest[0], now.Format("2006-01-02"))
+	// R582 — say whether the record carries a fingerprint, since without one the census can
+	// see a change only on a later day.
+	if hash != "" {
+		fmt.Printf("  fingerprint %s\n", hash)
+	} else if why != nil {
+		fmt.Printf("  no fingerprint (%v): the census dates this record by day\n", why)
+	}
 	return 0
 }
 
