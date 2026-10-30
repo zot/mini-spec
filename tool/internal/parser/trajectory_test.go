@@ -214,3 +214,25 @@ func TestPendingEntriesReadThroughTheDependency(t *testing.T) {
 		t.Errorf("a missing file should be no entries and no error; got %v, %v", none, err)
 	}
 }
+
+// CRC: crc-Trajectory.md | R575
+// The identity line names its item exactly: `#4` never answers for `#40`, and a hand-written
+// section whose first line names no item answers for none.
+func TestNamesItemMatchesTheWholeNumber(t *testing.T) {
+	cases := []struct {
+		active string
+		id     int
+		want   bool
+	}{
+		{"`#4` — a part to queue.\n\ncontext", 4, true},
+		{"`#4`", 4, true},
+		{"`#40` — another item.", 4, false},
+		{"`#4` — a part to queue.", 40, false},
+		{"notes written by hand", 4, false},
+	}
+	for _, c := range cases {
+		if got := namesItem(c.active, c.id); got != c.want {
+			t.Errorf("namesItem(%q, %d) = %v, want %v", c.active, c.id, got, c.want)
+		}
+	}
+}

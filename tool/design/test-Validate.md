@@ -111,8 +111,7 @@ Pulled again after the simplification pass restructured the function — still r
 **Alarm:** 3
 **Fire alarm:** widen the gap line scan to any bullet — drop the `X<n>:` key from `gapLineRe` — and confirm the sub-bullet reads as a gap the reader did not return
 **Inject:** internal/validate/validate.go:readerAgreement
-**Pulled:** 2026-09-12 — rang again, the commit having landed five days after the pull, and once more the same day after the fixture moved to fenced samples on the dependency's `b9f4c70`; same injection and signature; restore byte-clean by copy. Previously 2026-09-07 — rang: `healthy documents: findings [design.md: the line scan read gap sub …]`; restore byte-clean by copy, and again after the simplification pass restructured `readerAgreement`, same signature
-
+**Pulled:** 2026-10-30 — rang, by hand after `#106` changed `readerAgreement`, with the gap line scan widened to any bullet (`gapLineRe` keyed on the first word): `healthy documents: findings [design.md: the line scan read gap A1:, O1:, sub that the document reader returned no entry for …]`, the September signature; restore byte-clean. A delegated variant stayed green first: it widened the key to `[^\s:]+:`, which still demands a colon after the label and so never reaches the fixture's sub-bullet — the injection, not the test, was what could not fire *Earlier —* 2026-09-12 — rang again, the commit having landed five days after the pull, and once more the same day after the fixture moved to fenced samples on the dependency's `b9f4c70`; same injection and signature; restore byte-clean by copy. Previously 2026-09-07 — rang: `healthy documents: findings [design.md: the line scan read gap sub …]`; restore byte-clean by copy, and again after the simplification pass restructured `readerAgreement`, same signature
 ## Test: validate reports the code files it could not read
 **Purpose:** R516 — coverage must never read clean over code nobody searched. Found by a probe
 past the alarm list, 2026-09-29: with the note dropped, every test stayed green
@@ -125,7 +124,7 @@ output carries the "2 code file(s) were not read" note
 **Fire alarm:** stop appending the harvest's unread entries to `UnreadCode`, and confirm the test
 sees an empty list and no note
 **Inject:** internal/validate/validate.go:Validate.Run
-**Pulled:** 2026-09-29 — rang on all three assertions; restore byte-clean
+**Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.Run`: with the harvest's unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore clean *Earlier —* 2026-09-29 — rang on all three assertions; restore byte-clean
 **Refs:** seq-validate.md — R516
 
 ## Test: a refused delimiter in specs/ is an issue, listed first
@@ -137,8 +136,7 @@ sees an empty list and no note
 **Alarm:** 5
 **Fire alarm:** walk `design/` only. Red: the first root reports no delimiter issue and the spec's glob goes unnamed.
 **Inject:** internal/validate/delimiters.go:Validate.checkDelimiters
-**Pulled:** 2026-10-26 — rang, by hand after simplification at `#106`: with `checkDelimiters` walking only the design directory, `the spec's glob must be the first issue` in `TestValidateRefusesDelimitersFirst`; restore byte-clean
-
+**Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.checkDelimiters`: with `design/` walked alone, `the spec's glob must be the first issue`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with `checkDelimiters` walking only the design directory, `the spec's glob must be the first issue` in `TestValidateRefusesDelimitersFirst`; restore byte-clean
 ## Test: the unread note names each line
 **Purpose:** R573
 **Input:** a test design whose two entries sit behind a lone `**` at line 3, and 22 further unread lines across two design documents
@@ -148,4 +146,4 @@ sees an empty list and no note
 **Alarm:** 6
 **Fire alarm:** print the count per file, the form R328 had. Red: no `file:line` in the note.
 **Inject:** internal/validate/validate.go:ValidationResult.unreadLinesNote
-**Pulled:** 2026-10-26 — rang, by hand after simplification at `#106`: with `unreadLinesNote` printing a count per file, `TestUnreadNoteNamesLinesAndCaps` finds no `file:line`, lists 0 of 20 lines and no cap, and the agreement report loses its note; restore byte-clean
+**Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `ValidationResult.unreadLinesNote`: with the count per file printed, `the note must name the file and line with the reason`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with `unreadLinesNote` printing a count per file, `TestUnreadNoteNamesLinesAndCaps` finds no `file:line`, lists 0 of 20 lines and no cap, and the agreement report loses its note; restore byte-clean

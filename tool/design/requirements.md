@@ -466,6 +466,7 @@
 - **R544:** Completing an item whose parts name gaps requires `--resolve` or `--no-resolve`, refused before anything is written when neither is given, as R279 requires of a gap-sourced item
 - **R545:** `finish --resolve` on a part-sourced item resolves every gap its parts name, in the design root the invocation resolved, after the parts land: a named gap that root does not carry is refused before anything is written, naming the gap and the root; one already resolved is reported and left as it is
 - **R546:** `finish --no-resolve` on a part-sourced item reports each gap its parts name as left open by decision
+- **R575:** `finish` resets the current file's `## Active` section **only when its identity line names the item being finished**; an Active section holding another item, or one whose first line names no item, is left untouched and the output says which. Finishing a non-active item is ordinary, and the in-flight item's context is held nowhere else (ark, 2026-10-29)
 
 ## Feature: Trajectory Validation
 **Source:** specs/validate.md

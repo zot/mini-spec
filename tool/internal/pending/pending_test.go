@@ -514,7 +514,7 @@ func addItem(root, from, title, skill string) (Created, error) {
 // thing `--next` reads.
 func idle(t *testing.T, root string) {
 	t.Helper()
-	if err := parser.ResetCurrent(filepath.Join(root, "CURRENT.md")); err != nil {
+	if _, err := parser.ResetCurrent(filepath.Join(root, "CURRENT.md"), 4); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -643,7 +643,7 @@ func TestStartWritesTheActiveSection(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The fixture opens with an item already active, which is `finish`'s business, not this one's.
-	if err := parser.ResetCurrent(filepath.Join(root, "CURRENT.md")); err != nil {
+	if _, err := parser.ResetCurrent(filepath.Join(root, "CURRENT.md"), 4); err != nil {
 		t.Fatal(err)
 	}
 	got, err := Start(root, 4, "  context the agent composed, with `a code span`.")
@@ -1085,5 +1085,30 @@ func TestFinishNoResolveLeavesThePartsGapsOpen(t *testing.T) {
 	}
 	if len(done.PartGaps) != 3 || len(done.PartGapsResolved)+len(done.PartGapsClosed) != 0 {
 		t.Errorf("PartGaps=%v resolved=%v closed=%v; want three named, none touched", done.PartGaps, done.PartGapsResolved, done.PartGapsClosed)
+	}
+}
+
+// CRC: crc-Pending.md | Seq: seq-queue-item.md#2.3.3.6 | R575
+// Finishing an item that is not the active one leaves the Active section alone: the in-flight
+// item's context is held nowhere else. Reported by ark, 2026-10-29, when finishing `#122`
+// wiped `#185`'s handoff.
+func TestFinishLeavesAnotherItemsActiveSection(t *testing.T) {
+	root := fixture(t)
+	if _, err := addItem(root, "carves/x.md#7", "a part to queue", "mini-spec"); err != nil {
+		t.Fatal(err)
+	}
+	before := read(t, root, "CURRENT.md")
+	got, err := Finish(root, 3, FinishOpts{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after := read(t, root, "CURRENT.md"); after != before {
+		t.Errorf("finishing #3 changed the current file while #4 was active:\n%s", after)
+	}
+	if want := "`#4` — a part to queue."; got.ActiveKept != want {
+		t.Errorf("ActiveKept = %q, want %q", got.ActiveKept, want)
+	}
+	if slices.Contains(got.Files, "CURRENT.md") {
+		t.Errorf("Files = %v names the current file, which was not written", got.Files)
 	}
 }

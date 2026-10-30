@@ -94,6 +94,7 @@
 **Expected:** the rendered `Source:` and `Next:` lines begin at column zero; the indented file's entry reads its document, key and next action exactly as an unindented one does
 **Refs:** crc-PendingSdom.md, seq-pending.md#2.2
 **Code:** internal/minispecsdom/pending_test.go
+**Alarm:** 12
 **Fire alarm:** restore the three-space prefix in `Place`'s render. Red: the rendered `Source:` line begins with spaces.
 **Inject:** internal/minispecsdom/pending.go:Pending.Place
 **Pulled:** 2026-09-16 — rang: `not flush left`, the rendered `Source:` line opening with three spaces

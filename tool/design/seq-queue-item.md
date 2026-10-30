@@ -51,12 +51,13 @@ thinks to check.
 2.3. Slot.Record wraps everything below, exactly as in 1.6
 2.3.1. For each recorded part, Carve performs the completion write on its line: checkbox to `[x]`, title struck through, and a `LANDED (date — `#N`.)` record — no hash, the item number is the identifier (R477) — replacing the transient
 2.3.2. Nothing else is checked — a parent part completes when its subparts do, derived rather than stored, so no parent box is set and no sibling is consulted
-2.3.3. Reset the current file's `## Active` section — that section and nothing else
+2.3.3. Reset the current file's `## Active` section — that section and nothing else, and only when 2.3.3.6 finds it holding this item   // R575
 2.3.3.1. The dependency's `Current` reader parses the file and locates the `## Active` heading node, refusing when there is none or more than one; Trajectory names the repair
 2.3.3.2. The region is enumerated by the reader: every node after that heading, up to the next heading of the same level or higher
 2.3.3.3. `Current.Reset` removes the region's nodes and inserts the format's placeholder as one text — a removal and one insert, so nothing outside the enumeration can move
 2.3.3.4. *Retired with the August reader:* the render is no longer re-parsed and compared, because the region cannot include a standing heading by construction — see the spec
 2.3.3.5. Trajectory writes the file by temp-file-and-rename
+2.3.3.6. Before any of the above, the reader's identity line is compared with `#N`: a section holding another item, or whose first line names none, is left as it is and the completion reports it   // R575
 2.3.4. Trajectory removes the entry from the pending file and appends the done entry's **header** — date, identifiers, title, commit, part pointer The body, when the caller supplied one, is spliced in the **same write** rather than found again afterwards, so the completion has no second target to anchor against. // R263 The slot carries the queue ID the tool owns joined to whatever else the caller says the item discharged, and a colon in that text is refused before anything is written. // R268, R269 Both writes are node-addressed: the entry is the heading node that opens it plus the nodes beneath it, and the ledger's rule is found in a text run's own content, so a `## N.` or a `---` quoted inside a fence can neither bound the removal nor receive the record. // R270, R270, R270
 2.3.5. For a **gap**-sourced entry: with `--resolve`, Update resolves the gap in the document the **entry** named, refusing a different design root; with `--no-resolve` it is left open. Never inferred — an item may address a gap only partly, and a gap wrongly resolved is work that silently never happens   // R277
 2.3.6. For each gap the parts named and 2.2.3 left open, Update resolves it in the caller's design root, after the parts land and before the current file resets — source first, as for a part   // R545

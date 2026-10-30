@@ -111,6 +111,9 @@ type Finished struct {
 	PartGaps         []string `json:"part_gaps,omitempty"`
 	PartGapsResolved []string `json:"part_gaps_resolved,omitempty"`
 	PartGapsClosed   []string `json:"part_gaps_closed,omitempty"`
+	// ActiveKept is the first line of an Active section that held another item, and so was
+	// left as it is; empty when the section was reset. R575
+	ActiveKept string `json:"active_kept,omitempty"`
 }
 
 // GapRoot is the caller's design root, for the gaps a part's title names: whether it carries a
@@ -511,10 +514,15 @@ func Finish(repoRoot string, id int, opt FinishOpts) (Finished, error) {
 		// The `## Active` section and nothing else. How that region is found is the reader's
 		// — this package owns only *when* it happens, which is after the source and before
 		// the queue.
-		if err := parser.ResetCurrent(filepath.Join(repoRoot, currentFile)); err != nil {
+		// R575 — only when the section holds this item; another item's context is left alone.
+		kept, err := parser.ResetCurrent(filepath.Join(repoRoot, currentFile), id)
+		if err != nil {
 			return err
 		}
-		out.Files = append(out.Files, currentFile)
+		out.ActiveKept = kept
+		if kept == "" {
+			out.Files = append(out.Files, currentFile)
+		}
 		// Seq: seq-queue-item.md#2.3.4 | R476, R478
 		out.Files = append(out.Files, pendingFile, doneFile)
 		return parser.CompleteItem(filepath.Join(repoRoot, pendingFile), filepath.Join(repoRoot, doneFile), id,

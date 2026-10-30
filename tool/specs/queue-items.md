@@ -324,7 +324,13 @@ of a text run and a `---` quoted inside an example cannot be reached from there.
    runs *before* the commit and the flip lands in it. Source first because that
    is the copy a future reader trusts, and the one nobody thinks to check.
 2. **The current file's `## Active` section** is reset to its empty shape — that section
-   and nothing else, see below.
+   and nothing else, see below — **and only when it holds the item being finished.** The
+   section's identity line, which `start` writes as `` `#N` — title ``, names the item. An
+   Active section holding a different item, or one whose first line names no item, is left as
+   it is and the output says so: finishing a non-active item is ordinary, and the context of
+   the item still in flight is the one thing nothing else holds. (Reported by ark, 2026-10-29:
+   finishing `#122` while `#185` was active wiped `#185`'s handoff, recovered only because its
+   context file still existed.)
 3. **The queue entry moves** from the pending file to the done file, as an entry header
    carrying the date, the identifiers, the title and the part pointer, and no commit; the
    ledger, being private, may gain one after the fact by hand.

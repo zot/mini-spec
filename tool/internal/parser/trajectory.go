@@ -379,12 +379,32 @@ func editCurrent(path string, edit func(*minispecsdom.Current) error) error {
 	})
 }
 
-// CRC: crc-Trajectory.md | Seq: seq-queue-item.md#2.3.3 | R249, R250
+// CRC: crc-Trajectory.md | Seq: seq-queue-item.md#2.3.3, seq-queue-item.md#2.3.3.6 | R249, R250, R575
 // ResetCurrent clears the current file's `## Active` region and **nothing else**: the reader
 // enumerates the region's nodes and the write removes those and inserts the placeholder, so
 // standing context outside it is unreachable by construction.
-func ResetCurrent(path string) error {
-	return editCurrent(path, (*minispecsdom.Current).Reset)
+//
+// **Only when the region holds item id.** Finishing a non-active item is ordinary, and the
+// in-flight item's context is held nowhere else, so a region holding another item — or one
+// whose first line names none — is left as it is and its first line returned as kept.
+func ResetCurrent(path string, id int) (kept string, err error) {
+	err = editCurrent(path, func(c *minispecsdom.Current) error {
+		active := c.Active()
+		if active == "" || namesItem(active, id) {
+			return c.Reset()
+		}
+		kept, _, _ = strings.Cut(active, "\n")
+		return nil
+	})
+	return kept, err
+}
+
+// R575
+// namesItem reports whether an Active body opens with the identity line `start` writes for id:
+// "`#N`" alone on its line or followed by a space, so `#10` never answers for `#107`.
+func namesItem(active string, id int) bool {
+	rest, ok := strings.CutPrefix(active, fmt.Sprintf("`#%d`", id))
+	return ok && (rest == "" || rest[0] == ' ' || rest[0] == '\n')
 }
 
 // CRC: crc-Trajectory.md | Seq: seq-queue-item.md#3.3.2 | R265, R266, R267

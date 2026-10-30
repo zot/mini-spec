@@ -1,5 +1,5 @@
 # Pending
-**Requirements:** R241-250, R252, R253, R256-259, R262-265, R267-269, R271-282, R330, R332-334, R476-478, R543-546
+**Requirements:** R241-250, R252, R253, R256-259, R262-265, R267-269, R271-282, R330, R332-334, R476-478, R543-546, R575
 
 The three verbs over the trajectory files — `pending add-item` and `pending finish`, which
 write **both sides of the item↔part link**, and `pending start`, which opens the item. Package

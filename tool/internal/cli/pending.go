@@ -487,7 +487,7 @@ func gapRoot(designMd, repoRoot string, resolve func(string) error) *pending.Gap
 	}
 }
 
-// CRC: crc-CLI.md | R478, R264, R277, R280, R281, R282, R545, R546
+// CRC: crc-CLI.md | R478, R264, R277, R280, R281, R282, R545, R546, R575
 // reportFinished renders a completion. **Its own function so a test can reach it**: the
 // notices below are decisions about what the caller is told, and a decision nothing can assert
 // on is one that drifts silently.
@@ -503,6 +503,9 @@ func reportFinished(repoRoot string, done pending.Finished, body string, askedRe
 		fmt.Printf("  resolved gap %s, named by the part\n", key)
 	}
 	fmt.Printf("  written  %s\n", describeWrites(repoRoot, done.Files))
+	if done.ActiveKept != "" { // R575
+		fmt.Printf("  kept     the Active section, which holds %s rather than #%d\n", done.ActiveKept, done.ID)
+	}
 	for _, key := range done.PartGapsClosed { // R545
 		fmt.Printf("  note     gap %s, named by the part, was already resolved; left as it is\n", key)
 	}

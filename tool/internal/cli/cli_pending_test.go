@@ -455,3 +455,18 @@ func TestAddItemRefusesAMisreadStatusAndWritesNothing(t *testing.T) {
 		t.Errorf("the refusal must name the slot and its line:\n%s", errOut)
 	}
 }
+
+// R575. An Active section left in place is reported, naming what it holds; a reset one is not.
+// Without the line, finishing a non-active item reads exactly like the defect it repairs:
+// nothing says whether the in-flight context survived.
+func TestFinishReportsTheActiveSectionItKept(t *testing.T) {
+	kept := pending.Finished{ID: 3, Files: []string{"PENDING.md", "DONE.md"}, ActiveKept: "`#4` — a part to queue."}
+	out := captureStdout(t, func() { reportFinished("", kept, "a body", false) })
+	if !strings.Contains(out, "kept     the Active section, which holds `#4` — a part to queue. rather than #3") {
+		t.Errorf("a kept Active section is not reported:\n%s", out)
+	}
+	reset := pending.Finished{ID: 4, Files: []string{"CURRENT.md", "PENDING.md", "DONE.md"}}
+	if out := captureStdout(t, func() { reportFinished("", reset, "a body", false) }); strings.Contains(out, "kept ") {
+		t.Errorf("a reset Active section is reported as kept:\n%s", out)
+	}
+}

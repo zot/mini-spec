@@ -32,4 +32,4 @@
 **Alarm:** 3
 **Fire alarm:** resolve the carve through `getProject()` like the other update verbs. Red: the run refuses with no design root.
 **Inject:** internal/cli/cli.go:runUpdate
-**Pulled:** 2026-09-15 — rang, by hand after the simplification pass, with the dispatch moved into the project-bound switch: `first run exited 1; want 0 with no design root`; restore checksummed clean. The same day a probe past the list — dropping the `MkdirAll` of `done/` — rang on this test too, whose fixture is the only one without a `done/` directory
+**Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `runUpdate`: with `finished-carve` dispatched after `getProject()`, `first run exited 1; want 0 with no design root`; restore clean *Earlier —* 2026-09-15 — rang, by hand after the simplification pass, with the dispatch moved into the project-bound switch: `first run exited 1; want 0 with no design root`; restore checksummed clean. The same day a probe past the list — dropping the `MkdirAll` of `done/` — rang on this test too, whose fixture is the only one without a `done/` directory

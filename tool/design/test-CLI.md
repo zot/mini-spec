@@ -10,8 +10,7 @@
 **Alarm:** 1
 **Fire alarm:** print the bare `Tn` again — `fmt.Println(tn)` in place of the sentence — and confirm the retire assertion goes red with `T1` alone on stdout
 **Inject:** internal/cli/cli.go:runUpdate
-**Pulled:** 2026-09-15 — rang again after `runUpdate` gained the `repair-links` dispatch for `#84`, same injection: `TestMintedValuesAreReportedNotReturned` red with the bare `T1` on stdout; restore checksummed clean *Earlier —* 2026-09-13 — rang: `retire stdout = "T1\n", want the sentence`; restore byte-clean by copy
-
+**Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `runUpdate`: with the bare `Tn` printed, `retire stdout = "T1\n", want the sentence`; restore clean *Earlier —* 2026-09-15 — rang again after `runUpdate` gained the `repair-links` dispatch for `#84`, same injection: `TestMintedValuesAreReportedNotReturned` red with the bare `T1` on stdout; restore checksummed clean *Earlier —* 2026-09-13 — rang: `retire stdout = "T1\n", want the sentence`; restore byte-clean by copy
 ## Test: add-gap refuses a description the delimiter rule refuses, and writes nothing
 **Purpose:** R572
 **Input:** `update add-gap O` with a description holding `"src/**"`; the same with `` `"src/**"` ``
@@ -21,4 +20,4 @@
 **Alarm:** 2
 **Fire alarm:** run the check after the gap is added rather than before. Red: the refusal prints but `design.md` has changed.
 **Inject:** internal/cli/cli.go:CLI.runUpdate
-**Pulled:** 2026-10-26 — rang, by hand after simplification at `#106`: with the check moved after `AddGap` in `runUpdate`, the refusal exits 1 but `design.md` has changed, in `TestAddGapRefusesAMisreadDescriptionAndWritesNothing`; restore byte-clean
+**Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `CLI.runUpdate`: with the check run after the gap is added, `a refused description must exit 1 and leave design.md as it was`, the gap written; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with the check moved after `AddGap` in `runUpdate`, the refusal exits 1 but `design.md` has changed, in `TestAddGapRefusesAMisreadDescriptionAndWritesNothing`; restore byte-clean

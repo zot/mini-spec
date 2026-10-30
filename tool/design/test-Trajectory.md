@@ -73,3 +73,14 @@ thought to include, and the author of the shape this replaced had read no corpus
 **Expected:** the report states 2 for the pending file and 3 for the done file
 **Refs:** crc-Trajectory.md
 **Code:** internal/parser/trajectory_test.go
+
+## Test: the identity line names its item by the whole number
+**Purpose:** R575
+**Input:** Active bodies opening with the `#4` line, a bare `#4` span, the `#40` line, and a hand-written line, each asked about `#4` or `#40`
+**Expected:** only the exact item answers; `#4` never matches `#40` in either direction, and a hand-written line matches nothing
+**Refs:** crc-Trajectory.md
+**Code:** internal/parser/trajectory_test.go
+**Alarm:** 5
+**Fire alarm:** match a bare prefix — `namesItem` returns `strings.HasPrefix` of the identity span without its closing backtick, so `#4` is a prefix of `#40`. Red: the `#40` line answers `true` for `#4`. Dropping the backtick alone does not reach the property: the following-character check then refuses the exact item too, and the positive cases go red instead.
+**Inject:** internal/parser/trajectory.go:namesItem
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#107`, on the second injection: with a bare prefix match, the `#40` line answered `true` for `#4`. The first injection, the closing backtick dropped alone, rang on the positive cases instead and never reached the property; the prose now names the injection that does; restore byte-clean

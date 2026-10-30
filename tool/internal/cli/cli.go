@@ -171,7 +171,7 @@ Update subcommands:
 Pending subcommands (the trajectory files at the repository root):
   add-item <title> --from <doc>#<part>|<gap-id> --status <text> [--skill S] [--next-action T] [--next|--nth N|--after N|--last]
   start <N> [--context T|--context-file F]
-  finish <N> --commit <hash> [--body T|--body-file F] [--discharged T|--discharged-file F] (--resolve|--no-resolve)
+  finish <N> [--body T|--body-file F] [--discharged T|--discharged-file F] (--resolve|--no-resolve)
   revert                Undo the most recent trajectory change (one level)
   replay                Redo what revert undid
 
