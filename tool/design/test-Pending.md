@@ -617,3 +617,15 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Inject:** internal/minispecsdom/done.go:indentBody
 @alarm-hash: c06ccb441eebedc6
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#117`: with the body no longer indented, `finish refused a bold-led bullet in the body`, ark's read-back failure; restore byte-clean
+
+## Test: move reorders and refuses the active item
+**Purpose:** R591, R592
+**Input:** `#3` queued and `#4` queued and active; move `#4`, `#3` to `--nth 1`, `#3` after itself, and `#9`; then `#3` to the end, and revert
+**Expected:** the four refused, each naming why, the pending file untouched by each; `#3` moved to position 2 of 2; revert restores the file byte for byte
+**Refs:** crc-Pending.md, seq-queue-item.md
+**Code:** internal/pending/pending_test.go
+**Alarm:** 47
+**Fire alarm:** drop the active-item refusal in `Move`, so the item being worked can be moved out of its place. Red: `the active item: want a refusal naming "active item"`.
+**Inject:** internal/pending/pending.go:Move
+@alarm-hash: 8e62e60d3867011b
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#118`: with the active-item refusal dropped, `the active item: want a refusal naming "active item", got <nil>`; restore byte-clean

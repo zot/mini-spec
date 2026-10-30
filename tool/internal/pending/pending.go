@@ -95,6 +95,54 @@ func inProgress(repoRoot string) (bool, error) {
 	return parser.ActiveInProgress(filepath.Join(repoRoot, currentFile))
 }
 
+// Moved is what move did: the item, the position it now holds, and how many there were. R591
+type Moved struct {
+	ID       int `json:"id"`
+	Position int `json:"position"`
+	Entries  int `json:"entries"`
+}
+
+// CRC: crc-Pending.md | Seq: seq-queue-item.md#5 | R591, R592
+// Move puts a queued item where intent now says, with add-item's placements. The item the
+// current file's `## Active` section names is refused — moving it would silently change what is
+// being worked — and so is `--nth 1` while a step is in progress, the active item's slot. It runs
+// inside the backup slot, so `pending revert` undoes it.
+func Move(repoRoot string, id int, place parser.Place) (Moved, error) {
+	if err := missingTrajectory(repoRoot); err != nil { // R332
+		return Moved{}, err
+	}
+	active, held, err := parser.ActiveItem(filepath.Join(repoRoot, currentFile))
+	if err != nil {
+		return Moved{}, err
+	}
+	if held && active == id {
+		return Moved{}, fmt.Errorf("#%d is the active item; moving it would change what is being worked without a word. Park it or finish it first", id)
+	}
+	switch place.Kind {
+	case parser.PlaceNext:
+		n, err := resolveNext(repoRoot)
+		if err != nil {
+			return Moved{}, err
+		}
+		place = parser.Place{Kind: parser.PlaceNth, N: n}
+	case parser.PlaceNth:
+		busy, err := inProgress(repoRoot) // a step in progress, named or hand-written, as add-item reads it
+		if err != nil {
+			return Moved{}, err
+		}
+		if place.N == 1 && busy { // R258's refusal, from a move
+			return Moved{}, fmt.Errorf("--nth 1 while a step is in progress would displace the active item; use --next to queue behind it, or park the active item first if you mean to preempt it")
+		}
+	}
+	out := Moved{ID: id}
+	err = backup.New(repoRoot).Record(func() error {
+		var err error
+		out.Position, out.Entries, err = parser.MoveItem(filepath.Join(repoRoot, pendingFile), id, place)
+		return err
+	})
+	return out, err
+}
+
 // Finished is what finish did, for the crank handle. R282
 type Finished struct {
 	ID    int              `json:"id"`

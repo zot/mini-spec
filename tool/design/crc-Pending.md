@@ -1,5 +1,5 @@
 # Pending
-**Requirements:** R241-250, R252, R253, R256-259, R262-265, R267-269, R271-282, R330, R332-334, R476-478, R543-546, R575, R589, R590
+**Requirements:** R241-250, R252, R253, R256-259, R262-265, R267-269, R271-282, R330, R332-334, R476-478, R543-546, R575, R589-592
 
 The three verbs over the trajectory files — `pending add-item` and `pending finish`, which
 write **both sides of the item↔part link**, and `pending start`, which opens the item. Package
@@ -26,6 +26,7 @@ readers, the part line to [Carve](crc-Carve.md)'s.
   the syntax
 
 ## Does
+- Move(id, place): refuse the item the Active section names and `--nth 1` while a step is in progress; resolve `--next`; move inside the backup slot (R591, R592)
 - missingTrajectory(repoRoot): the typed refusal every queue verb makes first when any of
   the three files is absent, naming them (R332)
 - CreateTrajectory(repoRoot): write each missing trajectory file with its lifecycle preamble,

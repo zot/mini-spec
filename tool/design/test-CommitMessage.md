@@ -41,10 +41,10 @@
 **Refs:** crc-CommitMessage.md, seq-queue-item.md#4.6
 **Code:** internal/cli/cli_message_test.go
 **Alarm:** 3
-**Fire alarm:** route the verb through the backup-slot crank so it records a transition. Red: the slot's state changes, and `pending changes` reports a transition that never happened.
+**Fire alarm:** record a no-op into the backup slot before composing — `slot.Record(func() error { return nil })` in `runPending`'s `commit-message` branch. Red: `the verb entered the backup slot: changed/false → changed/true`. *Rewritten 2026-10-30:* the old wording, routing the verb through the crank, reads as setting `runPending`'s `op`, which only runs a slot operation and records nothing, so that injection stayed green.
 **Inject:** internal/cli/pending.go:CLI.runPending
-**Pulled:** 2026-09-15 — rang, by hand after the simplification pass, with the verb recording a no-op into the slot: `the verb entered the backup slot: changed/false → changed/true`. *First attempt did not distinguish:* the test compared states alone, and `Changed` is the zero value, so a fresh stamp read equal to no stamp — the alarm found the assertion blind and the test now compares the stamp's presence too; restore checksummed clean
-
+@alarm-hash: 47c9823d705a0416
+**Pulled:** 2026-10-30 — rang, by hand after `#118` changed `runPending`: with a no-op recorded into the slot before composing, `the verb entered the backup slot: changed/false → changed/true`. A first injection, setting `op`, stayed green: `op` only runs a slot operation and records nothing; the prose is rewritten; restore byte-clean *Earlier —* 2026-09-15 — rang, by hand after the simplification pass, with the verb recording a no-op into the slot: `the verb entered the backup slot: changed/false → changed/true`. *First attempt did not distinguish:* the test compared states alone, and `Changed` is the zero value, so a fresh stamp read equal to no stamp — the alarm found the assertion blind and the test now compares the stamp's presence too; restore checksummed clean
 ## Test: an amend keeps the trailers last and composes with nothing new
 **Purpose:** R587, R588
 **Input:** a finished `#4` under a signed-off `HEAD` — body, then a paragraph of `Daneel of Claude` and a `Co-Authored-By:` trailer; `Compose` with `--amend` and a note; then a `HEAD` that already names `#4`, amended with a note alone; then the same without `--amend`

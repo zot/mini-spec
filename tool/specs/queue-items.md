@@ -568,6 +568,33 @@ a **tracked** carve, and any verb going through `Record` inherits that. And `sta
 and its own command* — `#17`'s bound holds unchanged, since `start` touches neither side of the
 item↔part link.
 
+## `minispec pending move <N> (--next | --nth <K> | --after <M> | --last)`
+
+Moves a queued item to where intent now says it belongs. **Ordering is by intent, and intent
+changes**: an item placed last by default becomes the work in hand, or a dependency turns up
+between two queued items. Without this verb the only way to reorder was a hand edit of the
+pending file — which the verbs exist to retire — or a queue left saying something untrue about
+priority (met 2026-10-30: two items placed last became the work in hand).
+
+**The placement grammar is `add-item`'s**, with its meanings and its refusals: `--next` is *next
+to be worked*, `--nth` a 1-based position refused rather than clamped, `--after` an item ID, and
+`--last` the end. **Positions are counted in the queue without the item being moved**, so
+`--nth 2` means *ends up second*. Exactly one placement is required: a move with no destination
+says nothing, so it is refused rather than read as `--last`.
+
+**The entry moves as written.** Its block — the heading, `Source:`, `Next:`, and anything an
+agent wrote beneath it, such as context parked there — is carried byte for byte; the entry is
+never rebuilt from its fields, which would drop everything the fields do not hold.
+
+**The active item does not move.** When the current file's `## Active` section names the item,
+moving it would silently change what is being worked; the refusal names the repair — park it, or
+finish it — as `--nth 1` already does from the other side. Which item is active is read from
+the section's identity line, not from the queue's order, since the two have been seen to differ.
+`--nth 1` while a step is in progress and `--after` naming the item itself are refused as well.
+
+**A move is a queue operation like the others**: it runs inside the backup slot, so
+`pending revert` undoes it.
+
 ## `minispec pending commit-message [--amend [--note-file <file>]] [--out <file>]`
 
 Composes the commit message for the items finished since the last commit, so that every

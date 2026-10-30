@@ -305,6 +305,78 @@ func ResolvePlace(pendingPath string, p Place) (pos, total int, err error) {
 	return 0, 0, fmt.Errorf("--next is resolved against the current file before it reaches here")
 }
 
+// CRC: crc-Trajectory.md | Seq: seq-queue-item.md#5 | R591, R592
+// MoveItem moves item id to place, resolved in the queue **without** it — so `--nth 2` means
+// *ends up second* — and reports the position and how many there were. `--after` naming the
+// item itself is refused, and the other refusals are ResolvePlace's.
+func MoveItem(pendingPath string, id int, place Place) (pos, total int, err error) {
+	err = editFile(pendingPath, func(src string) (string, error) {
+		pend := minispecsdom.ParsePending(src)
+		if pend.Entry(id) == nil {
+			return "", fmt.Errorf("no entry for #%d in %s; the queue holds %s", id, pendingPath, itemList(pend.Entries()))
+		}
+		var rest []*minispecsdom.Entry
+		for _, e := range pend.Entries() {
+			if e.ID != id {
+				rest = append(rest, e)
+			}
+		}
+		n := len(rest)
+		total = n + 1
+		switch place.Kind {
+		case PlaceLast:
+			pos = n + 1
+		case PlaceNth:
+			if place.N < 1 || place.N > n+1 {
+				return "", fmt.Errorf("--nth %d is outside 1 … %d: without #%d the queue holds %d entries, and a position is refused rather than clamped", place.N, n+1, id, n)
+			}
+			pos = place.N
+		case PlaceAfter:
+			if place.N == id {
+				return "", fmt.Errorf("--after %d names the item being moved; an entry cannot follow itself", id)
+			}
+			for i, e := range rest {
+				if e.ID == place.N {
+					pos = i + 2
+				}
+			}
+			if pos == 0 {
+				return "", fmt.Errorf("--after %d names no live entry; the queue holds %s", place.N, itemList(rest))
+			}
+		default:
+			return "", fmt.Errorf("--next is resolved against the current file before it reaches here")
+		}
+		if err := pend.Move(id, pos); err != nil {
+			return "", err
+		}
+		return pend.Render()
+	})
+	return pos, total, err
+}
+
+// activeIDRe is the identity line `start` writes, which names the active item.
+var activeIDRe = regexp.MustCompile("^`#(\\d+)`")
+
+// CRC: crc-Trajectory.md | R592
+// ActiveItem reads which item the current file's `## Active` section names, from its identity
+// line; held is false when the section holds the placeholder or names no item.
+func ActiveItem(path string) (id int, held bool, err error) {
+	src, err := os.ReadFile(path)
+	if err != nil {
+		return 0, false, err
+	}
+	cur, err := parseCurrent(path, string(src))
+	if err != nil {
+		return 0, false, err
+	}
+	m := activeIDRe.FindStringSubmatch(cur.Active())
+	if m == nil {
+		return 0, false, nil
+	}
+	id, _ = strconv.Atoi(m[1])
+	return id, true, nil
+}
+
 // itemList renders IDs the way the caller wrote them, for a refusal that hands back what
 // would have worked.
 func itemList(entries []*minispecsdom.Entry) string {

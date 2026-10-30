@@ -332,3 +332,45 @@ func TestTheCanonicalEntryIsFlushLeftAndAnIndentedOneStillReads(t *testing.T) {
 		t.Errorf("indented entry misread: %+v", e)
 	}
 }
+
+// CRC: crc-PendingSdom.md | R591
+// Move carries an entry's block as written — here a parked sub-item beneath its fields — to a
+// position counted without it, to the end of the queue and back to the front, and leaves every
+// other entry's bytes where they were.
+func TestMoveCarriesTheBlockAsWritten(t *testing.T) {
+	src := "# Pending\n\n---\n\n" +
+		"## 1. **first** (mini-spec). One.\nSource: [carves/x.md](carves/x.md), part `#1`.\n\n" +
+		"## 2. **second** (mini-spec). Two.\nSource: [carves/x.md](carves/x.md), part `#2`.\n\n### parked context\n\nnotes an agent lifted here, which the fields do not hold.\n\n" +
+		"## 3. **third** (mini-spec). Three.\nSource: [carves/x.md](carves/x.md), part `#3`.\n\n" +
+		"---\n\nprose after the entries.\n"
+	p := ParsePending(src)
+	block := p.Entry(2).block()
+	if !strings.Contains(block, "notes an agent lifted here") {
+		t.Fatalf("the block does not hold the parked context:\n%s", block)
+	}
+	if err := p.Move(2, 3); err != nil {
+		t.Fatal(err)
+	}
+	ids := func() (out []int) {
+		for _, e := range p.Entries() {
+			out = append(out, e.ID)
+		}
+		return
+	}
+	if got := ids(); !slices.Equal(got, []int{1, 3, 2}) {
+		t.Errorf("after moving #2 last: %v", got)
+	}
+	if got := p.Entry(2).block(); got != block {
+		t.Errorf("the block changed in the move:\n%q\nwant\n%q", got, block)
+	}
+	out, _ := p.Render()
+	if !strings.HasSuffix(out, "---\n\nprose after the entries.\n") {
+		t.Errorf("the closing rule and the prose after it moved:\n%s", out)
+	}
+	if err := p.Move(2, 1); err != nil {
+		t.Fatal(err)
+	}
+	if got := ids(); !slices.Equal(got, []int{2, 1, 3}) {
+		t.Errorf("after moving #2 first: %v", got)
+	}
+}

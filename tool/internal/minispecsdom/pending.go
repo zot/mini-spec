@@ -367,31 +367,7 @@ func (p *Pending) Place(e EntryText, pos int) error {
 	if e.Kind == SourceGap && !gapIDRe.MatchString(e.SourceKey) { // Seq: seq-pending.md#2.1.1
 		return ErrBadGapSource
 	}
-	text := e.Text()
-	var rule *sdom.Text
-	var at int
-	var last bool
-	if n == 0 {
-		rule, at, last = p.headerRule()
-	}
-	if err := p.doc.Mutate(func() error {
-		if pos <= n {
-			return p.insert(text, p.entries[pos-1].head)
-		}
-		if n == 0 {
-			return p.placeFirst(text, rule, at, last)
-		}
-		last := p.entries[n-1]
-		if last.tail == nil {
-			return p.appendEntry(text)
-		}
-		// Seq: seq-pending.md#2.3.1 — before the rule that ends the region.
-		_, right, err := p.doc.Split(last.tail, last.cut)
-		if err != nil {
-			return err
-		}
-		return p.insert(text, right)
-	}); err != nil {
+	if err := p.placeText(e.Text(), pos); err != nil {
 		return err
 	}
 	p.reload()
@@ -484,6 +460,77 @@ func (p *Pending) placeFirst(text string, t *sdom.Text, at int, last bool) error
 		return err
 	}
 	return p.insert(text, right)
+}
+
+// placeText inserts an entry's text at pos, 1-based among the n entries: before the entry now
+// at pos, or after the last, before the rule that ends the region. Place builds the text from
+// fields; Move carries a block as written. R591
+func (p *Pending) placeText(text string, pos int) error {
+	n := len(p.entries)
+	var rule *sdom.Text
+	var at int
+	var last bool
+	if n == 0 {
+		rule, at, last = p.headerRule()
+	}
+	return p.doc.Mutate(func() error {
+		if pos <= n {
+			return p.insert(text, p.entries[pos-1].head)
+		}
+		if n == 0 {
+			return p.placeFirst(text, rule, at, last)
+		}
+		last := p.entries[n-1]
+		if last.tail == nil {
+			return p.appendEntry(text)
+		}
+		// Seq: seq-pending.md#2.3.1 — before the rule that ends the region.
+		_, right, err := p.doc.Split(last.tail, last.cut)
+		if err != nil {
+			return err
+		}
+		return p.insert(text, right)
+	})
+}
+
+// block is the entry as written: its run rendered, the shared last node cut where the region
+// ends. R591
+func (e *Entry) block() string {
+	var b strings.Builder
+	for i, n := range e.run {
+		s, _ := n.Render()
+		if i == len(e.run)-1 && e.tail != nil {
+			s = s[:e.cut]
+		}
+		b.WriteString(s)
+	}
+	return b.String()
+}
+
+// CRC: crc-PendingSdom.md | R591
+// Move carries entry id's block as written to pos, counted in the queue without it: the
+// heading, its fields and anything written beneath them, byte for byte. It is never rebuilt
+// from its fields, which would drop whatever the fields do not hold.
+func (p *Pending) Move(id, pos int) error {
+	e := p.Entry(id)
+	if e == nil {
+		return ErrNoEntry
+	}
+	text := e.block()
+	if err := p.Remove(id); err != nil {
+		return err
+	}
+	if n := len(p.entries); pos < 1 || pos > n+1 {
+		return fmt.Errorf("minispecsdom: position %d is outside 1 … %d; refused rather than clamped", pos, n+1)
+	}
+	if err := p.placeText(text, pos); err != nil {
+		return err
+	}
+	p.reload()
+	got := p.Entry(id)
+	ok := got != nil && slices.Index(p.entries, got) == pos-1 && got.block() == text
+	mustReadBack("Pending", "Move", strconv.Itoa(id), ok, fmt.Sprintf("the block at %d", pos), fmt.Sprintf("%+v", got))
+	return nil
 }
 
 // CRC: crc-PendingSdom.md | Seq: seq-pending.md#3 | R408, R377

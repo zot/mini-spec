@@ -1,5 +1,5 @@
 # Sequence: creating and completing a queue item
-**Requirements:** R587-589
+**Requirements:** R587-589, R591, R592
 
 Two diagrams over [Pending](crc-Pending.md), and both are the same shape: one `Slot.Record`
 wrapping every write, with the order inside it mandated rather than convenient.
@@ -109,3 +109,16 @@ cover a fragment of the change rather than the change.
    4.6. Print, or write `--out` byte for byte
    4.7. With `amend`: append `--note-file`'s text as a paragraph, and keep `HEAD`'s trailer
         paragraph — its last, when it holds a `Key: value` line — after everything added   // R587, R588
+
+## 5. `pending move <N>`
+
+5. `Move(root, id, place)`
+   5.1. Read which item the current file's `## Active` section names, from its identity line;
+        the named item is refused, naming park or finish as the repairs   // R592
+   5.2. `--next` resolves against the current file, as in 1.10; `--nth 1` while a step is in
+        progress is refused   // R592
+   5.3. Slot.Record wraps the write, so `pending revert` undoes it
+   5.4. Trajectory resolves the place in the queue **without** the item — `--after` naming the
+        item itself refused, a position outside `1 … n+1` refused rather than clamped   // R591
+   5.5. The reader takes the entry's block as written, removes it, and inserts it at the
+        position; it reads back at that position with its block byte for byte   // R591

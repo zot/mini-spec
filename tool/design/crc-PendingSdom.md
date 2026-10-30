@@ -1,5 +1,5 @@
 # PendingSdom
-**Requirements:** R370, R371, R372, R374, R376, R377, R395, R396, R399, R400, R401, R403, R407, R408, R411, R412, R413, R445, R447, R501
+**Requirements:** R370-372, R374, R376, R377, R395, R396, R399-401, R403, R407, R408, R411-413, R445, R447, R501, R591
 
 The pending file schema: embeds the markdown base, owns the document, and adds the
 queue entry — a view over a heading region, since nothing in an entry is a field a
@@ -12,6 +12,7 @@ tool writes into.
 - each entry's line at parse time
 
 ## Does
+- Move(id, pos): carry the entry's block as written (`block`) to pos, counted without it, through the insertion `Place` uses (`placeText`); reads back at pos with the block byte for byte (R591)
 - `ParsePending`: parses with the base, walks level-2 headings, and for each whose
   text opens `N.` collects the run to the region's end and derives the values — the
   title from the heading's first emphasis node, read to its own close

@@ -1184,3 +1184,55 @@ func TestFinishPlacesABoldLedBulletAsBody(t *testing.T) {
 		t.Error("the body was not placed two spaces in")
 	}
 }
+
+// CRC: crc-Pending.md | Seq: seq-queue-item.md#5 | R591, R592
+// move puts an item where intent says, counted without it, and revert undoes it; it refuses to
+// move the item the Active section names, `--nth 1` while a step is in progress, and `--after`
+// naming the item itself, and a refusal leaves the pending file as it was.
+func TestMoveReordersAndRefusesTheActiveItem(t *testing.T) {
+	root := fixture(t)
+	if _, err := addItem(root, "carves/x.md#7", "a part to queue", "mini-spec"); err != nil {
+		t.Fatal(err)
+	}
+	order := func() (out []int) {
+		for _, e := range minispecsdom.ParsePending(read(t, root, "PENDING.md")).Entries() {
+			out = append(out, e.ID)
+		}
+		return
+	}
+	if got := order(); !slices.Equal(got, []int{3, 4}) {
+		t.Fatalf("fixture order %v, want [3 4]", got)
+	}
+	before := read(t, root, "PENDING.md")
+	for _, tc := range []struct {
+		name  string
+		id    int
+		place parser.Place
+		want  string
+	}{
+		{"the active item", 4, parser.Place{Kind: parser.PlaceLast}, "active item"},
+		{"--nth 1 while a step is in progress", 3, parser.Place{Kind: parser.PlaceNth, N: 1}, "--nth 1"},
+		{"--after itself", 3, parser.Place{Kind: parser.PlaceAfter, N: 3}, "cannot follow itself"},
+		{"an item not queued", 9, parser.Place{Kind: parser.PlaceLast}, "no entry for #9"},
+	} {
+		if _, err := Move(root, tc.id, tc.place); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s: want a refusal naming %q, got %v", tc.name, tc.want, err)
+		}
+		if read(t, root, "PENDING.md") != before {
+			t.Errorf("%s: the refusal wrote the pending file", tc.name)
+		}
+	}
+	moved, err := Move(root, 3, parser.Place{Kind: parser.PlaceLast})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := order(); !slices.Equal(got, []int{4, 3}) || moved.Position != 2 || moved.Entries != 2 {
+		t.Errorf("after moving #3 last: order %v, %+v", got, moved)
+	}
+	if err := backup.New(root).Revert(); err != nil {
+		t.Fatal(err)
+	}
+	if read(t, root, "PENDING.md") != before {
+		t.Error("revert did not undo the move")
+	}
+}

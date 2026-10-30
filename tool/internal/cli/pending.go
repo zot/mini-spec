@@ -45,6 +45,8 @@ func (c *CLI) runPending(args []string) int {
 		return c.runStart(repoRoot, args[1:])
 	case "finish":
 		return c.runFinish(repoRoot, args[1:])
+	case "move":
+		return c.runMove(repoRoot, args[1:])
 	case "changes":
 		// CRC: crc-CLI.md | Seq: seq-backup.md#4 | R335, R336
 		return c.runChanges(repoRoot)
@@ -284,6 +286,49 @@ func readSlot(path string) (string, error) {
 		return "", err
 	}
 	return strings.TrimRight(string(b), "\n"), nil
+}
+
+// CRC: crc-CLI.md | Seq: seq-queue-item.md#5 | R591, R592
+// runMove is `pending move <N>` with exactly one of add-item's placements: a move with no
+// destination says nothing, so it is refused rather than read as --last.
+func (c *CLI) runMove(repoRoot string, args []string) int {
+	const usage = "Usage: minispec pending move <N> (--next | --nth <K> | --after <M> | --last)"
+	fs := flag.NewFlagSet("move", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	fs.Bool("next", false, "move it next to be worked")
+	fs.Bool("last", false, "move it to the end of the queue")
+	nth := fs.Int("nth", 0, "move it to position K, counted without it")
+	after := fs.Int("after", 0, "move it immediately after item #M")
+	pos, err := parseFlagsAnywhere(fs, args)
+	if err != nil {
+		return 1
+	}
+	gave := flagsGiven(fs)
+	if len(pos) != 1 || !(gave["next"] || gave["last"] || gave["nth"] || gave["after"]) {
+		fmt.Fprintln(os.Stderr, usage)
+		return 1
+	}
+	id, err := strconv.Atoi(strings.TrimPrefix(pos[0], "#"))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%q is not an item number\n", pos[0])
+		return 1
+	}
+	place, err := placeFrom(gave, *nth, *after)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	moved, err := pending.Move(repoRoot, id, place)
+	if err != nil {
+		reportQueueError(repoRoot, err) // R332
+		return 1
+	}
+	if c.JSON {
+		c.output(moved)
+		return 0
+	}
+	fmt.Printf("Moved #%d to position %d of %d\n", moved.ID, moved.Position, moved.Entries)
+	return 0
 }
 
 // CRC: crc-CLI.md | Seq: seq-queue-item.md#1.11 | R256

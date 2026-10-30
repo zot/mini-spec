@@ -480,6 +480,8 @@
 - **R588:** Whatever an amend adds — new items, a note — goes **before `HEAD`'s trailer block**, its final paragraph when that paragraph holds a `Key: value` trailer line, so git still reads the trailers; a message with no such paragraph is appended to at its end
 - **R589:** `pending finish` **writes every file it touches or none**: each carve part, the gaps it resolves, the current file, the pending file and the done file are rendered and read back before any is written, edits to one file compose, and a refusal leaves every file as it was; the report names the files whose bytes changed, and a gap is reported resolved only once its write has landed
 - **R590:** `finish` places a done entry's body **two spaces in**, the format's shape, unless every line of it already is, so no body line sits at column zero where the done reader takes `- **` for an entry's header
+- **R591:** `pending move <N>` moves a queued item with exactly one of `add-item`'s placements — `--next`, `--nth K`, `--after M`, `--last` — **counted in the queue without the item**, and carries its block byte for byte, never rebuilding it from its fields; no placement is a refusal
+- **R592:** `pending move` **refuses to move the item the current file's `## Active` section names**, read from its identity line rather than the queue's order, naming the repairs (park or finish it); it also refuses `--nth 1` while a step is in progress and `--after` naming the item itself, and runs inside the backup slot so `pending revert` undoes it
 
 ## Feature: Trajectory Validation
 **Source:** specs/validate.md
