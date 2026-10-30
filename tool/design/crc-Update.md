@@ -1,5 +1,5 @@
 # Update
-**Requirements:** R4, R18-23, R62, R80-83, R103, R310, R311, R313-316, R324-326, R533-537, R547-549, R582, R584
+**Requirements:** R4, R18-23, R62, R80-83, R103, R310, R311, R313-316, R324-326, R533-537, R547-549, R582, R584, R586
 
 Atomic modifications to structured parts of design files.
 
@@ -7,7 +7,7 @@ Atomic modifications to structured parts of design files.
 - project: loaded Project instance
 
 ## Does
-- Check(file, item): check a checkbox in file
+- Check(file, item): check a checkbox in file; reports whether the mark changed, writing nothing when it was already checked (R586)
 - NumberAlarms(paths): number every unnumbered alarm in the named test designs, all by
   default, through the reader's append-only `NumberAlarms`; reports what each document was
   assigned and refuses a document whose entry deviates, before any byte moves (R311, R313)
@@ -27,7 +27,7 @@ Atomic modifications to structured parts of design files.
   readers' (R82, R83, R80, R326)
 - resolveAlarm(key): `<doc>#<n>` to a design-directory path and a number; anything else is
   refused by name (R310)
-- Uncheck(file, item): uncheck a checkbox in file
+- Uncheck(file, item): uncheck a checkbox in file; reports whether the mark changed, writing nothing when it was already unchecked (R586)
 - AddRef(crcFile, reqID): add Rn to CRC card's Requirements field, rewriting the whole field
   in canonical form; a card with no Requirements line gets one beneath its `#` heading; a ref
   already present, inside a range or not, changes nothing (R20, R533, R534)

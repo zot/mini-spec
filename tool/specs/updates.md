@@ -16,6 +16,14 @@ minispec update check design.md src/store.ts  # Check artifact checkbox
 
 Uncheck a checkbox in the specified file.
 
+**Both report what they did, and a box already so is left alone.** When the box already carries
+the mark asked for, nothing is written — the file's bytes and its modification time are left as
+they were — and the report says the box was *already* checked or unchecked and that nothing was
+written. A report of `Unchecked` over a line that was unchecked before the command ran describes
+an intent rather than the file system, the shape `carves/verb-honesty.md` collects (met
+2026-10-30: `uncheck design.md seq-alarm-freshness.md` printed `Unchecked` over a line that was
+already `- [ ]`, and `git diff` showed nothing).
+
 ## minispec update add-ref [crc-file] [Rn]
 
 Add a requirement reference to a CRC card's Requirements field.

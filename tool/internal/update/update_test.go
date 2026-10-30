@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/zot/minispec/internal/project"
 )
@@ -140,3 +141,37 @@ func TestAddRefRefusesAnArgumentThatIsNotARef(t *testing.T) {
 	}
 }
 
+// CRC: crc-Update.md | R586
+// A box already carrying the mark asked for is left alone, and the result says so: no write,
+// the bytes and the mtime as they were. Reporting "Unchecked" over a line that was unchecked
+// before describes an intent rather than the file system.
+func TestCheckboxAlreadySoIsNotWritten(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "design.md")
+	if err := os.WriteFile(path, []byte("# Design\n\n## Artifacts\n\n- [x] crc-A.md → `a.go`\n- [ ] seq-b.md\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	u := &Update{Project: &project.Project{RootPath: dir, DesignDir: dir}}
+	old := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(path, old, old); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(path)
+	if changed, err := u.Uncheck("design.md", "seq-b.md"); err != nil || changed {
+		t.Errorf("unchecking an unchecked box reported changed=%v (%v), want no change", changed, err)
+	}
+	if changed, err := u.Check("design.md", "crc-A.md"); err != nil || changed {
+		t.Errorf("checking a checked box reported changed=%v (%v), want no change", changed, err)
+	}
+	after, _ := os.ReadFile(path)
+	info, _ := os.Stat(path)
+	if string(after) != string(before) || !info.ModTime().Equal(old) {
+		t.Errorf("a box already so was written: mtime %v, want %v", info.ModTime(), old)
+	}
+	if changed, err := u.Uncheck("design.md", "crc-A.md"); err != nil || !changed {
+		t.Errorf("unchecking a checked box reported changed=%v (%v), want a change", changed, err)
+	}
+	if got, _ := os.ReadFile(path); !strings.Contains(string(got), "- [ ] crc-A.md") {
+		t.Errorf("the box did not change:\n%s", got)
+	}
+}

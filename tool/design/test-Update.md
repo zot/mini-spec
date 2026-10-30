@@ -222,3 +222,15 @@
 **Fire alarm:** write the edits in reverse order in `EditFiles`. Red: `the first file was not written before the second failed`
 **Inject:** internal/parser/carve.go:EditFiles
 **Pulled:** 2026-10-08 — rang, by hand after simplification: writing the edits in reverse order fails `TestEditFilesWritesInTheOrderGiven` (`the first file was not written before the second failed`); restore byte-clean
+
+## Test: a checkbox already so is not written
+**Purpose:** R586
+**Input:** a design.md with one checked and one unchecked artifact, its mtime set an hour back; `Uncheck` the unchecked one and `Check` the checked one, then `Uncheck` the checked one
+**Expected:** the first two report no change and leave the bytes and the mtime as they were; the third reports a change and the box reads `[ ]`
+**Refs:** crc-Update.md
+**Code:** internal/update/update_test.go
+**Alarm:** 16
+**Fire alarm:** drop the already-so comparison in `setCheckbox`, so every match writes and reports a change. Red: `unchecking an unchecked box reported changed=true`, the phantom write this guards.
+**Inject:** internal/update/update.go:Update.setCheckbox
+@alarm-hash: ca9ba8f7234e64fb
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#115`: with the already-so comparison dropped from `setCheckbox`, `unchecking an unchecked box reported changed=true (<nil>), want no change`, and the bytes and mtime were rewritten; restore byte-clean

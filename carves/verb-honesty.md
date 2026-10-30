@@ -14,7 +14,7 @@ none of the four is about speed.
 
 ## Status
 
-- [ ] **Item 1 — `update uncheck` reports a write it did not make.** **OPEN (not queued.)**
+- [x] ~~**Item 1 — `update uncheck` reports a write it did not make.**~~ **LANDED (2026-10-30 — `#115`.)**
 - [ ] **Item 2 — `pending commit-message --amend` refuses an amend that carries only census re-pulls.** **OPEN (not queued.)**
 - [ ] **Item 3 — a verb to move an item in the queue.** **OPEN (not queued.)**
 - [ ] **Item 4 — one path form for naming a test design.** **OPEN (not queued.)**

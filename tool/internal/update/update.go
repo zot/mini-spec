@@ -29,20 +29,24 @@ func New(p *project.Project) *Update {
 }
 
 // Check checks a checkbox in the specified file
-func (u *Update) Check(file, item string) error {
+func (u *Update) Check(file, item string) (changed bool, err error) {
 	return u.setCheckbox(file, item, true)
 }
 
 // Uncheck unchecks a checkbox in the specified file
-func (u *Update) Uncheck(file, item string) error {
+func (u *Update) Uncheck(file, item string) (changed bool, err error) {
 	return u.setCheckbox(file, item, false)
 }
 
-func (u *Update) setCheckbox(file, item string, checked bool) error {
+// CRC: crc-Update.md | R586
+// setCheckbox sets an item's mark and reports whether it changed. A box already carrying the
+// mark is left alone — no write, the file's bytes and mtime as they were — so the caller can say
+// so instead of reporting a write that never happened.
+func (u *Update) setCheckbox(file, item string, checked bool) (changed bool, err error) {
 	path := u.Project.DesignPath(file)
 	content, err := os.ReadFile(path)
 	if err != nil {
-		return err
+		return false, err
 	}
 
 	lines := strings.Split(string(content), "\n")
@@ -61,13 +65,16 @@ func (u *Update) setCheckbox(file, item string, checked bool) error {
 	for i, line := range lines {
 		for _, pattern := range patterns {
 			if matches := pattern.FindStringSubmatch(line); matches != nil {
+				if matches[2] == newMark {
+					return false, nil
+				}
 				lines[i] = matches[1] + "[" + newMark + "]" + matches[3]
-				return os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0644)
+				return true, os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0644)
 			}
 		}
 	}
 
-	return fmt.Errorf("item %q not found in %s", item, file)
+	return false, fmt.Errorf("item %q not found in %s", item, file)
 }
 
 // CRC: crc-Update.md | Seq: seq-update.md | R20, R533, R534

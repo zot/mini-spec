@@ -625,12 +625,17 @@ func (c *CLI) runUpdate(args []string) int {
 			fmt.Fprintln(os.Stderr, "Usage: minispec update check <file> <item>")
 			return 1
 		}
-		if err := u.Check(args[1], args[2]); err != nil {
+		changed, err := u.Check(args[1], args[2])
+		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			return 1
 		}
-		if !c.Quiet {
-			fmt.Printf("Checked %s in %s\n", args[2], args[1])
+		if !c.Quiet { // R586 — report the file system, not the intent
+			if changed {
+				fmt.Printf("Checked %s in %s\n", args[2], args[1])
+			} else {
+				fmt.Printf("%s in %s was already checked; nothing written\n", args[2], args[1])
+			}
 		}
 
 	case "uncheck":
@@ -638,12 +643,17 @@ func (c *CLI) runUpdate(args []string) int {
 			fmt.Fprintln(os.Stderr, "Usage: minispec update uncheck <file> <item>")
 			return 1
 		}
-		if err := u.Uncheck(args[1], args[2]); err != nil {
+		changed, err := u.Uncheck(args[1], args[2])
+		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			return 1
 		}
-		if !c.Quiet {
-			fmt.Printf("Unchecked %s in %s\n", args[2], args[1])
+		if !c.Quiet { // R586 — report the file system, not the intent
+			if changed {
+				fmt.Printf("Unchecked %s in %s\n", args[2], args[1])
+			} else {
+				fmt.Printf("%s in %s was already unchecked; nothing written\n", args[2], args[1])
+			}
 		}
 
 	case "add-ref":
