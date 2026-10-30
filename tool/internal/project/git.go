@@ -78,6 +78,8 @@ type Git struct {
 	tracked map[string]bool
 	logged  map[string]logResult
 	logs    int
+	// census is the history walks kept across runs, loaded on first use. R595
+	census *censusCache
 }
 
 // NewGit returns a Git answering about the given directory.
@@ -167,7 +169,7 @@ func (g *Git) Tracked(path string) (bool, error) {
 	return known, nil
 }
 
-// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5 | R180, R182, R184, R303, R307, R308
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5 | R180, R182, R184, R303, R307, R308, R595
 // LastChanged reports when the named function in the named file last changed.
 //
 // **The question is asked of the function, not the file**, because a file-level answer
@@ -212,12 +214,19 @@ func (g *Git) LastChanged(file, symbol string) (time.Time, error) {
 		return time.Time{}, err
 	}
 	key := rangeKey(file, start, end)
-	if r, done := g.logged[key]; done { // R594 — walked by the prefetch pool
-		return r.when, r.err
+	r, done := g.logged[key] // R594 — walked by the prefetch pool
+	if !done {
+		if when, hit := g.cachedChange(file, symbol, start, end); hit { // R595
+			return when, nil
+		}
+		when, err := logRange(g.workDir, file, start, end)
+		r = logResult{when, err}
+		g.remember(key, r)
 	}
-	when, err := logRange(g.workDir, file, start, end)
-	g.remember(key, logResult{when, err})
-	return when, err
+	if r.err == nil {
+		g.recordChange(file, symbol, start, end, r.when)
+	}
+	return r.when, r.err
 }
 
 // logResult is one site range's history walk: the day it last changed, or why it could not say.
@@ -239,7 +248,7 @@ func (g *Git) remember(key string, r logResult) {
 	g.logs++
 }
 
-// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.4 | R594
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.4 | R594, R595
 // PrefetchLastChanged walks the history of every site's range at once, on a pool as wide as the
 // machine, so LastChanged answers from what was gathered. Only the `git log -L` subprocesses run
 // in parallel; resolving the sites, the caches and every verdict stay on the calling goroutine,
@@ -265,6 +274,9 @@ func (g *Git) PrefetchLastChanged(sites []Site) {
 		}
 		key := rangeKey(s.File, start, end)
 		if _, done := g.logged[key]; done || seen[key] {
+			continue
+		}
+		if _, hit := g.cachedChange(s.File, s.Symbol, start, end); hit { // R595
 			continue
 		}
 		seen[key] = true

@@ -197,6 +197,15 @@ that has since been rewritten is void, and nothing about a green suite says so.
   19.9s run one after another — the wall time a CPU profile could not see (gap `O51`). Everything
   else — resolving sites, the index, every verdict — stays on one goroutine, and each file's
   `ls-files` answer is asked once per run rather than once per site.
+- **An old record's history walk is cached by its code.** `.minispec/backup/census-cache.md`, in the
+  directory that already holds the tool's machine-local files (so it needs no ignore line of its
+  own), holds one line per site — the site, a hash of its
+  extent in HEAD, and the day `git log -L` said that code last changed. Unchanged code hashes the
+  same, so the cached day is the one git would give and no git runs; changed code misses, git
+  runs, and the line is replaced. Nothing invalidates it and deleting it costs one slow run. Code
+  that changes and changes back reads its old day, which is how a fingerprint treats identical
+  text. The census writes it once, after assessing, and only when a line changed; with no
+  `.minispec/` directory at the repository root it caches nothing.
 - **A method is named by its receiver — `Type.Method` — and that form resolves to
   exactly that method's declaration.** Three `Parse` methods on three types are one
   symbol to a bare name; the receiver is the only spelling that can tell them apart, and

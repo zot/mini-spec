@@ -18,11 +18,13 @@ minting the brief a delegated re-pull is spawned with.
 1.5.2. Look the declaration up in that index: declaring line through the line its groups close on
 1.5.3. Two declarations answer to the name — ambiguous; report it as unresolvable with the count
 1.5.4. git log -L start,end over that range; the first format line is the answer
+1.5.5. Before 1.5.4, the census cache: a line whose hash matches the extent in HEAD answers with its day and no git runs; after a successful 1.5.4, the site's line is replaced   // R595
 1.6. A site git cannot resolve — unresolvable; name the site and stop
 1.7. Any change dated strictly after the pull date — stale; name the site and the date
 1.8. Otherwise verified
 1.9. A record carrying `@alarm-hash:` is decided before 1.5, by its fingerprint: Git hashes the sites' extents in HEAD's copy through the per-file index; equal is verified with no history walk; unequal, with the working tree still hashing to the record, is unchecked because the proved code is not committed yet; otherwise stale with the latest day git dates any site; sites that cannot be hashed fall through to 1.5   // R583
-1.10. Before step 1.1's first alarm is assessed, the history walks of every pulled record without a fingerprint are started together on a worker pool and cached; step 1.5.4 then reads the cache, and nothing else runs concurrently   // R594
+1.10. Before step 1.1's first alarm is assessed, the history walks of every pulled record without a fingerprint are started together on a worker pool, skipping sites the census cache answers (1.5.5), and cached; step 1.5.4 then reads the cache, and nothing else runs concurrently   // R594
+1.11. After the last alarm is assessed, the census cache is written once, atomically, if a line changed   // R596
 ```
 
 **Step 1.2 needs no git at all, and step 1.3 needs only the cheap half (R309).** The

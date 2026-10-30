@@ -1,5 +1,5 @@
 # Git
-**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594
+**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594, R595, R596
 
 Answers questions about the version-controlled working tree by invoking the `git`
 command line. Every question it answers is a **computed property** — there is
@@ -52,6 +52,12 @@ repository: a fake `Git` states the world the check is being run against.
   index for the census, the working tree uncached for a pull — each site hashed alone and the
   root over them in file-then-declaration order (`fingerprint`, `Site`) (R582, R583)
 - PrefetchLastChanged(sites): resolve every site's range on the calling goroutine, run the `git log -L` walks on a pool as wide as the machine (`logRange`, which touches no Git state), and cache them for LastChanged; Tracked answers once per file (R594)
+- censusCache / SaveCensusCache(): the census's history walks kept across runs in
+  `.minispec/backup/census-cache.md` under the git top level, one line per site keyed by the
+  repository-relative site and a hash of its extent in HEAD's copy; a hit answers LastChanged and
+  is skipped by the prefetch, a successful walk replaces the line, errors are never kept; loaded
+  once per invocation, written once after assessing, atomically and only when dirty; no
+  `.minispec/` at the top level means no cache (R595, R596)
 - headIndex(file): HEAD's copy indexed once per file per invocation, so every site in the file
   is a lookup; only HEAD, which nothing writes, so the index cannot go stale (R576)
 - ChangesSinceSnapshot(): what has moved since the anchor — a tree of the working tree now,

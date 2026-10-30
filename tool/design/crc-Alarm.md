@@ -1,5 +1,5 @@
 # Alarm
-**Requirements:** R179-183, R185-187, R200-203, R309, R310, R312, R583, R594
+**Requirements:** R179-183, R185-187, R200-203, R309, R310, R312, R583, R594, R596
 
 Assesses recorded fault injections. Given the alarms a test design carries and a Git
 that can answer "has this function changed", it says which proofs are still good.
@@ -18,6 +18,7 @@ expiry a computed property instead of something a person has to remember.
 - Assess(alarms, git): resolve each alarm to a State, and nothing else. Pure over its
   two inputs, so the whole table is testable against a fake Git with no repository
 - Assess: before assessing, prefetch the history walks of the pulled records without a fingerprint when the Git supports it; the verdicts then read them serially (R594)
+- Assess: after the last verdict, asks the Git to save its census cache when it keeps one; a cache that cannot be written costs only the next run's speed (R596)
 - staleness(alarm, git): for a record carrying `@alarm-hash:`, compare it with Git's hash of
   HEAD's extents — equal verified; unequal but the working tree still hashing to the record,
   unchecked as not committed yet; else stale (`staleByHash`) — whatever day git dates the

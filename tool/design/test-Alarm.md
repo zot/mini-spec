@@ -212,3 +212,15 @@ contain a runnable test command
 **Inject:** internal/alarm/alarm.go:assessOne
 @alarm-hash: 7c994a1522d779f1
 **Pulled:** 2026-10-30 — rang, by hand after `#114` added the not-committed-yet case to `assessOne` — a same-day edit its first fingerprint caught as stale, which is the case this alarm guards: with the fingerprint branch disabled, `same-day change under a mismatched fingerprint = verified`, and the matching and uncommitted records misread too; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#114`: with the fingerprint branch disabled, `same-day change under a mismatched fingerprint = verified (changed ""), want stale on 2026-10-30`, and the matching record read stale; restore byte-clean
+
+## Test: Assess saves the census cache once
+**Purpose:** R596
+**Input:** three alarms, two pulled and one not, assessed against a stub Git that counts census-cache saves
+**Expected:** one save, after the verdicts
+**Refs:** crc-Alarm.md
+**Code:** internal/alarm/alarm_test.go
+**Alarm:** 14
+**Fire alarm:** drop the save from `Assess`, so a census never writes what it walked and every run pays the full cost. Red: `Assess saved the census cache 0 times, want 1`.
+**Inject:** internal/alarm/alarm.go:Assess
+@alarm-hash: b0609c2af354592c
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#121`: with the save dropped from `Assess`, `Assess saved the census cache 0 times, want 1`; restore byte-clean

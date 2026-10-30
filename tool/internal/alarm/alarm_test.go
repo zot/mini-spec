@@ -285,3 +285,20 @@ func TestAFingerprintSeesTheSameDayChange(t *testing.T) {
 		t.Errorf("unhashable sites = %s, want the day comparison's stale", got.State)
 	}
 }
+
+// savingGit counts the census-cache saves Assess asks for.
+type savingGit struct {
+	stubGit
+	saves int
+}
+
+func (s *savingGit) SaveCensusCache() error { s.saves++; return nil }
+
+// R596 — the census cache is saved once per assessment, after the verdicts, however many alarms.
+func TestAssessSavesTheCensusCacheOnce(t *testing.T) {
+	g := &savingGit{stubGit: stubGit{repo: true, changed: map[string]time.Time{"a.go:Foo": day("2026-01-01")}}}
+	Assess([]parser.Alarm{alarmWith(siteA, "2026-02-01"), alarmWith(siteA, "2026-02-02"), alarmWith(siteA, "")}, g)
+	if g.saves != 1 {
+		t.Errorf("Assess saved the census cache %d times, want 1", g.saves)
+	}
+}

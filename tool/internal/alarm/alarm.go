@@ -52,7 +52,7 @@ type Assessment struct {
 	Changed string
 }
 
-// CRC: crc-Alarm.md | Seq: seq-alarm-freshness.md#1 | R179, R181, R182, R184, R187
+// CRC: crc-Alarm.md | Seq: seq-alarm-freshness.md#1 | R179, R181, R182, R184, R187, R596
 // Assess resolves every alarm against what git reports.
 //
 // Pure over its two inputs — the alarms and a GitFacts — which is what lets the whole
@@ -81,6 +81,11 @@ func Assess(alarms []parser.Alarm, g project.GitFacts) []Assessment {
 	out := make([]Assessment, 0, len(alarms))
 	for _, a := range alarms {
 		out = append(out, assessOne(a, g))
+	}
+	// R596 — the census cache is written once, here, after every verdict. A cache that cannot
+	// be written costs only the next run's speed, so it never fails the census.
+	if c, ok := g.(interface{ SaveCensusCache() error }); ok {
+		_ = c.SaveCensusCache()
 	}
 	return out
 }

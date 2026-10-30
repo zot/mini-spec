@@ -102,8 +102,8 @@ a symbol in neither
 **Fire alarm:** treat every `-L` failure as a rotted anchor — the pre-fix shape — and
 confirm the new function reports `ErrUnresolvedSite`
 **Inject:** internal/project/git.go:LastChanged
-@alarm-hash: 39070f07d223d4d1
-**Pulled:** 2026-10-30 — rang, by hand after `#120` reshaped `LastChanged`: with every site failure flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): the `-L` failure is now the parse finding nothing, so the injection dropped the on-disk `siteExtent` check: `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature
+@alarm-hash: 9b4bf90594d8c3ee
+**Pulled:** 2026-10-30 — rang, by hand after `#121` added the census cache to `LastChanged`: with every site failure after `siteRange` flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#120` reshaped `LastChanged`: with every site failure flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): the `-L` failure is now the parse finding nothing, so the injection dropped the on-disk `siteExtent` check: `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature
 **Refs:** crc-Git.md — R182, R184
 
 ## Test: a method anchor resolves to its declaration
@@ -234,5 +234,16 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 12
 **Fire alarm:** stop LastChanged reading the prefetched answers, so every walk runs twice — the serial cost back on top of the pool. Red: `LastChanged walked again after the prefetch: 4 walks, want 2`.
 **Inject:** internal/project/git.go:Git.LastChanged
-@alarm-hash: 39070f07d223d4d1
-**Pulled:** 2026-10-30 — rang, by hand after simplification at `#120`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean
+@alarm-hash: 9b4bf90594d8c3ee
+**Pulled:** 2026-10-30 — rang, by hand after `#121` added the census cache to `LastChanged`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#120`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean
+## Test: the census cache answers unchanged sites without git
+**Purpose:** R595, R596
+**Input:** two functions committed on different days; a census (prefetch, date each, save) with no `.minispec/`, then with one; a mark appended to the cache; a census again; then one function changed in a new commit and a census again
+**Expected:** no `.minispec/` writes no cache; the first cached census walks twice and writes both sites with their days; the second walks none, reads the days git gives, and leaves the marked file alone; after the change exactly one walk runs, the changed site reads the new day and its line is replaced
+**Refs:** crc-Git.md
+**Code:** internal/project/git_test.go
+**Alarm:** 13
+**Fire alarm:** make the cache never answer, so every census walks every site again. Red: `a census over unchanged code ran 2 walks, want 0`.
+**Inject:** internal/project/censuscache.go:Git.cachedChange
+@alarm-hash: 2aa16af711fd59ed
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#121`: with `cachedChange` never answering, `a census over unchanged code ran 2 walks, want 0` and `one changed site cost 2 walks, want 1`; restore byte-clean

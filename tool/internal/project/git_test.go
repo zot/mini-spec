@@ -770,3 +770,88 @@ func TestPrefetchAnswersLastChangedWithoutAnotherWalk(t *testing.T) {
 		t.Errorf("LastChanged walked again after the prefetch: %d walks, want 2", g.logs)
 	}
 }
+
+// CRC: crc-Git.md | R595, R596
+// A second census over unchanged code runs no history walk and reads the same days; a site whose
+// code changed walks once, and only its line is replaced. With no `.minispec/`, nothing is kept.
+func TestCensusCacheAnswersUnchangedSitesWithoutGit(t *testing.T) {
+	dir := newRepo(t)
+	run := dated(t, dir)
+	day := func(d string) []string {
+		return []string{"GIT_AUTHOR_DATE=" + d + "T12:00:00", "GIT_COMMITTER_DATE=" + d + "T12:00:00"}
+	}
+	write(t, dir, "x.go", "package p\n\nfunc one() int { return 1 }\n\nfunc two() int { return 2 }\n")
+	run(day("2026-01-01"), "add", "x.go")
+	run(day("2026-01-01"), "commit", "-qm", "one")
+	write(t, dir, "x.go", "package p\n\nfunc one() int { return 1 }\n\nfunc two() int { return 22 }\n")
+	run(day("2026-01-02"), "commit", "-qam", "two")
+	sites := []Site{{"x.go", "one"}, {"x.go", "two"}}
+	census := func() (*Git, map[string]string) {
+		g := NewGit(dir)
+		g.PrefetchLastChanged(sites)
+		got := map[string]string{}
+		for _, s := range sites {
+			when, err := g.LastChanged(s.File, s.Symbol)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got[s.Symbol] = when.Format("2006-01-02")
+		}
+		if err := g.SaveCensusCache(); err != nil {
+			t.Fatal(err)
+		}
+		return g, got
+	}
+	cachePath := filepath.Join(dir, ConfigDirName, BackupDirName, CensusCacheName)
+
+	_, uncached := census()
+	if _, err := os.Stat(cachePath); err == nil {
+		t.Fatal("a census with no .minispec/ directory wrote a cache")
+	}
+	if err := os.Mkdir(filepath.Join(dir, ConfigDirName), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	first, got := census()
+	if first.logs != 2 {
+		t.Errorf("the first cached census ran %d walks, want 2", first.logs)
+	}
+	src, err := os.ReadFile(cachePath)
+	if err != nil {
+		t.Fatalf("the census wrote no cache: %v", err)
+	}
+	if !strings.Contains(string(src), "- `x.go:two` ") || !strings.Contains(string(src), " 2026-01-02\n") {
+		t.Errorf("the cache does not name the site and its day:\n%s", src)
+	}
+	// A mark the tool never writes: it survives only if the unchanged census leaves the file alone.
+	marked := string(src) + "\nmark\n"
+	if err := os.WriteFile(cachePath, []byte(marked), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	second, again := census()
+	if second.logs != 0 {
+		t.Errorf("a census over unchanged code ran %d walks, want 0", second.logs)
+	}
+	for _, m := range []map[string]string{got, again} {
+		for sym, d := range uncached {
+			if m[sym] != d {
+				t.Errorf("%s: cached census read %s, git says %s", sym, m[sym], d)
+			}
+		}
+	}
+	if src, _ := os.ReadFile(cachePath); string(src) != marked {
+		t.Error("a census that changed no line rewrote the cache")
+	}
+
+	write(t, dir, "x.go", "package p\n\nfunc one() int { return 11 }\n\nfunc two() int { return 22 }\n")
+	run(day("2026-01-03"), "commit", "-qam", "three")
+	third, changed := census()
+	if third.logs != 1 {
+		t.Errorf("one changed site cost %d walks, want 1", third.logs)
+	}
+	if changed["one"] != "2026-01-03" || changed["two"] != "2026-01-02" {
+		t.Errorf("after the change the census read %v", changed)
+	}
+	if src, _ := os.ReadFile(cachePath); !strings.Contains(string(src), " 2026-01-03\n") {
+		t.Errorf("the changed site's line was not replaced:\n%s", src)
+	}
+}

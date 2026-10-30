@@ -17,7 +17,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 ### CRC Cards
 - [x] crc-Project.md → `cmd/minispec/main.go`, `internal/project/project.go`, `internal/project/config.go`
 - [x] crc-RepoRoot.md → `internal/project/reporoot.go`
-- [x] crc-Git.md → `internal/project/git.go`, `internal/project/fingerprint.go`
+- [x] crc-Git.md → `internal/project/git.go`, `internal/project/fingerprint.go`, `internal/project/censuscache.go`
 - [x] crc-Track.md → `internal/project/track.go`
 - [x] crc-Init.md → `internal/project/init.go`
 - [x] crc-Parser.md → `internal/parser/testdoc.go`, `internal/parser/types.go`, `internal/parser/requirements.go`, `internal/parser/crc.go`, `internal/parser/design.go`, `internal/parser/seqdoc.go`

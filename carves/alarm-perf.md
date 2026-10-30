@@ -12,8 +12,8 @@ carve, which holds carves rather than parts.
 
 ## Status
 
-- [ ] **Item 1 — a census cache, so an old record costs git only when its code changed.** **OPEN (not queued.)**
-- [ ] **Item 2 — old records adopt fingerprints by commit order, and the census nudges.** **OPEN (not queued.)**
+- [x] ~~**Item 1 — a census cache, so an old record costs git only when its code changed.**~~ **LANDED (2026-10-30 — `#121`.)**
+- [ ] **Item 2 — old records adopt fingerprints by commit order, and the census nudges.** **OPEN (#122.)** Holds the former Item 3: a fingerprint names its commit.
 
 ## Decisions
 
@@ -21,6 +21,23 @@ carve, which holds carves rather than parts.
 census's common path.** Item 1 here, a self-validating cache, comes first; Item 2, adoption and
 its nudges, after it. Rejected: recording the parent commit's hash at pull time — a history rewrite changes it (seven hashes on 2026-10-30), and it
 helps neither the old records, which lack it, nor the new ones, which need no git.
+
+**DECIDED (Bill, 2026-10-30): the fingerprint-to-commit lookup folds into Item 2.** Both need the
+same history walk, built once and batched over the whole set; the lookup is a query over it. Once
+every record carries a fingerprint, the census's unverified list is the to-pull list and no
+alarm needs a hand-check — which is what Bill asked for ("can the tool just report which alarms
+need pulling by itself?").
+
+**DECIDED (Bill, 2026-10-30): an adopted fingerprint carries no mark.** Its one weakness against
+one taken at a pull is an edit after the pull inside the recording commit, which it reads as
+verified. A mark would change no verdict — equal is verified, unequal stale, either way — so it is
+a field a reader must learn and cannot act on. Adoption already narrows the blind spot it
+replaces (the day comparison misses that edit and every same-day change), the workflow guards it
+by pulling after simplification, and it ends at the site's next change, when the stale alarm is
+re-pulled and fingerprinted at a pull. Git keeps the fact anyway: the commit adding `@alarm-hash:`
+without touching `**Pulled:**` is the adoption, and its message says so. Rejected: an `adopted`
+marker, which would touch the parser, `testdoc-schema.md`, the census and `update pulled` to carry
+a fact nothing reads.
 
 ## Item 1
 
@@ -40,6 +57,15 @@ the end of a census run, never mid-run; `.gitignore` gains the file.
 **The guard:** a census over an unchanged tree runs no `git log -L` at all on its second run, and
 one whose site changed runs exactly one; verdicts identical to an uncached run either way.
 
+**As built (`#121`):** the file is `.minispec/backup/census-cache.md` rather than one beside
+`config.toml`: the backup directory is already the tool's machine-local directory, ignored by
+the one line R165 requires and by fossil's ignore-glob, so no `.gitignore` line was needed. The backup
+slot names its own files and never sweeps the directory. Measured 2026-10-30, output identical
+to the installed binary's: this repository's census 4.1s cold, 1.3s warm; ark's 16.6s cold,
+11.0s warm. **What ark's warm census still costs is the parse, not git:** `validate --timing`
+puts the census at 11.5s with no history walks left, which is the HEAD declaration index's
+`schema.Go` pass (`.carves/sdom-performance.md` Item 1).
+
 ## Item 2
 
 **Adoption by commit order:** `minispec update adopt-fingerprints [doc...]` gives an old record a
@@ -49,12 +75,53 @@ existed when the pull was recorded, the normal batch where code and record land 
 changed in a later commit, the same day or not, is stale and is never adopted. Day comparison is
 not enough: several features committed in one day can each change one alarm's code (Bill,
 2026-10-30). What remains invisible is an edit after the pull inside that same commit, which the
-workflow guards by pulling after the simplification pass. `@undecided:` (resolution: when the part
-is opened) — whether an adopted fingerprint is marked as adopted, so a reader can tell it from one
-taken at a pull.
+workflow guards by pulling after the simplification pass. An adopted fingerprint is not marked as
+adopted (decided below).
 
 **The nudges (Bill: "a nudge is good"):** the census, read-only as ever, prints one line when old
 records can adopt — the count and the verb — and names the old records whose code moved after
 their recording commit, which only a re-pull can settle. Both are silent at zero, and the second
 list only shrinks, since every new pull is fingerprinted.
 
+**The walk, batched (from the former Item 3).** One `git log --format=%H -- <files>` over the
+union of the records' files, newest first, and each candidate commit's copies streamed through one
+`git cat-file --batch`; every record's extents are hashed at each commit and the record stops at
+its newest match. One or two git processes for the set, not one walk per record. Adoption asks it
+whether a record's sites last changed in or before its recording commit; the census nudge asks it
+which have moved since.
+
+**The lookup:** `minispec query fingerprint <hash>...` — a list of fingerprints, each found by
+itself in `design/test-*.md` (the `@alarm-hash:` field is the only place one lives), answered with
+the newest commit whose sites hash to it and the commits since that touched any site; a hash
+matching no commit says so (proved against code never committed, or history rewritten). No
+`file#n`: the agent passes what the census printed. `--json` like the other queries.
+
+### History of the former Item 3
+
+**Bill (2026-10-30): "fingerprint → git hash support in the minispec tool so the agent doesn't
+need to manage it by hand. Like fingerprint query support."** A fingerprint says *whether* a
+site's code is the code proved, never *which commit* that was, so an agent working a stale or
+moved alarm finds the commit by hand: `git log` over the site, reading diffs, matching days. The
+tool already hashes extents (`HeadHash`, `DiskHash`); hashing them at an older commit is the
+same walk over `git show <rev>:file`.
+
+**The reading taken (to confirm with Bill):** `minispec query fingerprint <test-doc>#<n>` prints
+the record's fingerprint, what HEAD and the working tree hash to now, and **the newest commit
+whose sites hash to the recorded fingerprint** — the commit the proof was taken against —
+with the commits since then that touched any site. A record with no fingerprint gets the commit
+that wrote its `**Pulled:**` line instead, which is Item 2's adoption question asked for one
+record; so the two parts share the walk, and this one may be built first as Item 2's instrument.
+A bare fingerprint argument (`query fingerprint 9b4bf90594d8c3ee --sites …`) is the other shape
+and is not assumed.
+
+The walk is bounded by the sites' own history (`git log --format=%H -- <files>`), newest first,
+stopping at the first match; a fingerprint matching no commit says so — the proof was taken
+against code never committed, or history was rewritten. `--json` like the other queries.
+
+**Bill, later the same day:** "Can the tool take a list of fingerprint hashes, find them in the
+files, and return the git hashes for them? A list of fingerprints should reduce the number of
+required git queries for the set and leaving out file#n should reduce thinking and tokens for the
+agent. We might be able to reduce it further: can the tool just report which alarms need pulling
+by itself?" Records live only in `design/test-*.md` (the `@alarm-hash:` field), so a hash alone
+finds its record. Counted 2026-10-30: this repository 293 pulled records, 54 fingerprinted; ark
+223, none.
