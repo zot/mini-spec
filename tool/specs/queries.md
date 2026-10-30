@@ -267,6 +267,13 @@ rather than as a clean result.
 Output: one line per alarm, grouped by document, plus a closing census —
 `27 alarms: 3 verified, 0 stale, 20 unrecorded, 4 unanchored`.
 
+**Old records are counted, and the verb that upgrades them is named.** A pulled record with
+`**Inject:**` sites and no `@alarm-hash:` is dated by the day comparison, which cannot see a change
+made the same day as its pull. Beneath the census, while any remain, one line gives their count and
+names `minispec update adopt-fingerprints`, which fingerprints those whose code has not moved and
+lists the rest for a re-pull. Silent at zero, and text only, like the closing count: `--json` prints the alarms as an array,
+with no place for either. Counting needs no git, so the census pays nothing for it.
+
 ### `--unverified` — the census minus the 96% that carries no decision
 
 A census is *asked*, not emitted, and nearly all of it is the answer *nothing to do
@@ -333,6 +340,30 @@ also make their count disagree with the census, which is the one number a reader
 `--brief` is an output form and `--unverified` is a filter, so they compose;
 `query alarms --unverified --brief` is the ordinary call. Under `--json` the brief is a
 field on each assessment rather than a separate output.
+
+## minispec query fingerprint `<hash>...`
+
+**Names the commit a fingerprint was proved against, and what has changed since.** Each argument
+is an `@alarm-hash:` value as the census or a test design prints it; the record carrying it is
+found in `design/test-*.md`, the only place a fingerprint lives, so no `<doc>#<n>` is needed (Bill,
+2026-10-30: passing what the census printed saves the agent the lookup). A hash no record carries is
+said to be unknown.
+
+For each record, its sites are hashed at the commits that touched their files, newest first, until
+one hashes to the record's fingerprint:
+
+- **unchanged** — HEAD hashes to it: the proved code is the code committed now;
+- **changed since** — the newest matching commit, then every newer commit that changed the sites'
+  hash, each with its short hash, day and subject: what a re-pull has to account for;
+- **not committed** — only the working tree hashes to it;
+- **no commit matches** — the proof was taken against code never committed, or history was
+  rewritten since.
+
+**The walk is batched over the whole list** (Bill: a list should reduce the git queries for the
+set): one `git log --name-only` over the union of every record's files, one `git cat-file --batch`
+process streaming each needed copy, and each copy's declarations indexed once per blob, however
+many records or commits share it. A site that resolves to nothing at a commit hashes to no match
+there, and the walk continues past it. Under `--json`, one object per hash.
 
 ## minispec query next-id `<item|gap|req>`
 

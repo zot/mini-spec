@@ -1,5 +1,5 @@
 # Update
-**Requirements:** R4, R18-23, R62, R80-83, R103, R310, R311, R313-316, R324-326, R533-537, R547-549, R582, R584, R586, R589, R593
+**Requirements:** R4, R18-23, R62, R80-83, R103, R310, R311, R313-316, R324-326, R533-537, R547-549, R582, R584, R586, R589, R593, R597, R598, R599
 
 Atomic modifications to structured parts of design files.
 
@@ -13,6 +13,11 @@ Atomic modifications to structured parts of design files.
   assigned and refuses a document whose entry deviates, before any byte moves (R311, R313)
 - ResolveGapEdit(gapID): ResolveGap as an edit, for `pending finish`'s all-or-nothing write (R589)
 - NumberAlarms(names): each name resolved as the other alarm verbs resolve it — design-relative first, then a path that already exists — and refused naming that form when neither resolves (`testDocPath`, R593)
+- AdoptFingerprints(names, git): every old record in the named test designs — all by default —
+  is adopted when each site's last change is its recording commit or an ancestor of it and not
+  dated after the pull; HEAD's fingerprint is written through the reader's `AdoptHashes`, one
+  window per document; the rest come back named — moved (site, commit, day), not committed,
+  cannot resolve (reason), unnumbered (counted) — and nothing else is written (R597-R599)
 - SetPulled(key, body, now, hasher): write an alarm's `**Pulled:**` line through the reader —
   `now` from the system clock, the body from the caller's file — the old line folded after
   it (R314); the hasher fingerprints the sites' extents in the working tree for the

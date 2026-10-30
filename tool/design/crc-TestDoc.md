@@ -1,5 +1,5 @@
 # TestDoc
-**Requirements:** R418-428, R445, R446, R542, R585
+**Requirements:** R418-428, R445, R446, R542, R585, R597, R598
 
 The test-design file schema: embeds the markdown base, owns the document, and adds the
 `## Test:` entry with its five alarm fields. The first reader over a design document rather
@@ -20,6 +20,11 @@ than a trajectory file.
   the `@alarm-hash:` line reconciled in the same window (R585)
 - read the `@alarm-hash:` tag line into `AlarmHash`; any `@name:` line ends the field above it,
   so a tag under a folding `Pulled` is never folded in (R585)
+- `AdoptHashes(hashes)`: an `@alarm-hash:` line directly above each named record's `Pulled`, all
+  in one window, refusing a record that has none, already carries one, or deviates; nothing else
+  is written (R597)
+- `PulledLine()` on an entry: the 1-based line its `Pulled` field starts on, what the blame is read
+  at (R598)
 - `SetInject(n, sites, void)`: rewrite the sites; when `void`, demote the `Pulled` line to the
   history shape naming the old sites, in the same write
 - `NumberAlarms`: `**Alarm:** <n>` above every unnumbered alarm's `Fire alarm`, from max+1

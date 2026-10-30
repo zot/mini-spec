@@ -493,6 +493,10 @@ func (c *CLI) runQuery(args []string) int {
 	case "alarms":
 		return c.queryAlarms(p, args[1:])
 
+	case "fingerprint":
+		// CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#5 | R600
+		return c.queryFingerprint(p, args[1:])
+
 	case "unindexed-specs":
 		specs, err := q.UnindexedSpecs()
 		if err != nil {
@@ -774,6 +778,15 @@ func (c *CLI) runUpdate(args []string) int {
 		// CRC: crc-CLI.md | Seq: seq-update.md | R315
 		return c.runInject(u, p, args[1:])
 
+	case "adopt-fingerprints":
+		// CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#4.7 | R597, R599
+		docs, err := u.AdoptFingerprints(args[1:], project.NewGit(p.RootPath))
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			return 1
+		}
+		fmt.Print(formatAdopted(docs))
+
 	case "number-alarms":
 		// CRC: crc-CLI.md | Seq: seq-update.md | R313
 		docs, err := u.NumberAlarms(args[1:])
@@ -1051,8 +1064,94 @@ func (c *CLI) queryAlarms(p *project.Project, args []string) int {
 	}
 
 	fmt.Print(census)
+	// R602 — old records are counted beneath the census, with the verb that upgrades them.
+	if n := query.Unfingerprinted(alarms); n > 0 {
+		fmt.Printf("%d pulled record(s) carry no fingerprint, so a same-day change cannot be seen: `minispec update adopt-fingerprints` fingerprints those whose code has not moved since the pull was committed and names the rest for a re-pull\n", n)
+	}
 	printUnread(unread)
 	return 0
+}
+
+// CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#5 | R600, R601
+// queryFingerprint names, for each fingerprint given, the commit its code was proved against and
+// what has changed since, in one batched walk.
+func (c *CLI) queryFingerprint(p *project.Project, hashes []string) int {
+	if len(hashes) == 0 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec query fingerprint <hash>...")
+		return 1
+	}
+	docs, err := filepath.Glob(filepath.Join(p.DesignDir, "test-*.md"))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	var alarms []parser.Alarm
+	for _, d := range docs {
+		found, err := parser.ParseTestDoc(d)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %s: %v\n", d, err)
+			return 1
+		}
+		alarms = append(alarms, found...)
+	}
+	found, recs := query.FingerprintRecords(hashes, alarms)
+	var answers []project.FingerprintAnswer
+	if len(recs) > 0 {
+		if answers, err = project.NewGit(p.RootPath).FingerprintHistory(recs); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			return 1
+		}
+	}
+	results := query.FingerprintReport(hashes, found, answers)
+	if c.JSON {
+		c.output(results)
+		return 0
+	}
+	fmt.Print(query.FormatFingerprints(results))
+	return 0
+}
+
+// CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#4.7 | R599
+// formatAdopted reports adoption per document: what was adopted, then what was not and why.
+func formatAdopted(docs []update.AdoptedDoc) string {
+	var b strings.Builder
+	nums := func(ns []int) string {
+		s := make([]string, len(ns))
+		for i, n := range ns {
+			s[i] = "#" + strconv.Itoa(n)
+		}
+		return strings.Join(s, ", ")
+	}
+	for _, d := range docs {
+		if len(d.Adopted)+len(d.Moved)+len(d.NotCommitted)+len(d.Unresolved)+d.Unnumbered == 0 {
+			continue
+		}
+		name := filepath.Base(d.Path)
+		fmt.Fprintf(&b, "%s:\n", name)
+		if len(d.Adopted) > 0 {
+			fmt.Fprintf(&b, "  adopted        %s\n", nums(d.Adopted))
+		}
+		for _, m := range d.Moved {
+			fmt.Fprintf(&b, "  moved          #%d — %s changed in %s on %s, after the pull was recorded: re-pull it\n", m.Alarm, m.Site, m.Commit, m.Day)
+		}
+		if len(d.NotCommitted) > 0 {
+			fmt.Fprintf(&b, "  not committed  %s — the Pulled line is newer than HEAD; commit it, then adopt\n", nums(d.NotCommitted))
+		}
+		for _, m := range d.Unresolved {
+			site := ""
+			if m.Site != "" {
+				site = " " + m.Site + ":"
+			}
+			fmt.Fprintf(&b, "  cannot resolve #%d —%s %s\n", m.Alarm, site, m.Reason)
+		}
+		if d.Unnumbered > 0 {
+			fmt.Fprintf(&b, "  unnumbered     %d record(s) skipped — run `minispec update number-alarms %s` first\n", d.Unnumbered, name)
+		}
+	}
+	if b.Len() == 0 {
+		return "no old records: every pulled record carries a fingerprint\n"
+	}
+	return b.String()
 }
 
 // R316

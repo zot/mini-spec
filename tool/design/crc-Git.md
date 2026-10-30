@@ -1,5 +1,5 @@
 # Git
-**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594, R595, R596
+**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594, R595, R596, R597, R598, R600, R601
 
 Answers questions about the version-controlled working tree by invoking the `git`
 command line. Every question it answers is a **computed property** — there is
@@ -58,6 +58,17 @@ repository: a fake `Git` states the world the check is being run against.
   is skipped by the prefetch, a successful walk replaces the line, errors are never kept; loaded
   once per invocation, written once after assessing, atomically and only when dirty; no
   `.minispec/` at the top level means no cache (R595, R596)
+- LastChangeCommits(sites): each site's newest commit over its extent in HEAD — hash and day —
+  walked on the prefetch's pool and never from the census cache, which keeps only days (R597)
+- IsAncestor(a, b): whether commit a is b or an ancestor of it, `git merge-base --is-ancestor`,
+  each pair asked once per invocation (R597)
+- RecordingCommits(doc): one `git blame --porcelain` of a test design's working-tree copy — each
+  line's commit, empty for a line not yet committed (R598)
+- FingerprintHistory(records): the batched walk — one `git log --name-only` over the union of the
+  records' files, one `git cat-file --batch` process (`revReader`) for every `<commit>:./<file>`
+  copy, each blob's declarations indexed once; per record, the sites hashed at each commit that
+  touched its files, newest first, to the newest match; the newer commits whose hash changed, and
+  whether HEAD or the working tree matches (R600, R601)
 - headIndex(file): HEAD's copy indexed once per file per invocation, so every site in the file
   is a lookup; only HEAD, which nothing writes, so the index cannot go stale (R576)
 - ChangesSinceSnapshot(): what has moved since the anchor — a tree of the working tree now,

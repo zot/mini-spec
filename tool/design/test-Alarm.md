@@ -117,7 +117,8 @@ closing line still total the whole input
 the total drops to the number of unverified alarms while the listing stays byte-identical —
 the failure is invisible in the list, which is the point
 **Inject:** internal/cli/cli.go:queryAlarms
-**Pulled:** 2026-09-07 — rang again after the listing gained the `<doc>#<n>` name for `#74`: `the census under --unverified does not cover the whole population`; restore byte-clean by copy. Previously 2026-09-04 — rang (pulled by a delegated `alarm-puller`, evidence read by hand, restore byte-clean): `TestUnverifiedNarrowsTheListNotTheCensus` reported `1 alarms: 1 unrecorded` over a population of 2 — the listing byte-identical, the total wrong. The puller had to move the census computation below the selection for the injection to compile, and said so
+@alarm-hash: 31b5ab1eab5796de
+**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `queryAlarms`: with `selected` passed to `alarmCensusLine`, `the census under --unverified does not cover the whole population`; restore byte-clean *Earlier —* 2026-09-07 — rang again after the listing gained the `<doc>#<n>` name for `#74`: `the census under --unverified does not cover the whole population`; restore byte-clean by copy. Previously 2026-09-04 — rang (pulled by a delegated `alarm-puller`, evidence read by hand, restore byte-clean): `TestUnverifiedNarrowsTheListNotTheCensus` reported `1 alarms: 1 unrecorded` over a population of 2 — the listing byte-identical, the total wrong. The puller had to move the census computation below the selection for the injection to compile, and said so
 **Refs:** crc-Query.md — R199
 
 ## Test: the selection is applied before the output form is chosen
@@ -133,7 +134,8 @@ alarms
 case goes red while the text case stays green — one green branch beside one red is the
 signature of this defect
 **Inject:** internal/cli/cli.go:queryAlarms
-**Pulled:** 2026-09-07 — rang again after the listing changed for `#74`, injected as the JSON path emitting every assessment: `--json rendered 2 assessments; want 1 — the selection was dropped on the JSON path`, the text case green; restore byte-clean by copy. Previously 2026-09-04 — rang (pulled by a delegated `alarm-puller`, evidence read by hand, restore byte-clean): `TestAlarmsJSONHonoursSelection` rendered 2 assessments where 1 was selected, and `TestBriefRidesOnTheAssessmentUnderJSON` likewise; the text branch stayed green — one green beside one red, as predicted. The puller left the brief branch unfiltered along with the JSON one and noted the choice
+@alarm-hash: 31b5ab1eab5796de
+**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `queryAlarms`: with the JSON path emitting every assessment, `--json rendered 2 assessments; want 1 — the selection was dropped on the JSON path`; restore byte-clean *Earlier —* 2026-09-07 — rang again after the listing changed for `#74`, injected as the JSON path emitting every assessment: `--json rendered 2 assessments; want 1 — the selection was dropped on the JSON path`, the text case green; restore byte-clean by copy. Previously 2026-09-04 — rang (pulled by a delegated `alarm-puller`, evidence read by hand, restore byte-clean): `TestAlarmsJSONHonoursSelection` rendered 2 assessments where 1 was selected, and `TestBriefRidesOnTheAssessmentUnderJSON` likewise; the text branch stayed green — one green beside one red, as predicted. The puller left the brief branch unfiltered along with the JSON one and noted the choice
 **Refs:** crc-CLI.md, crc-Query.md — R204
 
 ## Test: the census prints what the reader could not read

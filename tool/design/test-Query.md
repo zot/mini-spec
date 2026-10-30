@@ -107,3 +107,15 @@
 **Inject:** internal/query/coverage.go:CoverageIDs
 **Pulled:** 2026-10-03 — rang: with text mode accepted in `CoverageIDs`, `"@status": want a refusal, got []` and the same for `D3`; restore byte-clean by copy
 
+
+## Test: the fingerprint report and the census nudge
+**Purpose:** R600, R602
+**Input:** four fingerprinted records looked up in a different order with an unknown hash among them, against the walk's four kinds of answer; five alarms of the five shapes the nudge must tell apart
+**Expected:** records in argument order; changed since, unchanged, not committed, no match; the unknown hash with no record, said in the text; the nudge counts only the two pulled, anchored records without a fingerprint
+**Refs:** crc-Query.md
+**Code:** internal/query/fingerprint_test.go
+**Alarm:** 10
+**Fire alarm:** count every pulled record in `Unfingerprinted`, fingerprinted or not, so the nudge never falls silent. Red: `Unfingerprinted = 3, want 2`.
+**Inject:** internal/query/fingerprint.go:Unfingerprinted
+@alarm-hash: 9008722a4eb5b18e
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#122`: counting fingerprinted records too, `Unfingerprinted = 3, want 2`; restore byte-clean

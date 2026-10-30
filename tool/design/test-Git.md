@@ -86,9 +86,8 @@ freshness feature exists to prevent, inside its own implementation
 **Fire alarm:** restore the `len(hash) != 40` gate and confirm the `sha256` case goes
 red reporting no change for a function just committed
 **Inject:** internal/project/git.go:logRange
-@alarm-hash: fa9452c7fe80887a
-**Pulled:** 2026-10-30 — rang, by hand after `#120` moved the parsing into `logRange`, re-sited there with `update inject`: with the `len(hash) != 40` gate restored, `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean
-*Pulled at `internal/project/git.go:LastChanged` — 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature — and the site has since moved, so this is history rather than a record.*
+@alarm-hash: d5d26ccec6d8d71a
+**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `logRange`: with the `len(hash) != 40` gate restored, `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#120` moved the parsing into `logRange`, re-sited there with `update inject`: with the `len(hash) != 40` gate restored, `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean *Pulled at `internal/project/git.go:LastChanged` — 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R180
 
 ## Test: a new function is told from a gone one
@@ -102,8 +101,8 @@ a symbol in neither
 **Fire alarm:** treat every `-L` failure as a rotted anchor — the pre-fix shape — and
 confirm the new function reports `ErrUnresolvedSite`
 **Inject:** internal/project/git.go:LastChanged
-@alarm-hash: 9b4bf90594d8c3ee
-**Pulled:** 2026-10-30 — rang, by hand after `#121` added the census cache to `LastChanged`: with every site failure after `siteRange` flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#120` reshaped `LastChanged`: with every site failure flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): the `-L` failure is now the parse finding nothing, so the injection dropped the on-disk `siteExtent` check: `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature
+@alarm-hash: 7e991548d884154d
+**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `LastChanged`: with every failure after `siteRange` flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#121` added the census cache to `LastChanged`: with every site failure after `siteRange` flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#120` reshaped `LastChanged`: with every site failure flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): the `-L` failure is now the parse finding nothing, so the injection dropped the on-disk `siteExtent` check: `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature
 **Refs:** crc-Git.md — R182, R184
 
 ## Test: a method anchor resolves to its declaration
@@ -234,8 +233,8 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 12
 **Fire alarm:** stop LastChanged reading the prefetched answers, so every walk runs twice — the serial cost back on top of the pool. Red: `LastChanged walked again after the prefetch: 4 walks, want 2`.
 **Inject:** internal/project/git.go:Git.LastChanged
-@alarm-hash: 9b4bf90594d8c3ee
-**Pulled:** 2026-10-30 — rang, by hand after `#121` added the census cache to `LastChanged`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#120`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean
+@alarm-hash: 7e991548d884154d
+**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `LastChanged`: with the prefetched answers ignored, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#121` added the census cache to `LastChanged`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#120`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean
 ## Test: the census cache answers unchanged sites without git
 **Purpose:** R595, R596
 **Input:** two functions committed on different days; a census (prefetch, date each, save) with no `.minispec/`, then with one; a mark appended to the cache; a census again; then one function changed in a new commit and a census again
@@ -247,3 +246,46 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Inject:** internal/project/censuscache.go:Git.cachedChange
 @alarm-hash: 2aa16af711fd59ed
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#121`: with `cachedChange` never answering, `a census over unchanged code ran 2 walks, want 0` and `one changed site cost 2 walks, want 1`; restore byte-clean
+
+## Test: a fingerprint names its commit and what changed since
+**Purpose:** R600, R601
+**Input:** x.go committed four times — F written (A), only its sibling G changed (B), F changed (C), F changed again (D); fingerprints for F at A, at HEAD, on disk after an uncommitted edit, and one nothing carries
+**Expected:** A's fingerprint matches B, the newest commit with the same F though B changed the file, with D then C as changed since, each with day and subject; HEAD's reads unchanged; the disk's, not committed; the stray one, no match
+**Refs:** crc-Git.md, seq-alarm-freshness.md
+**Code:** internal/project/history_test.go
+**Alarm:** 14
+**Fire alarm:** make the walk stop at the first commit that touched the file rather than the first whose sites hash to the fingerprint. Red: `the proof's commit = …, want B`.
+**Inject:** internal/project/history.go:Git.locate
+@alarm-hash: 2a3bbac24786ba8e
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#122`: with every touching commit taken as the match, `the proof's commit = … D: F again …, want B`; restore byte-clean
+
+## Test: a revision copy is parsed once per blob
+**Purpose:** R601
+**Input:** y.go, unchanged across four commits, hashed at each through one `revReader`; and a symbol absent at a commit
+**Expected:** every commit hashes the same, the blob is parsed once, and the absent symbol hashes to nothing
+**Refs:** crc-Git.md
+**Code:** internal/project/history_test.go
+**Alarm:** 15
+**Fire alarm:** key the index cache by commit and path instead of blob, so a shared copy is parsed at every commit — the cost the batching exists to avoid on ark's 6,000-line files. Red: `four reads of one blob parsed it 4 times, want 1`.
+**Inject:** internal/project/history.go:revReader.hashAt
+@alarm-hash: caf40c462bfd803a
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#122`, once the test counted parses rather than map entries — the first injection keyed only the lookup by commit and path, so the map held one entry while every read parsed again, and the test, counting entries, stayed green: `four reads of one blob parsed it 4 times, want 1`; restore byte-clean
+
+## Test: the recording commit tells committed lines from new ones
+**Purpose:** R598
+**Input:** a file whose third line came from the first commit, with a fourth line added on disk
+**Expected:** line 3 names that commit; line 4 names none
+**Refs:** crc-Git.md
+**Code:** internal/project/history_test.go
+**Alarm:** 16
+**Fire alarm:** stop mapping git's all-zero hash to "", so an uncommitted Pulled line reads as recorded by a commit and adoption judges against a commit that does not exist. Red: `an uncommitted line = "0000…", want empty`.
+**Inject:** internal/project/history.go:Git.RecordingCommits
+@alarm-hash: 90b172899ae00885
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#122`: with the all-zero hash kept, `an uncommitted line = "0000000000000000000000000000000000000000" (seen true), want empty`; restore byte-clean
+
+## Test: last changes by commit, and commit order
+**Purpose:** R597
+**Input:** the four-commit history; F, G and a symbol in no commit walked; three ancestry pairs
+**Expected:** F last changed at D, G at B, the absent symbol failed; A before D, D before itself, D not before A
+**Refs:** crc-Git.md
+**Code:** internal/project/history_test.go

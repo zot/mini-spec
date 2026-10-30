@@ -31,6 +31,9 @@
         2.2.2. `SetInject` with `void`: rewrite the `Pulled` line to the history shape naming
                the old sites; with or without `void`, remove the `@alarm-hash:` line   // R584
         2.2.3. `NumberAlarms`: next number is max+1; insertion is above `Fire alarm`
+        2.2.4. `AdoptHashes`: refuse a record with no `Pulled`, with a fingerprint already, or
+               with deviations, before any byte moves; insert each tag line at its `Pulled`
+               line's start, all in one window, earliest first   // R597
    2.3. Inside `Mutate`: split the region's text at the field's line bounds and replace the
         middle, or insert a synthetic text at the insertion point
    2.4. Re-read the render; read the field back on the numbered entry or panic with

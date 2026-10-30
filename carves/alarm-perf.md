@@ -13,7 +13,7 @@ carve, which holds carves rather than parts.
 ## Status
 
 - [x] ~~**Item 1 — a census cache, so an old record costs git only when its code changed.**~~ **LANDED (2026-10-30 — `#121`.)**
-- [ ] **Item 2 — old records adopt fingerprints by commit order, and the census nudges.** **OPEN (#122.)** Holds the former Item 3: a fingerprint names its commit.
+- [x] ~~**Item 2 — old records adopt fingerprints by commit order, and the census nudges.**~~ **LANDED (2026-10-30 — `#122`.)** Holds the former Item 3: a fingerprint names its commit.
 
 ## Decisions
 
@@ -38,6 +38,18 @@ re-pulled and fingerprinted at a pull. Git keeps the fact anyway: the commit add
 without touching `**Pulled:**` is the adoption, and its message says so. Rejected: an `adopted`
 marker, which would touch the parser, `testdoc-schema.md`, the census and `update pulled` to carry
 a fact nothing reads.
+
+**DECIDED (Bill, at the start of `#122`, 2026-10-30): the adopt verb lists the moved records, not
+the census.** The census nudge is a count and the verb, costing no git; `update
+adopt-fingerprints` runs the commit-order check once, adopts what it can, and names the rest for
+a re-pull with the reason. After one run every remaining old record is a moved one, and every new
+pull is fingerprinted. Rejected: the census naming them (a blame per test doc and an ancestry check
+per record on every run, cached in new line kinds), and the census marking them stale.
+
+**DECIDED (Bill, same): unnumbered records are reported, not numbered.** Every write addresses a
+record by `**Alarm:**` number, and ark has 168 of 223 old records without one; the verb skips them,
+says how many, and names `minispec update number-alarms` to run first. Numbering stays a deliberate
+act.
 
 ## Item 1
 
@@ -79,9 +91,9 @@ workflow guards by pulling after the simplification pass. An adopted fingerprint
 adopted (decided below).
 
 **The nudges (Bill: "a nudge is good"):** the census, read-only as ever, prints one line when old
-records can adopt — the count and the verb — and names the old records whose code moved after
-their recording commit, which only a re-pull can settle. Both are silent at zero, and the second
-list only shrinks, since every new pull is fingerprinted.
+records remain — the count and the verb — and the verb names the old records whose code moved
+after their recording commit, which only a re-pull can settle (decided at `#122`, above). Silent
+at zero, and the count only shrinks, since every new pull is fingerprinted.
 
 **The walk, batched (from the former Item 3).** One `git log --format=%H -- <files>` over the
 union of the records' files, newest first, and each candidate commit's copies streamed through one
@@ -95,6 +107,18 @@ itself in `design/test-*.md` (the `@alarm-hash:` field is the only place one liv
 the newest commit whose sites hash to it and the commits since that touched any site; a hash
 matching no commit says so (proved against code never committed, or history rewritten). No
 `file#n`: the agent passes what the census printed. `--json` like the other queries.
+
+**As built (`#122`):** `update adopt-fingerprints`, the census nudge, and `query fingerprint`. The
+last-change walk reuses the census's pool with the commit hash added to each result; the batched
+walk is `git log --relative --name-only` plus one `git cat-file --batch` process reading
+`<commit>:./<file>`, with indexes keyed by blob. A record whose entry deviates is reported, not
+written, after one doubled field in ark stopped a trial run halfway. **Measured 2026-10-30, on
+clones:** this repository's 239 old records in 2.5s — 228 adopted and **9 moved**, every one a
+change in a later commit on the pull's own day or the commit order showed, which the day comparison
+has been reading as verified (test-Gaps #3 and #5, pulled at `#101`, with `Gaps.Add` changed at
+`#103` the same day); a second run adopted nothing. ark's in 8.3s — 39 adopted, 14 moved, 2 that
+cannot resolve (one is the generic function of gap `O46`), and 153 unnumbered, which wait on
+`update number-alarms`. `query fingerprint` answered three hashes in 0.19s.
 
 ### History of the former Item 3
 

@@ -68,8 +68,8 @@
 **Alarm:** 1
 **Fire alarm:** skip the reader's write — `assigned, werr = nil, nil` in place of `td.NumberAlarms()` — and confirm the run assigns nothing (dropping the call outright leaves `werr` unused and does not compile, which is not a pull)
 **Inject:** internal/update/alarmfields.go:NumberAlarms
-@alarm-hash: 9579278f18414cd2
-**Pulled:** 2026-10-30 — rang, by hand after `#119` gave `NumberAlarms` its name resolution: with the reader's write skipped, the run assigns nothing; restore byte-clean *Earlier —* 2026-09-07 — rang: `assigned [... []], want [4] — the freed 2 must not be reused`; restore byte-clean by copy, and again the same day after the simplification pass restructured the file, same signature
+@alarm-hash: f7db80dee75dd6ac
+**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `NumberAlarms`: with the reader's write skipped, `assigned [... []], want [4] — the freed 2 must not be reused`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#119` gave `NumberAlarms` its name resolution: with the reader's write skipped, the run assigns nothing; restore byte-clean *Earlier —* 2026-09-07 — rang: `assigned [... []], want [4] — the freed 2 must not be reused`; restore byte-clean by copy, and again the same day after the simplification pass restructured the file, same signature
 ## Test: a re-pull moves the leading date and a first pull is inserted after the site
 **Purpose:** validates R314 — the census reads the leading date, so a re-pull moves it and folds the old record after; the body's backticks survive; a first pull lands after the `**Inject:**` it vouches for; a number the document does not hold, or a key with none, is refused
 **Input:** an alarm carrying `2026-08-05 — rang, the original record`, re-pulled with a backticked body; an unpulled alarm pulled once; two bad keys
@@ -246,3 +246,15 @@
 **Inject:** internal/update/alarmfields.go:Update.testDocPath
 @alarm-hash: 775e14b01a76be02
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#119`: with the design directory no longer tried, `the design-relative name was refused`; restore byte-clean
+
+## Test: old records adopt fingerprints by commit order
+**Purpose:** R597, R598, R599
+**Input:** a repository whose pulls were recorded in one commit on 2026-01-01, with G changed in a later commit the same day; records for an unmoved site, G, an absent symbol, an already-fingerprinted record, an unnumbered one, and one whose Pulled line is on disk only
+**Expected:** the unmoved record adopts HEAD's fingerprint and is the only line written; G's record is moved, naming the site and the day — a change the day comparison reads as before the pull; the uncommitted, unresolvable and unnumbered records are named; a second run adopts nothing
+**Refs:** crc-Update.md, seq-alarm-freshness.md
+**Code:** internal/update/adopt_test.go
+**Alarm:** 18
+**Fire alarm:** drop the commit-order check from `judge`, leaving the day comparison alone, so the same-day change is adopted as proved. Red: `adopted [1 2], want [1]`.
+**Inject:** internal/update/adopt.go:judge
+@alarm-hash: ac258ee26ddeb7a5
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#122`: with the commit-order check taken as always true, `adopted [1 2], want [1]` — the same-day change adopted as proved; restore byte-clean

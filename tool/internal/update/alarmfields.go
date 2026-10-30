@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/zot/minispec/internal/parser"
 	"github.com/zot/minispec/internal/minispecsdom"
+	"github.com/zot/minispec/internal/parser"
 	"github.com/zot/minispec/internal/project"
 )
 
@@ -215,22 +215,11 @@ type NumberedDoc struct {
 // a position, so an existing one is kept whatever order it sits in, a freed one is never
 // handed out again, and a second run assigns nothing. A migration that also reflowed a
 // paragraph would be one nobody can review.
-func (u *Update) NumberAlarms(paths []string) ([]NumberedDoc, error) {
-	if len(paths) == 0 {
-		found, err := filepath.Glob(filepath.Join(u.Project.DesignDir, "test-*.md"))
-		if err != nil {
-			return nil, err
-		}
-		paths = found
+func (u *Update) NumberAlarms(names []string) ([]NumberedDoc, error) {
+	paths, err := u.testDocPaths(names)
+	if err != nil {
+		return nil, err
 	}
-	for i, p := range paths {
-		resolved, err := u.testDocPath(p)
-		if err != nil {
-			return nil, err
-		}
-		paths[i] = resolved
-	}
-	slices.Sort(paths)
 	var out []NumberedDoc
 	for _, p := range paths {
 		var assigned []int

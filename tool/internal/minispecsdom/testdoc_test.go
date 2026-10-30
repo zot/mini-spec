@@ -280,3 +280,34 @@ func TestAlarmHashTagIsReadAndReconciled(t *testing.T) {
 		t.Error("a doubled tag is not a deviation")
 	}
 }
+
+// CRC: crc-TestDoc.md | R597, R598
+// AdoptHashes writes one tag line above each named record's Pulled and nothing else, refuses a
+// record that already carries a fingerprint before any byte moves, and PulledLine names the line.
+func TestTestDocAdoptHashes(t *testing.T) {
+	src := "# T\n\n## Test: a\n**Fire alarm:** f\n**Inject:** a.go:F\n**Pulled:** 2026-01-01 — rang\n**Alarm:** 1\n\n" +
+		"## Test: b\n**Fire alarm:** g\n**Inject:** a.go:G\n@alarm-hash: 1111111111111111\n**Pulled:** 2026-01-01 — rang\n**Alarm:** 2\n\n" +
+		"## Test: c\n**Fire alarm:** h\n**Inject:** a.go:H\n**Pulled:** 2026-01-02 — rang\n**Alarm:** 3\n"
+	d := ParseTestDoc(src)
+	if got := d.Alarm(3).PulledLine(); got != 19 {
+		t.Errorf("record 3's Pulled line = %d, want 19", got)
+	}
+	if err := d.AdoptHashes(map[int]string{1: "aaaaaaaaaaaaaaaa", 2: "bbbbbbbbbbbbbbbb"}); !errors.Is(err, ErrNotAdoptable) {
+		t.Errorf("adopting over a fingerprint = %v, want ErrNotAdoptable", err)
+	}
+	if out, _ := d.Render(); out != src {
+		t.Fatal("a refused adoption moved bytes")
+	}
+	if err := d.AdoptHashes(map[int]string{1: "aaaaaaaaaaaaaaaa", 3: "cccccccccccccccc"}); err != nil {
+		t.Fatal(err)
+	}
+	out, _ := d.Render()
+	want := strings.Replace(src, "**Inject:** a.go:F\n", "**Inject:** a.go:F\n@alarm-hash: aaaaaaaaaaaaaaaa\n", 1)
+	want = strings.Replace(want, "**Inject:** a.go:H\n", "**Inject:** a.go:H\n@alarm-hash: cccccccccccccccc\n", 1)
+	if out != want {
+		t.Errorf("adoption wrote more than its tag lines:\n%s", out)
+	}
+	if d.Alarm(1).AlarmHash != "aaaaaaaaaaaaaaaa" || d.Alarm(3).Pulled.Date != "2026-01-02" {
+		t.Errorf("read back %+v, %+v", d.Alarm(1), d.Alarm(3))
+	}
+}

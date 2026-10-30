@@ -81,6 +81,7 @@ type TestEntry struct {
 	Alarm     int
 
 	line       int
+	pulledLine int
 	start, end int // the region's byte span in the document, [start, end)
 	fields     []field
 	deviations []Deviation
@@ -96,6 +97,10 @@ type field struct {
 
 // CRC: crc-TestDoc.md | R424
 func (e *TestEntry) Line() int { return e.line }
+
+// CRC: crc-TestDoc.md | R598
+// PulledLine is the 1-based line the `**Pulled:**` field starts on, 0 when there is none.
+func (e *TestEntry) PulledLine() int { return e.pulledLine }
 
 // CRC: crc-TestDoc.md | R422
 func (e *TestEntry) HasAlarm() bool { return e.field(fieldFireAlarm) != nil }
@@ -279,6 +284,7 @@ func (t *TestDoc) derive(e *TestEntry) {
 				continue
 			}
 			e.Pulled = &Pulled{Date: m[1], Body: strings.TrimSpace(m[2])}
+			e.pulledLine = t.doc.Line(f.start)
 		case tagAlarmHash:
 			e.AlarmHash = f.content
 		case fieldAlarm:
@@ -401,6 +407,46 @@ func (e *TestEntry) insertionPoint() int {
 		return f.end
 	}
 	return e.field(fieldFireAlarm).end
+}
+
+// ErrNotAdoptable refuses a fingerprint for a record that has no `**Pulled:**` or already has one. R597
+var ErrNotAdoptable = errors.New("minispecsdom: only a pulled record without a fingerprint can adopt one")
+
+// CRC: crc-TestDoc.md | Seq: seq-testdoc.md#2.2.4 | R597
+// AdoptHashes writes an `@alarm-hash:` line directly above each named record's `**Pulled:**`, all in
+// one window. Every record is checked before any byte moves, and nothing else is written.
+func (t *TestDoc) AdoptHashes(hashes map[int]string) error {
+	var writes []replacement
+	for n, hash := range hashes {
+		e, err := t.writable(n)
+		if err != nil {
+			return err
+		}
+		pulled := e.field(fieldPulled)
+		if pulled == nil || e.AlarmHash != "" || hash == "" {
+			return fmt.Errorf("alarm %d: %w", n, ErrNotAdoptable)
+		}
+		writes = append(writes, replacement{pulled.start, pulled.start, tagLine(hash)})
+	}
+	slices.SortFunc(writes, func(a, b replacement) int { return cmp.Compare(a.start, b.start) })
+	err := t.doc.Mutate(func() error {
+		for _, w := range writes {
+			if err := t.insertLine(w.start, w.text); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	t.reload()
+	for n, hash := range hashes {
+		got := t.Alarm(n)
+		ok := got != nil && got.Pulled != nil && got.AlarmHash == hash
+		mustReadBack("TestDoc", "AdoptHashes", strconv.Itoa(n), ok, hash, fmt.Sprintf("%+v", got))
+	}
+	return nil
 }
 
 // CRC: crc-TestDoc.md | Seq: seq-testdoc.md#2.2.2 | R427

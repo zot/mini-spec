@@ -21,8 +21,8 @@
 **Alarm:** 2
 **Fire alarm:** let a repeated field overwrite the first rather than deviate. Red: the entry reads `Alarm` 2 and the write over it succeeds.
 **Inject:** internal/minispecsdom/testdoc.go:TestDoc.derive
-@alarm-hash: 0b4fec9f58f23b2c
-**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `derive`, which gained the tag,: with a repeated field overwriting the first, `first read 2` and the doubled-tag case undetected; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `first read 2` with only the Pulled-date deviation left; restore clean. *Earlier —* 2026-09-06 — rang, by hand: `first read 2 with [Pulled leads with a date]` — the second `**Alarm:**` overwrote the first and the doubling went unlisted; restore byte-clean
+@alarm-hash: ef40cc4c2f9f93a8
+**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `derive`: with a repeated field overwriting the first, `first read 2` — the doubled entry no longer deviates; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#114` rewrote `derive`, which gained the tag,: with a repeated field overwriting the first, `first read 2` and the doubled-tag case undetected; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `first read 2` with only the Pulled-date deviation left; restore clean. *Earlier —* 2026-09-06 — rang, by hand: `first read 2 with [Pulled leads with a date]` — the second `**Alarm:**` overwrote the first and the doubling went unlisted; restore byte-clean
 ## Test: SetPulled replaces with history, or inserts after Inject or Fire alarm
 **Purpose:** R425, R426
 **Input:** the fixture's alarm 3 → `SetPulled(3, "2026-09-07", …)`; after `NumberAlarms`, the third entry's first pull; a bare entry with `Fire alarm` and `Alarm` only
@@ -88,3 +88,15 @@
 **Inject:** internal/minispecsdom/testdoc.go:TestDoc.readFields
 @alarm-hash: 8d8568d5c1754777
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#114`: with a tag line no longer ending the field above it, `AlarmHash = ""` — the tag folded into the record; restore byte-clean
+
+## Test: adopting writes only the tag lines
+**Purpose:** R597, R598
+**Input:** three pulled records, the second already fingerprinted; a request naming the first two, then one naming the first and third
+**Expected:** the first request is refused with no byte moved; the second writes one `@alarm-hash:` line directly above each named record's `Pulled` and nothing else; the third record's `Pulled` starts on line 19
+**Refs:** crc-TestDoc.md, seq-testdoc.md
+**Code:** internal/minispecsdom/testdoc_test.go
+**Alarm:** 9
+**Fire alarm:** drop the refusal of a record that already carries a fingerprint, so adoption writes a second `@alarm-hash:` line and the entry deviates. Red: the reader's read-back panics — `TestDoc.AdoptHashes on "2" did not read back`, the entry deviating with `` `@alarm-hash:` again ``.
+**Inject:** internal/minispecsdom/testdoc.go:TestDoc.AdoptHashes
+@alarm-hash: 4b52dae62d9c05fb
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#122`: with the refusal of a fingerprinted record dropped, the second tag doubled the field and the read-back panicked — `TestDoc.AdoptHashes on "2" did not read back`, deviating with `@alarm-hash:` again at line 14; restore byte-clean

@@ -80,6 +80,8 @@ type Git struct {
 	logs    int
 	// census is the history walks kept across runs, loaded on first use. R595
 	census *censusCache
+	// ancestors answers each `merge-base --is-ancestor` pair once per run. R597
+	ancestors map[string]bool
 }
 
 // NewGit returns a Git answering about the given directory.
@@ -219,8 +221,7 @@ func (g *Git) LastChanged(file, symbol string) (time.Time, error) {
 		if when, hit := g.cachedChange(file, symbol, start, end); hit { // R595
 			return when, nil
 		}
-		when, err := logRange(g.workDir, file, start, end)
-		r = logResult{when, err}
+		r = logRange(g.workDir, file, start, end)
 		g.remember(key, r)
 	}
 	if r.err == nil {
@@ -229,10 +230,12 @@ func (g *Git) LastChanged(file, symbol string) (time.Time, error) {
 	return r.when, r.err
 }
 
-// logResult is one site range's history walk: the day it last changed, or why it could not say.
+// logResult is one site range's history walk: the day it last changed and the commit that
+// changed it, or why it could not say.
 type logResult struct {
-	when time.Time
-	err  error
+	when   time.Time
+	commit string
+	err    error
 }
 
 func rangeKey(file string, start, end int) string {
@@ -258,11 +261,7 @@ func (g *Git) PrefetchLastChanged(sites []Site) {
 	if !g.IsRepo() {
 		return
 	}
-	type job struct {
-		key, file  string
-		start, end int
-	}
-	var jobs []job
+	var jobs []rangeJob
 	seen := map[string]bool{}
 	for _, s := range sites {
 		if tracked, err := g.Tracked(s.File); err != nil || !tracked {
@@ -280,11 +279,23 @@ func (g *Git) PrefetchLastChanged(sites []Site) {
 			continue
 		}
 		seen[key] = true
-		jobs = append(jobs, job{key, s.File, start, end})
+		jobs = append(jobs, rangeJob{key, s.File, start, end})
 	}
-	// The workers touch no Git field — the directory is copied out first — and each writes only
-	// its own jobs' slots of got, which nothing reads until all have finished.
-	dir := g.workDir
+	for i, r := range walkRanges(g.workDir, jobs) {
+		g.remember(jobs[i].key, r)
+	}
+}
+
+// rangeJob is one site range for the pool to walk.
+type rangeJob struct {
+	key, file  string
+	start, end int
+}
+
+// walkRanges runs every job's history walk on a pool as wide as the machine. The workers touch no
+// Git field — they are handed the directory — and each writes only its own jobs' slots of got,
+// which nothing reads until all have finished. R594
+func walkRanges(dir string, jobs []rangeJob) []logResult {
 	got := make([]logResult, len(jobs))
 	next := make(chan int)
 	var wg sync.WaitGroup
@@ -293,8 +304,7 @@ func (g *Git) PrefetchLastChanged(sites []Site) {
 		go func() {
 			defer wg.Done()
 			for i := range next {
-				when, err := logRange(dir, jobs[i].file, jobs[i].start, jobs[i].end)
-				got[i] = logResult{when, err}
+				got[i] = logRange(dir, jobs[i].file, jobs[i].start, jobs[i].end)
 			}
 		}()
 	}
@@ -303,20 +313,18 @@ func (g *Git) PrefetchLastChanged(sites []Site) {
 	}
 	close(next)
 	wg.Wait()
-	for i, j := range jobs {
-		g.remember(j.key, got[i])
-	}
+	return got
 }
 
 // R303, R594
 // logRange is the history walk itself, touching no Git state so the prefetch pool can run it on
-// any goroutine: `git log -L` over the range, the newest commit's date.
-func logRange(workDir, file string, start, end int) (time.Time, error) {
+// any goroutine: `git log -L` over the range, the newest commit's date and hash.
+func logRange(workDir, file string, start, end int) logResult {
 	cmd := exec.Command("git", "log", "-L", fmt.Sprintf("%d,%d:%s", start, end, file), "--format=%H|%ad", "--date=short")
 	cmd.Dir = workDir
 	out, err := cmd.Output()
 	if err != nil {
-		return time.Time{}, ErrUnresolvedSite
+		return logResult{err: ErrUnresolvedSite}
 	}
 	for _, line := range strings.Split(string(out), "\n") {
 		hash, date, ok := strings.Cut(strings.TrimSpace(line), "|")
@@ -332,9 +340,9 @@ func logRange(workDir, file string, start, end int) (time.Time, error) {
 		if perr != nil {
 			continue
 		}
-		return when, nil
+		return logResult{when: when, commit: hash}
 	}
-	return time.Time{}, nil
+	return logResult{}
 }
 
 // CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.3 | R309

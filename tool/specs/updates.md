@@ -292,6 +292,45 @@ hashed.
 with what caveat — that is the reader's judgment, and the one thing a delegate is forbidden to
 send back. The tool supplies the placement, the stamp and the fold.
 
+## minispec update adopt-fingerprints [file...]
+
+Gives an **old record** — one pulled before fingerprints existed, with `**Inject:**` sites and no
+`@alarm-hash:` — the fingerprint `update pulled` would have written, **when the code it proved is
+provably the code in HEAD**. With no argument it covers every `design/test-*.md`; named files
+narrow it, named as `number-alarms` names them.
+
+**The test is commit order, not the day** (Bill, 2026-10-30): several features committed in one
+day can each change one alarm's code, and a day comparison reads all of them as before the pull.
+The **recording commit** is the commit that last wrote the record's `**Pulled:**` line, found by
+one `git blame` per test design over the working tree. Each site's **last change** is the newest
+commit `git log -L` names over its extent in HEAD. A record is adopted when, for every site, that
+commit is the recording commit or an ancestor of it (`git merge-base --is-ancestor`) **and** its
+day is not after the pull's date — the second because a pull recorded on disk can be committed
+after a later change to its code. HEAD's code is then the code that existed when the pull was
+recorded, and the fingerprint is HEAD's (`HeadHash`). What stays invisible is an edit after the
+pull inside the recording commit itself, which the workflow guards by pulling after the
+simplification pass. **An adopted fingerprint carries no mark** (decided in
+`carves/alarm-perf.md`): the commit adding `@alarm-hash:` without touching `**Pulled:**` is the
+adoption, and its message says so.
+
+**What it does not adopt, it names**, and it writes nothing else:
+
+- **moved** — a site changed in a commit after the recording commit, or on a later day: the record
+  is named with the site, the commit and its day, for a re-pull, which is the only thing that can
+  settle it;
+- **not committed** — the `**Pulled:**` line is newer than HEAD, so there is no recording commit yet;
+- **cannot resolve** — a site resolves to nothing, to two declarations, or has no history: the
+  census already reports it, and the reason is named;
+- **unnumbered** — every write addresses a record by `**Alarm:**` number, so these are skipped and
+  counted, and `minispec update number-alarms` is named to run first (Bill, 2026-10-30: numbering
+  stays a deliberate act; ark had 168 of 223 old records without one).
+
+The only bytes written are the `@alarm-hash:` lines, each directly above its record, as `update
+pulled` places them. *Idempotent by construction:* a second run finds the adopted records
+fingerprinted and reports only what it could not adopt — after one run, the old records left are
+the ones a re-pull must settle. The history walks run on the census's worker pool; the blame runs
+once per test design.
+
 ## minispec update inject `<doc>#<n>` `<file:symbol>[, ...]`
 
 Re-sites a fire alarm, and **voids its `**Pulled:**` when the sites resolve to different code.**

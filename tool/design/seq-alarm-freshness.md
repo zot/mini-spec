@@ -73,6 +73,7 @@ nothing" — the failure mode this whole feature is a response to.
 2.5. query alarms: close with the census of the four counts
 2.6. query alarms --unverified: drop the verified entries from the list, and from the list only
 2.7. query alarms --brief: replace each surviving entry's line with its brief — diagram 3
+2.8. query alarms: while old records remain — pulled, anchored, no fingerprint — print one line counting them and naming update adopt-fingerprints; no git   // R602
 ```
 
 **Step 2.3 is the load-bearing omission.** Stale is closable and should normally read
@@ -126,3 +127,31 @@ agent definition that runs it — invariant, so minting it per alarm would be re
 rather than information. The contract does not: *evidence, never a verdict* is the single
 sentence that decides whether the delegation is worth doing, since a puller that returns a
 verdict has pre-empted the judgment the delegation exists to keep (R202).
+
+## 4. Adopting old records
+
+```
+4. update adopt-fingerprints [file...]   // R597, R598, R599
+4.1. Read every named test design (all by default); keep the old records: pulled, anchored, no fingerprint
+4.2. Set aside the unnumbered ones, counted, naming update number-alarms
+4.3. Per document with an old record, one git blame of the working-tree copy; each record's recording commit is its Pulled line's; none yet — not committed
+4.4. Walk every remaining site's last change on the pool — the newest commit over its extent in HEAD, hash and day; a site that cannot resolve names its reason
+4.5. Adopt a record when each site's commit is the recording commit or an ancestor of it, and its day is not after the pull's; otherwise moved, naming the site, commit and day
+4.6. Per document, write HEAD's fingerprint above every adopted record in one window; nothing else
+4.7. Report per document what was adopted, then moved, not committed, cannot resolve, unnumbered
+```
+
+**Step 4.5 checks the day as well as the order** because a pull recorded on disk can be committed
+after a later change to its code: order alone would call that change older than the record.
+
+## 5. Looking up fingerprints
+
+```
+5. query fingerprint <hash>...   // R600, R601
+5.1. Read every test design; find the record carrying each hash; a hash none carries is unknown
+5.2. One git log --name-only over the union of the found records' files: commits newest first, each with the files it touched
+5.3. Start one git cat-file --batch process; each copy is asked for once and its declarations indexed once per blob
+5.4. Per record: HEAD's hash equal — unchanged; else walk the commits that touched its files, hashing its sites at each, to the newest match; the newer commits whose hash differs from the one below are what changed it
+5.5. No commit matches: the working tree hashing to it — not committed; otherwise no commit matches
+5.6. Report one answer per hash, in the order given; --json one object per hash
+```

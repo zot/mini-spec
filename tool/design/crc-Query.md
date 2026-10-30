@@ -1,5 +1,5 @@
 # Query
-**Requirements:** R10-17, R79, R102, R185-187, R189, R191-193, R198-204, R317-322, R326, R502-507, R518, R519, R531, R538, R539, R549
+**Requirements:** R10-17, R79, R102, R185-187, R189, R191-193, R198-204, R317-322, R326, R502-507, R518, R519, R531, R538, R539, R549, R600, R602
 
 Read-only operations that query parsed design data.
 
@@ -11,6 +11,9 @@ Read-only operations that query parsed design data.
 - gaps: parsed gaps
 
 ## Does
+- FingerprintReport(found, history): each hash's answer — unknown, unchanged, changed since (the
+  match and the newer commits, short hash, day, subject), not committed, no commit matches (R600)
+- Unfingerprinted(alarms): the census nudge's count — pulled, anchored, no fingerprint; no git (R602)
 - Requirements(): list all requirements with text and source
 - Alarms(): list every recorded fire alarm with its freshness state and close with the
   census. Asked rather than emitted: it carries the two states that stay non-zero for

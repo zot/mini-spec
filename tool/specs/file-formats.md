@@ -17,7 +17,7 @@
 | `seq-*.md` | Sequence diagram. Optional dotted-number anchors (`1.`, `1.1`, `1.1.1.`) within tree/UML/lane drawings. Numbering is opt-in per file; once present it must be contiguous from `1.` per diagram. | [validate.md](validate.md) (numbering rules, anchor resolution) |
 | `ui-*.md`, `manifest-*.md` | Other design artifacts. Tool tracks presence/listing only — content is not parsed. | [validate.md](validate.md)
 | `.minispec/backup/census-cache.md` | Machine-local and git-ignored: one line per alarm site — `` - `<repo-relative file>:<symbol>` <extent hash> <YYYY-MM-DD or never> `` — the census's cached history walks, keyed by the hash of the site's code in HEAD. Safe to delete. | [validate.md](validate.md) |
-| `test-*.md` | Test designs, read through `minispecsdom`'s test-document reader: `## Test:` entries with the five alarm fields (`**Fire alarm:**`, `**Inject:**`, `**Pulled:**`, `**Code:**`, `**Alarm:**`) and the `@alarm-hash:` tag `update pulled` writes beside a record; written by `update pulled`, `update inject`, `update number-alarms`. | [queries.md](queries.md), [updates.md](updates.md) (Artifacts manifest completeness) |
+| `test-*.md` | Test designs, read through `minispecsdom`'s test-document reader: `## Test:` entries with the five alarm fields (`**Fire alarm:**`, `**Inject:**`, `**Pulled:**`, `**Code:**`, `**Alarm:**`) and the `@alarm-hash:` tag `update pulled` writes beside a record; written by `update pulled`, `update inject`, `update number-alarms`, `update adopt-fingerprints`. | [queries.md](queries.md), [updates.md](updates.md) (Artifacts manifest completeness) |
 
 ## Spec files (`specs/`)
 
