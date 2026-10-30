@@ -1,5 +1,5 @@
 # CLI
-**Requirements:** R1, R2, R35, R36, R49, R50, R54, R55, R60, R62, R79-83, R89, R103, R115-117, R152-160, R169, R174-176, R189, R196, R198, R199, R204, R207, R208, R212, R213, R215-218, R241, R244, R247, R253-256, R261, R262, R264, R265, R268, R277, R280-283, R285, R299, R301, R313-315, R317, R323, R324, R329, R331, R332, R334-336, R455, R458, R461, R463, R467-469, R475-478, R484, R488, R489, R495, R496, R502-505, R507, R531, R538, R539, R545, R546, R572, R575
+**Requirements:** R1, R2, R35, R36, R49, R50, R54, R55, R60, R62, R79-83, R89, R103, R115-117, R152-160, R169, R174-176, R189, R196, R198, R199, R204, R207, R208, R212, R213, R215-218, R241, R244, R247, R253-256, R261, R262, R264, R265, R268, R277, R280-283, R285, R299, R301, R313-315, R317, R323, R324, R329, R331, R332, R334-336, R455, R458, R461, R463, R467-469, R475-478, R484, R488, R489, R495, R496, R502-505, R507, R531, R538, R539, R545, R546, R572, R575, R580, R581
 
 Command-line interface handling.
 
@@ -10,6 +10,7 @@ Command-line interface handling.
 - version: build-time version string
 
 ## Does
+- `--timing`: lifted out of the arguments wherever it sits (`liftFlag`) before the global flags are parsed, since a global flag after the subcommand is dropped silently; hands stderr to `validate` and `phase` as their stage writer (R580, R581)
 - `pending changes`: the cleanup report over the anchor — names the question it answers,
   lists each moved path with its category, hands over the two repair commands (R335, R336)
 - the missing-layer crank handle: on a queue verb's typed refusal, print which files are

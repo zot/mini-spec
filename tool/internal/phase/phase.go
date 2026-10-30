@@ -3,6 +3,7 @@ package phase
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -24,6 +25,8 @@ type Result struct {
 type Phase struct {
 	Project *project.Project
 	Query   *query.Query
+	// Timing is handed to the validation a phase runs. R580
+	Timing io.Writer
 }
 
 // New creates a new Phase instance
@@ -62,9 +65,16 @@ func (ph *Phase) RunSpec() *Result {
 	return r
 }
 
-// runSubset runs full validation and emits only the issue categories listed.
+// runSubset runs the validation told which categories it reports, so the stages none of them
+// consume are skipped, and emits only those categories.
 func (ph *Phase) runSubset(name string, categories []string) *Result {
 	v := validate.New(ph.Project)
+	v.Timing = ph.Timing
+	// R577 — the categories this phase reports are the ones the run computes.
+	v.Wants = map[string]bool{}
+	for _, c := range categories {
+		v.Wants[c] = true
+	}
 	full, err := v.Run()
 	if err != nil {
 		return &Result{Phase: name, Body: fmt.Sprintf("  %v\n", err)}

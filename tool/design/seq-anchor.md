@@ -1,5 +1,5 @@
 # Sequence: reading and writing traceability comments
-**Requirements:** R342, R343, R344, R345, R346, R347
+**Requirements:** R342, R343, R344, R345, R347, R579
 
 Three diagrams: the pass, one comment's parse, and a guarded list write.
 
@@ -11,9 +11,11 @@ Three diagrams: the pass, one comment's parse, and a guarded list write.
         to `Language().Comment.Kind` — two configured strings, no word spelled here
    1.2. A candidate gets a fresh `TraceabilityComment` and `Parse(opener, ctx)`
         1.2.1. false: the node is dropped and the walk advances
-        1.2.2. true: inside one `Mutate` window, `Replace(opener, node)`, then `Remove`
-               the interior text and the closer — they now live inside the node
+        1.2.2. true: the node is kept, with its opener, for the splice in 1.4
    1.3. The pass returns every node it spliced, in document order
+   1.4. Every kept node is spliced inside **one** `Mutate` window for the whole pass:
+        `Replace(opener, node)`, then `Remove` the interior text and the closer — they now
+        live inside the node. One window, so one rebuild; a window per node was quadratic   // R579
 
 ## 2. One comment parses itself
 

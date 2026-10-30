@@ -3,7 +3,9 @@ package cli
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -92,5 +94,37 @@ func TestAddGapRefusesAMisreadDescriptionAndWritesNothing(t *testing.T) {
 	}
 	if code := (&CLI{Quiet: true}).runUpdate([]string{"add-gap", "O", "the matcher takes `\"src/**\"` now"}); code != 0 {
 		t.Errorf("the backquoted description must be accepted, exit %d", code)
+	}
+}
+
+// CRC: crc-CLI.md | R580, R581
+// --timing written after the subcommand, where global flags are dropped without a word, still
+// reaches the validation: a request for timing that did nothing would hide the cost it asked for.
+func TestTimingIsHonoredAfterTheSubcommand(t *testing.T) {
+	root := mintProject(t)
+	// Run's gate wants a repository root with its configuration, which the minted design root
+	// alone is not.
+	if out, err := exec.Command("git", "init", "-q", root).CombinedOutput(); err != nil {
+		t.Skipf("git init: %v\n%s", err, out)
+	}
+	for rel, body := range map[string]string{
+		".minispec/config.toml": "track = \"private-trajectory\"\n",
+		".gitignore":            "/PENDING.md\n/CURRENT.md\n/DONE.md\n/.carves/\n",
+	} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	errOut := capturingStderr(t, func() {
+		(&CLI{}).Run([]string{"phase", "requirements", "--timing"})
+	})
+	if !strings.Contains(errOut, "timing  total") {
+		t.Errorf("--timing after the subcommand wrote no timing lines:\n%s", errOut)
+	}
+	if !regexp.MustCompile(`timing  harvest +skipped`).MatchString(errOut) {
+		t.Errorf("phase requirements does not report the harvest skipped:\n%s", errOut)
 	}
 }

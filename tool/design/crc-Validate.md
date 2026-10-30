@@ -1,5 +1,5 @@
 # Validate
-**Requirements:** R3, R24-31, R40-43, R63-66, R68-70, R72, R76, R78, R84-86, R88, R90-93, R97-101, R179, R183, R184, R188, R327, R516, R557, R566, R573
+**Requirements:** R3, R24-31, R40-43, R63-66, R68-70, R72, R76, R78, R84-86, R88, R90-93, R97-101, R179, R183, R184, R188, R327, R516, R557, R566, R573, R577, R578, R580
 
 Runs structural validations and reports findings.
 
@@ -9,7 +9,9 @@ Runs structural validations and reports findings.
 - issues: deduplicated list of problems, bucketed by category
 
 ## Does
-- Run(): execute all validations, return ValidationResult
+- Run(): execute all validations, return ValidationResult. With `Wants` set, the code harvest runs only when a wanted category is one it computes (`harvestCategories`) and the alarm census only when `VoidedAlarms` is wanted; the markdown stages always run (R577)
+- Timing: a writer receiving one line per stage of Run, `skipped` for a stage not needed, then a total; nil writes nothing — `stageClock` (R580)
+- Wants: the result categories the caller reports, by ValidationResult field name; nil wants all (R577)
 - ValidateRequirements(): check format, unique numbering (no duplicates/gaps, order-independent)
 - ValidateCRCCards(): check Requirements fields, valid Rn refs
 - ValidateArtifacts(): check structure, file existence

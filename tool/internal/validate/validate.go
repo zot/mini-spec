@@ -3,18 +3,20 @@ package validate
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/zot/minispec/internal/alarm"
+	"github.com/zot/minispec/internal/minispecsdom"
 	"github.com/zot/minispec/internal/parser"
 	"github.com/zot/minispec/internal/project"
 	"github.com/zot/minispec/internal/query"
-	"github.com/zot/minispec/internal/minispecsdom"
 )
 
 // ValidationResult contains issues bucketed by category. R84
@@ -62,6 +64,77 @@ type ValidationResult struct {
 type Validate struct {
 	Project *project.Project
 	Query   *query.Query
+	// Wants names the result categories the caller reports, by ValidationResult field name;
+	// nil wants them all. An expensive stage runs only when a wanted category consumes it, and
+	// the cheap markdown stages always run. R577
+	Wants map[string]bool
+	// Timing receives one line per stage of Run, then a total; nil writes nothing. R580
+	Timing io.Writer
+}
+
+// harvestCategories are the result categories computed from the harvest of traceability
+// comments in code; the harvest runs only when one of them is wanted. A category computed
+// from the harvest and missing here would read empty under a phase, which reads as clean —
+// the guard test runs every category alone to catch exactly that. R577, R578
+var harvestCategories = []string{"MissingDesignRefs", "MissingSeqFragments", "MissingTraceability", "UnreadCode", "MissingImplCoverage"}
+
+// CRC: crc-Validate.md | R580
+// stageClock writes one line per stage of Run as it finishes, then the run's total. A nil
+// writer makes every call a no-op, so a run without --timing pays nothing for it.
+type stageClock struct {
+	w           io.Writer
+	start, last time.Time
+}
+
+func newStageClock(w io.Writer) *stageClock {
+	now := time.Now()
+	return &stageClock{w: w, start: now, last: now}
+}
+
+// done reports the stage that just finished and starts the next one's clock.
+func (c *stageClock) done(stage string) {
+	if c.w == nil {
+		return
+	}
+	now := time.Now()
+	c.line(stage, now.Sub(c.last).Round(time.Millisecond))
+	c.last = now
+}
+
+// skipped reports a stage this run did not need. R580
+func (c *stageClock) skipped(stage string) {
+	if c.w == nil {
+		return
+	}
+	c.line(stage, "skipped")
+	c.last = time.Now()
+}
+
+// total reports the whole run.
+func (c *stageClock) total() {
+	if c.w == nil {
+		return
+	}
+	c.line("total", time.Since(c.start).Round(time.Millisecond))
+}
+
+// line writes one timing line, so every stage, skipped or not, lines up in the same columns.
+func (c *stageClock) line(stage string, value any) {
+	fmt.Fprintf(c.w, "timing  %-20s %9s\n", stage, value)
+}
+
+// R577
+// wants reports whether any of categories is wanted.
+func (v *Validate) wants(categories ...string) bool {
+	if v.Wants == nil {
+		return true
+	}
+	for _, c := range categories {
+		if v.Wants[c] {
+			return true
+		}
+	}
+	return false
 }
 
 // New creates a new Validate instance
@@ -80,6 +153,7 @@ func (v *Validate) Run() (*ValidationResult, error) {
 		SeqDuplicateIDs:     make(map[string][]string),
 	}
 
+	clock := newStageClock(v.Timing)
 	reqs, err := v.Query.Requirements()
 	if err != nil {
 		return nil, fmt.Errorf("requirements.md: %w", err)
@@ -87,6 +161,7 @@ func (v *Validate) Run() (*ValidationResult, error) {
 	validReqs, retired, dups, numberingGaps := summarizeRequirements(reqs)
 	result.DuplicateReqs = dups
 	result.ReqNumberingGaps = numberingGaps
+	clock.done("requirements")
 
 	cards, err := v.parseAllCRCCards()
 	if err != nil {
@@ -105,6 +180,8 @@ func (v *Validate) Run() (*ValidationResult, error) {
 		}
 	}
 
+	clock.done("crc cards")
+
 	gaps, err := v.Query.Gaps()
 	if err != nil {
 		return nil, fmt.Errorf("design.md Gaps: %w", err)
@@ -121,6 +198,8 @@ func (v *Validate) Run() (*ValidationResult, error) {
 		}
 	}
 
+	clock.done("gaps")
+
 	covered := make(map[string]bool)
 	for _, c := range cards {
 		for _, ref := range c.Requirements {
@@ -136,6 +215,8 @@ func (v *Validate) Run() (*ValidationResult, error) {
 		}
 		result.UncoveredReqs = append(result.UncoveredReqs, r.ID)
 	}
+
+	clock.done("coverage")
 
 	artifacts, err := v.Query.Artifacts()
 	if err != nil {
@@ -169,74 +250,90 @@ func (v *Validate) Run() (*ValidationResult, error) {
 		}
 	}
 
-	// CRC: crc-Validate.md | Seq: seq-validate.md | R29, R42, R68, R69, R513, R516
-	// Every traceability fact below comes from the one harvest query implementation also
-	// reads, so a ref counts here exactly where it counts there.
-	configured, err := v.Project.Languages()
-	if err != nil {
-		return nil, err
-	}
-	harvest, err := parser.HarvestArtifacts(v.Project.RootPath, artifacts, configured)
-	if err != nil {
-		return nil, err
-	}
-	for _, u := range harvest.Unread {
-		result.UnreadCode = append(result.UnreadCode, u.Where()+": "+u.Reason)
-	}
+	clock.done("artifacts")
 
-	implCovered := make(map[string]bool)
-	for _, fh := range harvest.Files {
-		hasCRC := false
-		for _, c := range fh.Comments {
-			if len(c.CRC) > 0 {
-				hasCRC = true
-			}
-			// CRC and Seq refs must resolve to files in design/.
-			// dedupAndSortAll handles deduplication of the result list.
-			for _, ref := range c.CRC {
-				if _, err := os.Stat(v.Project.DesignPath(ref)); os.IsNotExist(err) {
-					result.MissingDesignRefs[fh.Path] = append(result.MissingDesignRefs[fh.Path], ref)
+	// R577 — the harvest is the expensive stage; it runs only when a wanted category reads it.
+	if v.wants(harvestCategories...) {
+		// CRC: crc-Validate.md | Seq: seq-validate.md | R29, R42, R68, R69, R513, R516
+		// Every traceability fact below comes from the one harvest query implementation also
+		// reads, so a ref counts here exactly where it counts there.
+		configured, err := v.Project.Languages()
+		if err != nil {
+			return nil, err
+		}
+		harvest, err := parser.HarvestArtifacts(v.Project.RootPath, artifacts, configured)
+		if err != nil {
+			return nil, err
+		}
+		for _, u := range harvest.Unread {
+			result.UnreadCode = append(result.UnreadCode, u.Where()+": "+u.Reason)
+		}
+
+		implCovered := make(map[string]bool)
+		for _, fh := range harvest.Files {
+			hasCRC := false
+			for _, c := range fh.Comments {
+				if len(c.CRC) > 0 {
+					hasCRC = true
+				}
+				// CRC and Seq refs must resolve to files in design/.
+				// dedupAndSortAll handles deduplication of the result list.
+				for _, ref := range c.CRC {
+					if _, err := os.Stat(v.Project.DesignPath(ref)); os.IsNotExist(err) {
+						result.MissingDesignRefs[fh.Path] = append(result.MissingDesignRefs[fh.Path], ref)
+					}
+				}
+				for _, ref := range c.Seq {
+					file, fragment := parser.SplitSeqRef(ref)
+					if _, err := os.Stat(v.Project.DesignPath(file)); os.IsNotExist(err) {
+						result.MissingDesignRefs[fh.Path] = append(result.MissingDesignRefs[fh.Path], ref)
+						continue
+					}
+					if fragment == "" {
+						continue
+					}
+					doc, err := parser.ParseSeqDoc(v.Project.DesignPath(file))
+					if err != nil || !doc.Has(fragment) {
+						result.MissingSeqFragments[fh.Path] = append(result.MissingSeqFragments[fh.Path], ref)
+					}
+				}
+				for _, ref := range c.Refs {
+					if !validReqs[ref] && !retired[ref] {
+						result.MissingDesignRefs[fh.Path] = append(result.MissingDesignRefs[fh.Path], ref)
+					}
+					implCovered[ref] = true
 				}
 			}
-			for _, ref := range c.Seq {
-				file, fragment := parser.SplitSeqRef(ref)
-				if _, err := os.Stat(v.Project.DesignPath(file)); os.IsNotExist(err) {
-					result.MissingDesignRefs[fh.Path] = append(result.MissingDesignRefs[fh.Path], ref)
-					continue
-				}
-				if fragment == "" {
-					continue
-				}
-				doc, err := parser.ParseSeqDoc(v.Project.DesignPath(file))
-				if err != nil || !doc.Has(fragment) {
-					result.MissingSeqFragments[fh.Path] = append(result.MissingSeqFragments[fh.Path], ref)
-				}
-			}
-			for _, ref := range c.Refs {
-				if !validReqs[ref] && !retired[ref] {
-					result.MissingDesignRefs[fh.Path] = append(result.MissingDesignRefs[fh.Path], ref)
-				}
-				implCovered[ref] = true
+			if !hasCRC {
+				result.MissingTraceability = append(result.MissingTraceability, fh.Path)
 			}
 		}
-		if !hasCRC {
-			result.MissingTraceability = append(result.MissingTraceability, fh.Path)
-		}
-	}
 
-	for _, r := range reqs {
-		if r.Retired || approvedReqs[r.ID] || implCovered[r.ID] {
-			continue
+		for _, r := range reqs {
+			if r.Retired || approvedReqs[r.ID] || implCovered[r.ID] {
+				continue
+			}
+			result.MissingImplCoverage = append(result.MissingImplCoverage, r.ID)
 		}
-		result.MissingImplCoverage = append(result.MissingImplCoverage, r.ID)
+		clock.done("harvest")
+	} else {
+		clock.skipped("harvest")
 	}
-
 	v.validateSeqNumbering(result)
+	clock.done("sequence numbering")
 
-	v.checkAlarmFreshness(result)
+	if v.wants("VoidedAlarms") { // R577 — no phase reports the census
+		v.checkAlarmFreshness(result)
+		clock.done("census")
+	} else {
+		clock.skipped("census")
+	}
 	v.checkReaderAgreement(result)
+	clock.done("reader agreement")
 	v.checkDelimiters(result)
+	clock.done("delimiters")
 	dedupAndSortAll(result)
+	clock.total()
 	return result, nil
 }
 

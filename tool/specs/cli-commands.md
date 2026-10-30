@@ -104,5 +104,6 @@ Exactly one `--track-*` flag is required. `--repair` inverts the `.minispec/` pr
 | `--src-dir <path>` | Override source directory location. |
 | `--quiet` | Minimal output. |
 | `--json` | Emit JSON output where supported (most `query` subcommands). |
+| `--timing` | On `validate` and `phase`: one stderr line per validation stage with its time, `skipped` for a stage the phase does not need, and a total. Honored anywhere on the command line, unlike the flags above, which are read only before the subcommand ([validate.md](validate.md)). |
 | `--version`, `-v` | Print `minispec <version>` and exit. |
 | `-h`, `--help` | Show top-level help. |

@@ -240,12 +240,12 @@ func descSep(text string) (int, int) {
 	return len(text), 0
 }
 
-// CRC: crc-TraceabilityComment.md | Seq: seq-anchor.md#1 | R346
+// CRC: crc-TraceabilityComment.md | Seq: seq-anchor.md#1, seq-anchor.md#1.4 | R579
 //
 // Comments is the second pass. Every opener whose group kind equals the language's
 // Comment.Kind — two configured strings compared, no word spelled here — is tried;
-// each success replaces its run from opener to closer inside its own mutation
-// window. Nothing else in the document is touched.
+// each success replaces its run from opener to closer, all inside one mutation
+// window for the whole pass. Nothing else in the document is touched.
 func Comments(d *sdom.Doc, ctx *sdom.BracketContext) ([]*TraceabilityComment, error) {
 	lang := ctx.Language()
 	kind := lang.Comment.Kind
@@ -264,25 +264,34 @@ func Comments(d *sdom.Doc, ctx *sdom.BracketContext) ([]*TraceabilityComment, er
 	var out []*TraceabilityComment
 	for _, o := range cands {
 		c := &TraceabilityComment{}
-		if !c.Parse(o, ctx) {
-			continue
+		if c.Parse(o, ctx) {
+			out = append(out, c)
 		}
-		err := d.Mutate(func() error {
-			if err := d.Replace(o, c); err != nil {
+	}
+	if len(out) == 0 {
+		return nil, nil
+	}
+	// R579 — every replacement in one Mutate: each Mutate ends in a whole-document rebuild,
+	// so one per comment made the reader quadratic in a file's comments (measured 2026-10-30
+	// on ark's db.go: 323 comments, 1.5s against a 38ms parse).
+	err := d.Mutate(func() error {
+		for _, c := range out {
+			if err := d.Replace(c.opener, c); err != nil {
 				return err
 			}
 			if err := d.Remove(c.inner); err != nil {
 				return err
 			}
 			if c.closer != nil {
-				return d.Remove(c.closer)
+				if err := d.Remove(c.closer); err != nil {
+					return err
+				}
 			}
-			return nil
-		})
-		if err != nil {
-			return out, err
 		}
-		out = append(out, c)
+		return nil
+	})
+	if err != nil {
+		return nil, err
 	}
 	return out, nil
 }

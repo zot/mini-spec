@@ -198,6 +198,19 @@ normally read zero, and a non-zero reading is a specific worklist.
 repository cannot answer the question, and a check that could not look must not
 return a clean result.
 
+## Timing: `--timing`
+
+`minispec validate --timing`, and any `minispec phase <name> --timing`, writes **one line per
+stage of the validation to stderr** as it finishes — its name and how long it took — and a total,
+so a slow run says where its time went without a profiler. A stage a phase does not need prints
+`skipped` instead of a time, which is how the scoping in [phase.md](phase.md) shows itself.
+stdout is unchanged, so `--json` and the report are unaffected.
+
+The flag is honored **wherever it appears on the command line**, before or after the subcommand.
+Other global flags are read only before it, and one written after it is dropped without a word;
+a timing request that silently did nothing would be the same failure this flag exists to
+diagnose. Asked by ark (2026-10-29), whose phases were taking minutes with no way to see why.
+
 ## minispec validate trajectory
 
 The consistency of the trajectory layer — the queue files at the repository root and the

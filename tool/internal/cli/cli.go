@@ -32,6 +32,8 @@ type CLI struct {
 	SrcDir    string
 	Quiet     bool
 	JSON      bool
+	// Timing asks validate and phase for one stderr line per stage. R580
+	Timing bool
 }
 
 // Run parses arguments and executes the appropriate command
@@ -48,6 +50,11 @@ func (c *CLI) Run(args []string) int {
 		c.printUsage()
 		return 1
 	}
+
+	// R581 — --timing is lifted out wherever it appears. Global flags are read only before the
+	// subcommand, and one written after it is dropped without a word; a timing request that did
+	// nothing would hide the very cost it was asked to show.
+	args, c.Timing = liftFlag(args, "--timing")
 
 	// Parse global flags
 	fs := flag.NewFlagSet("minispec", flag.ContinueOnError)
@@ -839,6 +846,9 @@ func (c *CLI) runValidate(args []string) int {
 	}
 
 	v := validate.New(p)
+	if c.Timing { // R580
+		v.Timing = os.Stderr
+	}
 	result, err := v.Run()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -894,6 +904,9 @@ func (c *CLI) runPhase(args []string) int {
 	}
 
 	ph := phase.New(p)
+	if c.Timing { // R580
+		ph.Timing = os.Stderr
+	}
 	phaseName := args[0]
 
 	var result *phase.Result
@@ -1901,4 +1914,20 @@ func printCommentForms(forms []query.CommentFormsEntry) {
 		fmt.Printf("WARNING: %s write a block comment, so every traceability comment there\n", strings.Join(closers, ", "))
 		fmt.Println("MUST end with its closer. An unclosed comment silently swallows all subsequent code.")
 	}
+}
+
+// CRC: crc-CLI.md | R581
+// liftFlag removes every occurrence of a boolean flag from args, wherever it sits, and reports
+// whether there was one.
+func liftFlag(args []string, name string) ([]string, bool) {
+	kept := make([]string, 0, len(args))
+	found := false
+	for _, a := range args {
+		if a == name {
+			found = true
+			continue
+		}
+		kept = append(kept, a)
+	}
+	return kept, found
 }

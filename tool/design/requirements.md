@@ -86,6 +86,8 @@
 - **R516:** `validate` lists every code file the harvest could not read in its coverage note, with the reason, beside the design documents' unread lines.
 - **R532:** A CRC card's `**Requirements:**` field is read through the requirement-list grammar traceability comments use: each `Rn` and every member of a range written `R5-8` or `R5-R8` is a reference, so coverage and the unknown-reference check see the members; text in the field that is not a ref is kept as tokens and reported as unknown references, never dropped.
 - **R573:** `validate` prints what the design-document readers could not read, an entry-like line outside the shape or a group never closed, as a coverage note naming each line as `file:line` with the reader's reason or the line's text, whether or not anything else fired, and never as an issue in itself; at most 20 lines, then how many more in how many files, and `--json` lists every one
+- **R580:** `--timing` on `validate` and on every `phase` writes **one stderr line per validation stage** — its name and elapsed time — then a total; a stage the run skips writes `skipped` in place of a time, and stdout is unchanged
+- **R581:** `--timing` is honored **wherever it appears on the command line**, before or after the subcommand, never dropped as a global flag written after the subcommand is: a timing request that silently did nothing would hide the cost it was asked to show
 
 ## Feature: Configuration
 **Source:** specs/config.md
@@ -118,6 +120,8 @@
 - **R48:** `phase gaps` validates gaps section structure
 - **R49:** Phase commands show focused output relevant to that phase only
 - **R50:** Phase commands exit 0 if phase passes, 1 if issues found
+- **R577:** A phase runs `validate`'s one validation told which categories it reports, and the **expensive stages run only when a wanted category consumes them**: the code harvest for the categories computed from traceability comments, the alarm census for alarm freshness. The markdown stages always run, and a full `validate` wants every category
+- **R578:** For every phase, its report with the unneeded stages skipped is **identical** to its report with every stage run: a skipped stage never makes a category read empty, since an empty category reads as clean
 
 ## Feature: New Artifacts Format
 **Source:** specs/config.md
@@ -519,7 +523,7 @@
   the original `*Closer` — reused, not recreated.
 - **R345:** The interior is parsed by a segment walk with one stencil per `|`-segment, and the
   results splice flat into the node.
-- **R346:** `Comments(d, ctx)` is the second pass: every opener whose group kind equals the
+- **~~R346:~~** (Retired T35 — see R579) `Comments(d, ctx)` is the second pass: every opener whose group kind equals the
   language's `Comment.Kind` is a candidate, each success replaces its run from opener to closer
   inside its own mutation window, and nothing else is touched.
 - **R347:** `New(lang, Fields)` assembles the canonical interior — CRC, Seq, Test, refs, `--`
@@ -539,6 +543,7 @@
 - **R552:** A code file is read through one bracket table, chosen in order: the first configured `files` pattern its repository-relative path matches; else the table its extension names — a configured one, else the built-in: sdom's go (`.go`), javascript (`.js`), typescript (`.ts`), lua (`.lua`), shell (`.sh`, `.bash`), python (`.py`) and pascal (`.pas`, `.dpr`) tables, and this package's c (`.c`, `.h`), cpp (`.cpp`, `.hpp`, `.cc`), java (`.java`), elisp (`.el`), html (`.html`), markdown (`.md`) and css (`.css`) tables, each built-in known by that name; else the table its interpreter line names
 - **R553:** An interpreter line is read only for a file no pattern or extension gave a table: its first line begins `#!`; the interpreter is the base name of the first word, or of the first non-option word after `env`, a trailing version stripped; `sh`, `bash`, `zsh`, `dash` and `ksh` read as shell, `python` as python, `lua` and `luajit` as lua, `node` and `nodejs` as javascript; any other interpreter leaves the file unread, and no language is guessed from content
 - **R554:** A file no rule gives a table is listed unread naming its path when it has no extension, and its extension otherwise
+- **R579:** `Comments(d, ctx)` is the second pass: every opener whose group kind equals the language's `Comment.Kind` is a candidate, each is parsed first, and **every success replaces its run from opener to closer inside one mutation window for the whole pass** — one document rebuild, not one per comment; nothing else is touched
 
 ## Feature: part line
 **Source:** specs/part-line.md

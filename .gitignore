@@ -11,6 +11,8 @@ old/
 # Trajectory files are private in every project (carves/trajectory-tool.md)
 /PENDING.md
 /CURRENT.md
+# Private carves: required ignored under any track (trajectory-format.md, Siting)
+/.carves/
 /DONE.md
 
 # Build artifacts

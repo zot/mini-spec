@@ -12,7 +12,7 @@
 **Inject:** internal/minispecsdom/comment.go:TraceabilityComment.Parse
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang, on the named test run alone (`-run FuzzDOMRoundTrip`): every seed `recognized with no field`; over the whole package the nil dereference in `TestFieldsReadBack` ends the run first, as the record foresaw; restore clean. *Earlier —* 2026-09-03 — rang, on the second attempt. The delegated pull went red only by a nil dereference in `TestFieldsReadBack`, with the fuzz test green; the no-field assertion was added and the alarm re-pulled by hand the same day: `go: "// CRC: crc-Store.md | Seq: seq-crud.md#1.4 | R4, R5\n" recognized with no field` on the first seed.
 ## Test: recognition is consumption
-**Purpose:** R342, R343, R346 — leading with a keyword is not enough, and nothing else is touched
+**Purpose:** R342, R343, R579 — leading with a keyword is not enough, and nothing else is touched
 **Input:** a Go file with `// CRC: crc-A.md | R1`, `// Test: a repaint frame round-trips (R3136).`, `// see R5`, `// (R5)`, and `x := 1 // R7`
 **Expected:** `Comments` returns two nodes — the first and the trailing `// R7`; the other three remain ordinary groups; `Parse` on the `Test:` comment returns false and the document is unchanged by the attempt
 **Refs:** crc-TraceabilityComment.md, seq-anchor.md#1
@@ -22,7 +22,7 @@
 **Inject:** internal/minispecsdom/comment.go:TraceabilityComment.walk
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang on the named test, through simple-dom's stencil guard rather than the count: `the node put for group "test" spans 30+3, but the group is 30+50`; restore clean. *Earlier —* 2026-09-03 — rang: `4 comments recognized, want 2` — not three as predicted, since `see R5` and `(R5)` both become glue-only comments under the injection. Site is `walk`, the helper `Parse` calls.
 ## Test: the splice reuses the markers and the context survives it
-**Purpose:** R344, R346
+**Purpose:** R344, R579
 **Input:** `func f() {}\n// CRC: crc-A.md | R1\nfunc g() {}\n` under Go; take the comment opener and closer before the pass
 **Expected:** after `Comments`, the node's first and last children are those very pointers; the flat array holds one node where three were; the context still pairs the two `{ }` groups around it, since the splice bumped the generation and the next read rebuilt cleanly
 **Refs:** crc-TraceabilityComment.md, seq-anchor.md#1.2.2
@@ -52,7 +52,7 @@
 **Inject:** internal/minispecsdom/comment.go:TraceabilityComment.walk
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `-- note` where the em dash was, and the fuzz round-trip seeds failed with it; restore clean. *Earlier —* 2026-09-03 — rang: `the em dash was not preserved: "// CRC: a.md -- note"`, `after the write: "// R5-7-- desc"`, and two fuzz seeds on the byte round-trip. Site is `walk`.
 ## Test: only comment groups are candidates
-**Purpose:** R346 — found by injecting past the alarm list, not by design
+**Purpose:** R579 — found by injecting past the alarm list, not by design
 **Input:** Go source with `f(R7)`, a string `"CRC: crc-A.md | R1"`, and `[R4, R5]` — three non-comment groups whose interiors parse as fields
 **Expected:** `Comments` returns nothing and the node count is unchanged
 **Refs:** crc-TraceabilityComment.md, seq-anchor.md#1.1
@@ -60,8 +60,7 @@
 **Alarm:** 6
 **Fire alarm:** drop the `g.Kind == kind` half of the candidate filter in `Comments`, so every opener is tried. Red: three comments recognized in a file with none. Every other test stayed green under this injection when it was tried on 2026-09-03, because no fixture had a bracket interior shaped like a field.
 **Inject:** internal/minispecsdom/comment.go:Comments
-**Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `3 comments recognized in a file with none`; restore clean. *Earlier —* 2026-09-03 — rang: `3 comments recognized in a file with none`, only this test.
-
+**Pulled:** 2026-10-30 — rang, by hand after `#112` batched the splices into one window: with the `g.Kind == kind` half of the filter dropped, `3 comments recognized in a file with none`; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `3 comments recognized in a file with none`; restore clean. *Earlier —* 2026-09-03 — rang: `3 comments recognized in a file with none`, only this test.
 ## Test: a full stop after the requirement list starts the description
 **Purpose:** R508 — the `Rn. Prose` form this repository uses in twenty places
 **Input:** interiors `R271. A gap is a source`, `CRC: crc-X.md | R5. note`, and `CRC: crc-X.md`
@@ -69,3 +68,14 @@ alone (whose `.` sits inside a file name)
 **Expected:** the first two read refs then a description; the third reads `crc-X.md` whole, the
 `.` never taken as a separator
 **Refs:** crc-TraceabilityComment.md — R508
+
+## Test: all splices share one window
+**Purpose:** R579
+**Input:** a Go source with three traceability comments — a `CRC:` header, a `Seq:` pin and a bare annotation; `Comments` over it, the document's generation read before and after
+**Expected:** three comments recognized, and the generation advanced exactly once: one window, one rebuild
+**Refs:** crc-TraceabilityComment.md, seq-anchor.md
+**Code:** internal/minispecsdom/comment_test.go
+**Alarm:** 7
+**Fire alarm:** restore the window per comment — a `d.Mutate` inside the splice loop rather than around it. Red: `three splices advanced the generation 3 times, want 1`.
+**Inject:** internal/minispecsdom/comment.go:Comments
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#112`: with a `d.Mutate` per comment inside the splice loop, `three splices advanced the generation 3 times, want 1 — a window per comment rebuilds the document per comment`; restore byte-clean

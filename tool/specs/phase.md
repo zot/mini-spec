@@ -47,6 +47,23 @@ Run after Gaps Phase. Validates:
 - No duplicate gap IDs
 - Reports open, resolved, and approved gaps separately
 
+## Cost: a phase does only the work its own checks need
+
+A phase runs the same validation `validate` does, so every finding is computed by one code path
+and a phase can never disagree with `validate` about a fact. But it **skips the expensive stages
+none of its checks consume**: the harvest of traceability comments from code runs only for
+`phase implementation`, and the alarm census, which no phase reports, runs only under `validate`.
+The cheap stages, which read the markdown documents, always run.
+
+Measured on ark's corpus 2026-10-30: every phase cost what `validate` cost (about 43s), because
+each ran the whole validation and kept its own categories; `phase requirements` spent 30% of its
+time harvesting code and 24% in the census, for five checks that read neither.
+
+`--timing` shows it: a stage a phase skips reports `skipped` (see [validate.md](validate.md)).
+
+A skipped stage must never make a category read empty. For each phase, its report with the
+stages skipped is identical to its report with everything run.
+
 ## Output
 
 Each phase command shows findings relevant to that phase, with a focused subset of issues. Exit code 0 if no issues for that phase, 1 otherwise.

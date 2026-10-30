@@ -119,7 +119,7 @@ func TestFieldsReadBack(t *testing.T) {
 	}
 }
 
-// CRC: crc-TraceabilityComment.md | Seq: seq-anchor.md#1 | R342, R343, R346
+// CRC: crc-TraceabilityComment.md | Seq: seq-anchor.md#1 | R342, R343, R579
 //
 // Leading with a keyword is not enough: recognition is consumption.
 func TestRecognitionIsConsumption(t *testing.T) {
@@ -154,7 +154,7 @@ func TestRecognitionIsConsumption(t *testing.T) {
 	}
 }
 
-// CRC: crc-TraceabilityComment.md | Seq: seq-anchor.md#1.2.2 | R344, R346
+// CRC: crc-TraceabilityComment.md | Seq: seq-anchor.md#1.2.2 | R344, R579
 func TestSpliceReusesTheMarkers(t *testing.T) {
 	src := "func f() {}\n" + goc("CRC: crc-A.md | R1") + "func g() {}\n"
 	d, ctx := parse(src, &sdom.LangGo)
@@ -235,7 +235,7 @@ func TestAFieldWriteThroughTheNode(t *testing.T) {
 	}
 }
 
-// CRC: crc-TraceabilityComment.md | Seq: seq-anchor.md#1.1 | R346
+// CRC: crc-TraceabilityComment.md | Seq: seq-anchor.md#1.1 | R579
 //
 // Found by injecting past the alarm list: dropping the kind filter in Comments
 // left every test green. A bracket group or a string whose interior looks like
@@ -293,4 +293,23 @@ func descText(c *TraceabilityComment) string {
 	}
 	s, _ := c.Description().Render()
 	return s
+}
+
+// CRC: crc-TraceabilityComment.md | Seq: seq-anchor.md#1.4 | R579
+//
+// Every splice in one window, so one rebuild however many comments a file holds. The
+// property is invisible when violated — a window per comment is merely slow, and was 1.5s
+// on ark's db.go against a 38ms parse — so the rebuilds are counted: a window that changes
+// the document advances its generation once.
+func TestAllSplicesShareOneWindow(t *testing.T) {
+	src := "// CRC: crc-A.md | R1\nfunc a() {}\n\n// Seq: seq-a.md#1 | R2\nfunc b() {}\n\n// R3: annotated\nfunc c() {}\n"
+	d, ctx := parse(src, &sdom.LangGo)
+	before := d.Generation()
+	cs, err := Comments(d, ctx)
+	if err != nil || len(cs) != 3 {
+		t.Fatalf("recognized %d comments (%v), want 3", len(cs), err)
+	}
+	if got := d.Generation() - before; got != 1 {
+		t.Errorf("three splices advanced the generation %d times, want 1 — a window per comment rebuilds the document per comment", got)
+	}
 }

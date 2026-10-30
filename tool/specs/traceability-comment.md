@@ -76,8 +76,12 @@ func Comments(d *sdom.Doc, ctx *sdom.BracketContext) ([]*TraceabilityComment, er
 
 The second pass over a bracket-parsed document: every opener whose group's kind is
 the language's `Comment.Kind` is a candidate; each gets a `Parse`, and each success
-is spliced in — the run from opener to closer replaced by the one node — inside its
-own mutation window. Anything else in the document is untouched. Associating a
+is spliced in — the run from opener to closer replaced by the one node. **Every candidate is
+parsed first and all the splices are made in one mutation window**: each window ends in a
+rebuild of the whole document, so a window per comment made the pass quadratic in a file's
+comments — 1.5s for ark's `db.go` (323 comments) against a 38ms parse, measured 2026-10-30, and
+65ms in one window, with the harvest over ark's whole corpus unchanged. Anything else in the
+document is untouched. Associating a
 comment with the declaration it sits above is the consumer's job.
 
 ## Languages

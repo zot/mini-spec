@@ -21,3 +21,14 @@
 **Fire alarm:** run the check after the gap is added rather than before. Red: the refusal prints but `design.md` has changed.
 **Inject:** internal/cli/cli.go:CLI.runUpdate
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `CLI.runUpdate`: with the check run after the gap is added, `a refused description must exit 1 and leave design.md as it was`, the gap written; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with the check moved after `AddGap` in `runUpdate`, the refusal exits 1 but `design.md` has changed, in `TestAddGapRefusesAMisreadDescriptionAndWritesNothing`; restore byte-clean
+
+## Test: --timing is honored after the subcommand
+**Purpose:** R580, R581
+**Input:** a minted project made a repository root, with its configuration; `Run` with `phase requirements --timing`, the flag after the subcommand where global flags are dropped
+**Expected:** stderr carries the timing lines, the total, and the harvest reported `skipped`
+**Refs:** crc-CLI.md
+**Code:** internal/cli/cli_minted_test.go
+**Alarm:** 3
+**Fire alarm:** stop lifting the flag — drop the `liftFlag` call, leaving `--timing` to the global flag set, which never sees a flag after the subcommand. Red: `--timing after the subcommand wrote no timing lines`.
+**Inject:** internal/cli/cli.go:CLI.Run
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#113`: with the `liftFlag` call removed, `--timing after the subcommand wrote no timing lines`; restore byte-clean

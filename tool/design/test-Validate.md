@@ -124,7 +124,7 @@ output carries the "2 code file(s) were not read" note
 **Fire alarm:** stop appending the harvest's unread entries to `UnreadCode`, and confirm the test
 sees an empty list and no note
 **Inject:** internal/validate/validate.go:Validate.Run
-**Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.Run`: with the harvest's unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore clean *Earlier —* 2026-09-29 — rang on all three assertions; restore byte-clean
+**Pulled:** 2026-10-30 — rang, by hand after `#113` added stage timing to `Run` the same afternoon as the last pull, a change the census cannot date: with the unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#111` wrapped the harvest block it sits in, a same-day change the census cannot date: with the unread entries no longer appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore byte-clean *Earlier —* 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.Run`: with the harvest's unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore clean *Earlier —* 2026-09-29 — rang on all three assertions; restore byte-clean
 **Refs:** seq-validate.md — R516
 
 ## Test: a refused delimiter in specs/ is an issue, listed first
@@ -147,3 +147,25 @@ sees an empty list and no note
 **Fire alarm:** print the count per file, the form R328 had. Red: no `file:line` in the note.
 **Inject:** internal/validate/validate.go:ValidationResult.unreadLinesNote
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `ValidationResult.unreadLinesNote`: with the count per file printed, `the note must name the file and line with the reason`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with `unreadLinesNote` printing a count per file, `TestUnreadNoteNamesLinesAndCaps` finds no `file:line`, lists 0 of 20 lines and no cap, and the agreement report loses its note; restore byte-clean
+
+## Test: every category wanted alone matches the full run
+**Purpose:** R577, R578
+**Input:** a committed repository whose code files fill every category the harvest computes — a ref to a missing card, a step its sequence lacks, a file with no `CRC:` field, a file in no language, a requirement no code names — and an alarm whose site names nothing; `Run` once in full, then once per `ValidationResult` field with only that field wanted
+**Expected:** every field wanted alone equals the full run's; the fixture is first checked to leave no harvest category and not `VoidedAlarms` empty, since an empty category could not show its stage skipped
+**Refs:** crc-Validate.md, crc-Phase.md
+**Code:** internal/validate/scope_test.go
+**Alarm:** 7
+**Fire alarm:** drop `MissingImplCoverage` from `harvestCategories`, the omission this guard exists for. Red: `MissingImplCoverage wanted alone reads []; the full run reads [R3]`.
+**Inject:** internal/validate/validate.go:harvestCategories
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#111`: with `MissingImplCoverage` dropped from `harvestCategories`, `MissingImplCoverage wanted alone reads []; the full run reads [R3] — a stage it needs was skipped`; restore byte-clean. The census guard, which no alarm names, was injected past the list (wanting a category that does not exist in place of `VoidedAlarms`) and the same test went red on `VoidedAlarms wanted alone reads []`; restore byte-clean
+
+## Test: timing names every stage and the skipped ones
+**Purpose:** R580
+**Input:** a minimal design root; `Run` with a timing writer and only `DuplicateReqs` wanted
+**Expected:** a `timing` line for each of requirements, crc cards, gaps, coverage, artifacts, sequence numbering, reader agreement and delimiters, a total, and `skipped` for the harvest and the census
+**Refs:** crc-Validate.md
+**Code:** internal/validate/scope_test.go
+**Alarm:** 8
+**Fire alarm:** drop the census's `skipped` line — the stage then says nothing when a phase skips it. Red: `census is not reported skipped under a scoped run`.
+**Inject:** internal/validate/validate.go:Validate.Run
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#113`: with the census's `skipped` line dropped, `census is not reported skipped under a scoped run`; restore byte-clean
