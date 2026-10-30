@@ -162,7 +162,7 @@ never enumerate every Rn. The default phase output is one summary
 line plus any sparse findings the AI cannot get cheaper from a
 `query` subcommand.
 
-## Behaviour Changes
+## Behavior Changes
 
 - **Coverage check:** retired requirements are excluded from the
   `Coverage.Uncovered` list and from the implementation-coverage

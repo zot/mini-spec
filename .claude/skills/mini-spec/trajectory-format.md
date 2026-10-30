@@ -152,7 +152,7 @@ again, the state of things>
 
 *The heading was added 2026-08-18, after a reset verb deleted 320 lines of standing
 context from a live current file.* Before it the active item was defined as **everything
-after the `---` rule**, so a verb honouring that definition deletes whatever else is down
+after the `---` rule**, so a verb honoring that definition deletes whatever else is down
 there — correctly targeted against a wrong model of the document. A named region can be
 found; a region defined as *the rest of the file* can only be assumed. A file with no
 `## Active` is legacy: add the heading beneath the rule, above the placeholder.
@@ -365,6 +365,7 @@ marker visible to the writer instead of accumulating a second queue state beside
 | `DISCHARGED (commit, date)` | satisfied without being the work it described — a blocker cleared, a precondition met |
 | `SENT (name, date)` | discharged by a cross-project message; owns no commit |
 | `DEFERRED (name, date)` | parked on purpose, as distinct from merely unstarted |
+| `DROPPED (name, date)` | decided against: it will not be done, and the reason is a `DECIDED` entry in Decisions. Unlike `DEFERRED` it is not coming back, so the line is checked and struck — nothing remains of it, which is what lets the carve finish |
 | `NOT VERIFIED` | the work happened; nobody has confirmed it does what was asked |
 | `ASSESSED (name, date)` | examined and judged, with no change made |
 
@@ -378,7 +379,12 @@ the format ever naming it — which is how a reader built from this table came t
 record.*
 
 **Coin a verb where it carries information.** Forcing `LANDED` onto a part that was sent,
-deferred or moved makes the marker a worse record than the prose it replaced.
+deferred or moved makes the marker a worse record than the prose it replaced. **The table is the
+shared vocabulary, not a closed set:** the tool reads any word in capitals as a verb — only a
+lowercase verb is a deviation — so when no row fits, write a new capitalized word, give it the
+`(name, date)` attribution, and let a `DECIDED` entry or the elaboration say what it means. Look
+here first; there is no need to search other carves for precedent. Whether the line is checked
+is what the tool counts as finished, not which verb it carries.
 
 **State the negative.** A part with no marker is indistinguishable from one nobody has
 thought about. `NOT VERIFIED` earns its own words in particular: a repaired *symptom*

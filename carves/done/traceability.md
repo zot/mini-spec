@@ -159,7 +159,7 @@ which also fixes Lua's long brackets (`[==[ … ]==]`).
 capture groups in `OpenRegex` and `CloseRegex` is the declaration, and `Check()` refuses
 patterns whose group sets differ. A configured language is therefore checked with `Check()`,
 never by recovering a panic, and the configuration mirrors `close_regex` with no flag. A
-behaviour change arrives with it: in code mode a closer now closes an enclosing group from
+behavior change arrives with it: in code mode a closer now closes an enclosing group from
 inside a child, ending the groups between (`( { )` pairs `(` and lists `{` unclosed), so
 unclosed and stray counts on malformed code shift, and the harvest's unread report reads
 those. **It reaches this tool only through a simple-dom release:** `go.mod` requires the

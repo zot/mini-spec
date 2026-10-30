@@ -29,7 +29,7 @@ pulls alarms before the batch commit lands. At pull time `update pulled` hashes 
 site's extent in the working tree; an alarm with several sites combines their hashes Merkle-style
 in strict order, sorted by file then declaration. The hash is written on its own line as an ark
 tag, `@alarm-hash:`. The census hashes the same extents in HEAD's copy: equal is verified, unequal
-is stale, whatever day the change was made. A change inside an extent that alters no behaviour —
+is stale, whatever day the change was made. A change inside an extent that alters no behavior —
 a reformat, a comment in a body — reads stale, as it does under `git log -L` today; accepted.
 A record without the tag keeps the day comparison until it is next pulled.
 

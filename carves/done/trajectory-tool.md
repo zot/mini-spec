@@ -778,7 +778,7 @@ reaches it is a direct request, which is the user deciding in person.
 A prohibition would be worse on both counts. It is text, so it can be misread,
 rationalised around, or argued out of, and it needs maintaining; an unbuilt road needs
 none of that. And it would be actively wrong — it would make the agent refuse a
-legitimate direct request, which is worse behaviour than running the command.
+legitimate direct request, which is worse behavior than running the command.
 
 Note the gripe is a crank handle aimed *through* the agent at the user, the same shape
 as the root-confirmation refusal. Not a new mechanism.
@@ -1765,7 +1765,7 @@ it is the fallback rather than the first heuristic.
 *Caveat on all of it:* ark's repository root, design root, config and `.claude` are
 one directory, so none of this is observable there. Mini-spec is the only project
 where the distinction exists, which makes it a sample of one for the interesting
-behaviour.
+behavior.
 
 **DECIDED (Bill, 2026-08-04): drop the filename-prefix parameter.** The skill lists
 it; zero of two projects use it. Ark carries its prefix in the *title*

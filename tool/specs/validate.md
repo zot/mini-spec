@@ -158,7 +158,7 @@ that has since been rewritten is void, and nothing about a green suite says so.
   so the normal workflow — pull, then commit that day — reads verified, and a change made later
   the same day reads stale. Met 2026-10-30: an alarm pulled in the morning, its function
   rewritten that afternoon, and the census reading verified until it was re-pulled by hand.
-  A change inside an extent that alters no behaviour, a reformat or a comment in a body, reads
+  A change inside an extent that alters no behavior, a reformat or a comment in a body, reads
   stale, as any changed line did under `git log -L`.
 - An `**Inject:**` naming a symbol git cannot find is reported as **unresolvable**,
   not silently skipped. That is the anchor rotting, which is the failure the field

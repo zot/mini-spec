@@ -142,7 +142,7 @@ injection is *stop after the first part*, and this test is what will fail first.
 **Refs:** crc-CLI.md, seq-queue-item.md#1
 **Code:** internal/cli/cli_pending_test.go
 **Alarm:** 10
-**Fire alarm:** stop lifting positionals out and re-parsing the remainder — return at the first one, which is Go's own behaviour
+**Fire alarm:** stop lifting positionals out and re-parsing the remainder — return at the first one, which is Go's own behavior
 **Inject:** internal/cli/cli.go:parseFlagsAnywhere
 @alarm-hash: 1551765e85211077
 **Pulled:** 2026-09-05 — rang, `positional = "a --skill x title", want "a title" — a flag was folded into it`
@@ -151,7 +151,7 @@ injection is *stop after the first part*, and this test is what will fail first.
 hour earlier, and the fix was not carried across.* That is this repository's own recorded
 lesson arriving inside the session that recorded it — knowing a failure mode is not a
 substitute for a mechanism that holds it. The repair is therefore **one shared function**
-rather than a second guard: the boilerplate was not worth factoring, and the *behaviour* was.
+rather than a second guard: the boilerplate was not worth factoring, and the *behavior* was.
 
 ## Test: this project's own completion, end to end
 **Purpose:** the verb reproduces by command what was done by hand, which is the only test that measures the item's actual claim (R244, R245)
@@ -172,7 +172,7 @@ What it adds is that the pieces compose into the thing that was actually done by
 **Refs:** crc-Pending.md, crc-Trajectory.md, seq-queue-item.md#2.3.3
 **Code:** internal/pending/pending_test.go
 **Alarm:** 11
-**Fire alarm:** **delete the `parser.ResetCurrent` call from `Finish`** — a *wiring* injection, and deliberately not one inside the reset itself. Every alarm on the reset's own behaviour lives in `test-Trajectory.md` and every one of them keeps ringing with the call gone, which is the `O23` shape: no number of injections inside a unit proves it is reached
+**Fire alarm:** **delete the `parser.ResetCurrent` call from `Finish`** — a *wiring* injection, and deliberately not one inside the reset itself. Every alarm on the reset's own behavior lives in `test-Trajectory.md` and every one of them keeps ringing with the call gone, which is the `O23` shape: no number of injections inside a unit proves it is reached
 **Inject:** internal/pending/pending.go:Finish
 @alarm-hash: 5fa115ed524fe5d1
 **Pulled:** 2026-10-30 — rang, by hand after `#117` rebuilt `Finish` on one batch: with the reset not queued, `the current file kept its context — it is a resume buffer, never a log`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#107` changed `Finish`: with the `ResetCurrent` call removed, `the current file kept its context — it is a resume buffer, never a log`; restore byte-clean *Earlier —* 2026-10-08 — rang, by delegation at the batch commit: deleting the `ResetCurrent` call fails `TestCompletionWritesAllFourSurfaces` (the current file kept its context; a `###` survived) and `TestACurrentFileWithNoActiveHeadingIsRefused`; restore clean *Earlier —* 2026-09-15 — re-pulled by delegation at `17d2e63` after `#86` changed `Finish`; rang: `the current file kept its context`, `the active section was not reset`, and the refusal test on a current file with no active heading; restore clean *Earlier —* 2026-09-13 — after `#78` added the missing-layer guard to `Finish` and `Start` (delegated `alarm-puller`s in worktrees at `d3cfe3e`, evidence read by hand): rang: `the current file kept its context` and `the active section was not reset`, plus the no-heading refusal test; restore byte-clean. Previously 2026-09-05 — rang, `the current file kept its context — it is a resume buffer, never a log`, and the `###` survived *What this case used to be, kept because the sequence is the argument.* It read "the current file's preamble survives a completion", and its alarm was the real first-implementation defect: `finish` wrote a hardcoded template over the **whole file**, which no test could catch because the fixture's current file was a bare `# Current` line with nothing to lose. The fixture gained a preamble that morning — and the file *still* had nothing to lose in the place the loss actually happened, because everything below the rule was the active item by definition and the verb was entitled to it. **320 lines of standing context went that afternoon.** A fixture contains only what its author thought to include, twice over; it now carries standing sections after the active one, which is where a real project keeps them

@@ -554,7 +554,7 @@ Invoke the `code-simplifier` agent on the recently modified code. This refines c
 
 **This phase is where the fire alarms get pulled, and that is why the pull waits for it.**
 A refactor is *precisely* when a property moves: it is licensed to change structure while
-preserving behaviour, and "preserving behaviour" is adjudicated by the very tests whose
+preserving behavior, and "preserving behavior" is adjudicated by the very tests whose
 adequacy the alarm was proving. A simplification pass will happily restructure the function
 **and** tighten its test in one go, which is exactly the pair that voids a proof — and
 nothing about it turns anything red. The suite stays green, the injection becomes a memory,

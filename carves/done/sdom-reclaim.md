@@ -3,7 +3,7 @@
 > **DRAFT (Daneel, 2026-09-04) — for Bill to edit before its first part is worked.**
 
 On 2026-09-04 this repository restarted from `before-sdom-2` (`abd78fd`, the last tree with no
-DOM of its own and the `.minispec/` behaviour already in it) as branch `new-sdom`; the August
+DOM of its own and the `.minispec/` behavior already in it) as branch `new-sdom`; the August
 DOM work is preserved as `old-sdom`. What `old-sdom` had and this tree does not is listed in
 `.scratch/REVISE.md`, measured from the CLI summary spec at both refs. This carve is the public
 home for getting it back — **over `github.com/zot/simple-dom`'s `sdom` and `minispecsdom` as

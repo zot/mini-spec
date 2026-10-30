@@ -65,7 +65,7 @@
 **Refs:** crc-Gaps.md, seq-gaps.md#2.2.1
 **Code:** internal/minispecsdom/gaps_test.go
 **Alarm:** 6
-**Fire alarm:** restore the field behaviour — always insert after the last gap in the section. Red: `T2` lands under Oversights (ark's ui-engine report, 2026-10-07)
+**Fire alarm:** restore the field behavior — always insert after the last gap in the section. Red: `T2` lands under Oversights (ark's ui-engine report, 2026-10-07)
 **Inject:** internal/minispecsdom/gaps.go:Gaps.insertionPoint
 @alarm-hash: 1f585448a8f60dd2
 **Pulled:** 2026-10-08 — rang, by hand after simplification: always placing after the last gap in the section fails `TestGapsAddPlacesBySubsection` on all three placements (`T2`, `I1` and the Oversights run); minispecsdom and update run unfiltered with `-count=1`; restore byte-clean
