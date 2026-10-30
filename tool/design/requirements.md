@@ -71,6 +71,7 @@
 - **R549:** The next `Tn` is one past the highest `T` number in `design.md`'s gaps or in any `(Retired Tn …)` marker in `requirements.md`; `retire` mints by this rule and `query next-id gap` reports by it
 - **R584:** `update inject` **removes the `@alarm-hash:` line** whether or not it voids the record: the fingerprint was taken over the old sites
 - **R586:** `update check` and `update uncheck` **write nothing when the box already carries the mark asked for**, and report that it was *already* checked or unchecked and that nothing was written; only a box whose mark changes is reported as `Checked` or `Unchecked`
+- **R593:** `update number-alarms` takes a test design by its **design-relative name**, as `update pulled` and `update inject` do, from wherever the command finds the design root; a path that already resolves is read too, and a name that resolves neither way is refused naming the design-relative form
 
 ## Feature: Validate
 **Source:** specs/validate.md

@@ -161,3 +161,25 @@ func TestSetInjectVoidsOnlyWhenTheCodeMoves(t *testing.T) {
 		t.Error("an empty site list was written")
 	}
 }
+
+// CRC: crc-Update.md | R593
+// number-alarms names a test design the way pulled and inject do — design-relative — from
+// wherever the design root is found, still reads a path that already resolves, and refuses
+// a name that resolves neither way, naming the form it wanted.
+func TestNumberAlarmsTakesTheDesignRelativeName(t *testing.T) {
+	u, path := alarmProject(t, alarmsDoc)
+	docs, err := u.NumberAlarms([]string{"test-X.md"})
+	if err != nil {
+		t.Fatalf("the design-relative name was refused: %v", err)
+	}
+	if len(docs) != 1 || docs[0].Path != path {
+		t.Errorf("design-relative name resolved to %+v, want %s", docs, path)
+	}
+	if _, err := u.NumberAlarms([]string{path}); err != nil {
+		t.Errorf("a path that resolves was refused: %v", err)
+	}
+	_, err = u.NumberAlarms([]string{"test-Nope.md"})
+	if err == nil || !strings.Contains(err.Error(), "design-relative") {
+		t.Errorf("an unknown name: want a refusal naming the design-relative form, got %v", err)
+	}
+}

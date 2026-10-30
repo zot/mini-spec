@@ -40,3 +40,4 @@ dist-test/
 # ~/work/fossil/mini-spec.fossil (see CLAUDE.local.md), opened over this checkout
 .fslckout
 /requests/
+/docs/unpublished/

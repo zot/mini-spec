@@ -234,6 +234,13 @@ Assigns `**Alarm:**` numbers to every alarm that has none, writing the field int
 document directly above its `**Fire alarm:**` line. With no argument it covers every
 `design/test-*.md`; named files narrow it.
 
+**A file is named the way the other alarm verbs name it** — design-relative, `test-Git.md`, as in
+`update pulled test-Git.md#10` — from wherever the command finds the design root. A path that already resolves,
+such as `design/test-Git.md` from the design root's parent, is read too, so existing habits keep
+working; a name that resolves neither way is refused, naming the design-relative form it wanted.
+Before 2026-10-30 only the path form worked, and the bare name was refused as a missing file:
+one document spelled two ways, chosen by verb.
+
 **It is append-only and it never renumbers.** An alarm that already carries a number keeps
 it, whatever order it now sits in. A new number is the next free one **in that file** — the
 maximum ever assigned there plus one, so a number freed by deleting an alarm is not handed

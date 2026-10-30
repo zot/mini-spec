@@ -68,8 +68,8 @@
 **Alarm:** 1
 **Fire alarm:** skip the reader's write — `assigned, werr = nil, nil` in place of `td.NumberAlarms()` — and confirm the run assigns nothing (dropping the call outright leaves `werr` unused and does not compile, which is not a pull)
 **Inject:** internal/update/alarmfields.go:NumberAlarms
-**Pulled:** 2026-09-07 — rang: `assigned [... []], want [4] — the freed 2 must not be reused`; restore byte-clean by copy, and again the same day after the simplification pass restructured the file, same signature
-
+@alarm-hash: 9579278f18414cd2
+**Pulled:** 2026-10-30 — rang, by hand after `#119` gave `NumberAlarms` its name resolution: with the reader's write skipped, the run assigns nothing; restore byte-clean *Earlier —* 2026-09-07 — rang: `assigned [... []], want [4] — the freed 2 must not be reused`; restore byte-clean by copy, and again the same day after the simplification pass restructured the file, same signature
 ## Test: a re-pull moves the leading date and a first pull is inserted after the site
 **Purpose:** validates R314 — the census reads the leading date, so a re-pull moves it and folds the old record after; the body's backticks survive; a first pull lands after the `**Inject:**` it vouches for; a number the document does not hold, or a key with none, is refused
 **Input:** an alarm carrying `2026-08-05 — rang, the original record`, re-pulled with a backticked body; an unpulled alarm pulled once; two bad keys
@@ -234,3 +234,15 @@
 **Inject:** internal/update/update.go:Update.setCheckbox
 @alarm-hash: ca9ba8f7234e64fb
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#115`: with the already-so comparison dropped from `setCheckbox`, `unchecking an unchecked box reported changed=true (<nil>), want no change`, and the bytes and mtime were rewritten; restore byte-clean
+
+## Test: number-alarms takes the design-relative name
+**Purpose:** R593
+**Input:** a design root holding `test-X.md`; `NumberAlarms` with `test-X.md`, with its full path, and with `test-Nope.md`
+**Expected:** the bare name resolves to the design root's file; the path is read too; the unknown name is refused, naming the design-relative form
+**Refs:** crc-Update.md
+**Code:** internal/update/alarmfields_test.go
+**Alarm:** 17
+**Fire alarm:** stop trying the design directory in `testDocPath`, so only a path that resolves from the working directory is read — the defect this closes. Red: `the design-relative name was refused`.
+**Inject:** internal/update/alarmfields.go:Update.testDocPath
+@alarm-hash: 775e14b01a76be02
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#119`: with the design directory no longer tried, `the design-relative name was refused`; restore byte-clean

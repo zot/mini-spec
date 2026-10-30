@@ -58,6 +58,27 @@ func editTestDoc(path string, write func(td *minispecsdom.TestDoc) error) error 
 	})
 }
 
+// CRC: crc-Update.md | R593
+// testDocPath resolves a test design named the way the other alarm verbs name it —
+// design-relative, `test-Git.md` — from wherever the design root is found. A path that
+// already resolves is taken as it is, so existing habits keep working; a name that resolves
+// neither way is refused, naming the form wanted.
+func (u *Update) testDocPath(name string) (string, error) {
+	if inDesign := filepath.Join(u.Project.DesignDir, name); isFile(inDesign) {
+		return inDesign, nil
+	}
+	if isFile(name) {
+		return name, nil
+	}
+	return "", fmt.Errorf("no test design %q: name it as the other alarm verbs do, design-relative (e.g. %s), or by a path that exists", name, filepath.Base(name))
+}
+
+// isFile reports whether path names something other than a directory.
+func isFile(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && !info.IsDir()
+}
+
 // CRC: crc-Update.md | Seq: seq-update.md | R314
 // SetPulled records a fire alarm as pulled: the date from `now` — the **system** clock, since
 // a session that took its date from its opening greeting once wrote two days of stamps and
@@ -201,6 +222,13 @@ func (u *Update) NumberAlarms(paths []string) ([]NumberedDoc, error) {
 			return nil, err
 		}
 		paths = found
+	}
+	for i, p := range paths {
+		resolved, err := u.testDocPath(p)
+		if err != nil {
+			return nil, err
+		}
+		paths[i] = resolved
 	}
 	slices.Sort(paths)
 	var out []NumberedDoc
