@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -46,7 +47,7 @@ type item struct {
 // on HEAD's history name and keeps every entry with a number none names. With amend, HEAD's
 // message comes back unchanged with the new items after it — the previous message is part
 // of the record — and a HEAD on a remote branch is refused.
-func Compose(repoRoot string, amend bool) (Message, error) {
+func Compose(repoRoot string, amend bool, note string) (Message, error) {
 	if err := missingTrajectory(repoRoot); err != nil { // R332
 		return Message{}, err
 	}
@@ -58,7 +59,9 @@ func Compose(repoRoot string, amend bool) (Message, error) {
 	if err != nil {
 		return Message{}, err
 	}
-	if len(items) == 0 {
+	// R587 — an amend with nothing new is the census re-pull the workflow schedules after every
+	// batch, so it is composed; without --amend, nothing new is still a refusal.
+	if len(items) == 0 && !amend {
 		return Message{}, fmt.Errorf("%w (the newest, %s, is named)", ErrNothingToCommit, newest)
 	}
 	var ids []int
@@ -93,9 +96,39 @@ func Compose(repoRoot string, amend bool) (Message, error) {
 	}
 	existing = strings.TrimRight(existing, "\n")
 	msg.Subject, _, _ = strings.Cut(existing, "\n")
-	// R482 — the existing message first, byte for byte; the new items after it.
-	msg.Text = fmt.Sprintf("%s\n\nAlso lands %s.\n%s", existing, list, body.String())
+	// R482 — the existing message first, byte for byte; the new items and the note after it.
+	var add strings.Builder
+	if len(ids) > 0 {
+		fmt.Fprintf(&add, "\n\nAlso lands %s.\n%s", list, body.String())
+	}
+	if note = strings.TrimRight(note, "\n"); note != "" { // R587
+		fmt.Fprintf(&add, "\n\n%s\n", note)
+	}
+	// R588 — git reads trailers only from the final paragraph, so what an amend adds goes above it.
+	head, trailer := splitTrailer(existing)
+	switch {
+	case trailer != "":
+		msg.Text = head + strings.TrimRight(add.String(), "\n") + "\n\n" + trailer + "\n"
+	case add.Len() == 0:
+		msg.Text = existing + "\n"
+	default:
+		msg.Text = existing + add.String()
+	}
 	return msg, nil
+}
+
+// trailerLineRe is a git trailer: a token, a colon, a space, a value.
+var trailerLineRe = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9-]*: \S`)
+
+// CRC: crc-CommitMessage.md | R588
+// splitTrailer separates a message's final paragraph when it holds a trailer line, the block git
+// reads trailers from; a message whose last paragraph holds none has no trailer.
+func splitTrailer(msg string) (head, trailer string) {
+	at := strings.LastIndex(msg, "\n\n")
+	if at >= 0 && slices.ContainsFunc(strings.Split(msg[at+2:], "\n"), trailerLineRe.MatchString) {
+		return msg[:at], msg[at+2:]
+	}
+	return msg, ""
 }
 
 // CRC: crc-CommitMessage.md | Seq: seq-queue-item.md#4.3 | R530

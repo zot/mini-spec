@@ -32,8 +32,8 @@
 **Alarm:** 2
 **Fire alarm:** compose the amend as a fresh message with the old one appended after it. Red: the text no longer begins with `HEAD`'s message.
 **Inject:** internal/pending/message.go:Compose
-**Pulled:** 2026-09-15 — rang, by hand after the simplification pass, with the amend composed fresh and the old message appended after: the text began with `Also lands #4.` and the existing subject came last; restore checksummed clean
-
+@alarm-hash: 7fb2828254697be0
+**Pulled:** 2026-10-30 — rang, by hand after `#116` reshaped `Compose`: with the amend composed fresh and the old message appended after it, the amended text began with `Also lands #4.`, not the existing subject; restore byte-clean *Earlier —* 2026-09-15 — rang, by hand after the simplification pass, with the amend composed fresh and the old message appended after: the text began with `Also lands #4.` and the existing subject came last; restore checksummed clean
 ## Test: the CLI writes to stdout or the file, and never commits
 **Purpose:** R484
 **Input:** the fixture, `pending commit-message --out <file>`, run from a subdirectory
@@ -44,3 +44,27 @@
 **Fire alarm:** route the verb through the backup-slot crank so it records a transition. Red: the slot's state changes, and `pending changes` reports a transition that never happened.
 **Inject:** internal/cli/pending.go:CLI.runPending
 **Pulled:** 2026-09-15 — rang, by hand after the simplification pass, with the verb recording a no-op into the slot: `the verb entered the backup slot: changed/false → changed/true`. *First attempt did not distinguish:* the test compared states alone, and `Changed` is the zero value, so a fresh stamp read equal to no stamp — the alarm found the assertion blind and the test now compares the stamp's presence too; restore checksummed clean
+
+## Test: an amend keeps the trailers last and composes with nothing new
+**Purpose:** R587, R588
+**Input:** a finished `#4` under a signed-off `HEAD` — body, then a paragraph of `Daneel of Claude` and a `Co-Authored-By:` trailer; `Compose` with `--amend` and a note; then a `HEAD` that already names `#4`, amended with a note alone; then the same without `--amend`
+**Expected:** `Also lands #4.` right after the existing body, the note below it, the trailer paragraph last; with nothing new, `HEAD`'s message with the note above its trailers and no items; without `--amend`, the refusal
+**Refs:** crc-CommitMessage.md, seq-queue-item.md
+**Code:** internal/pending/message_test.go
+**Alarm:** 5
+**Fire alarm:** stop separating the trailers — `splitTrailer` returns the whole message as the head — so an amend appends after the sign-off, as the verb did before. Red: `the note is not above the trailers, or the trailers are not last`.
+**Inject:** internal/pending/message.go:splitTrailer
+@alarm-hash: 2bac5ef401db843d
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#116`: with `splitTrailer` never separating the trailers, `the new item is not right after the existing body` and `the note is not above the trailers, or the trailers are not last`; restore byte-clean
+
+## Test: an amend with nothing new is composed
+**Purpose:** R587
+**Input:** as above, the `HEAD` that already names every finished item
+**Expected:** a message, not `ErrNothingToCommit`
+**Refs:** crc-CommitMessage.md
+**Code:** internal/pending/message_test.go
+**Alarm:** 6
+**Fire alarm:** refuse whenever nothing is new, amend or not — the condition this verb had. Red: `an amend with nothing new was refused`.
+**Inject:** internal/pending/message.go:Compose
+@alarm-hash: 7fb2828254697be0
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#116`: with nothing new refused amend or not, `an amend with nothing new was refused: every done entry is named by a commit`; restore byte-clean

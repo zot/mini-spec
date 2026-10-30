@@ -476,6 +476,8 @@
 - **R545:** `finish --resolve` on a part-sourced item resolves every gap its parts name, in the design root the invocation resolved, after the parts land: a named gap that root does not carry is refused before anything is written, naming the gap and the root; one already resolved is reported and left as it is
 - **R546:** `finish --no-resolve` on a part-sourced item reports each gap its parts name as left open by decision
 - **R575:** `finish` resets the current file's `## Active` section **only when its identity line names the item being finished**; an Active section holding another item, or one whose first line names no item, is left untouched and the output says which. Finishing a non-active item is ordinary, and the in-flight item's context is held nowhere else (ark, 2026-10-29)
+- **R587:** `pending commit-message --amend` with **no new done entry composes rather than refuses**: `HEAD`'s message unchanged, and with `--note-file <file>` that file's text appended byte for byte as a paragraph of its own; `--note-file` is refused without `--amend`, and without `--amend` nothing to compose is still a refusal
+- **R588:** Whatever an amend adds — new items, a note — goes **before `HEAD`'s trailer block**, its final paragraph when that paragraph holds a `Key: value` trailer line, so git still reads the trailers; a message with no such paragraph is appended to at its end
 
 ## Feature: Trajectory Validation
 **Source:** specs/validate.md

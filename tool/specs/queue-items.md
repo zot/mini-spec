@@ -555,7 +555,7 @@ a **tracked** carve, and any verb going through `Record` inherits that. And `sta
 and its own command* — `#17`'s bound holds unchanged, since `start` touches neither side of the
 item↔part link.
 
-## `minispec pending commit-message [--amend] [--out <file>]`
+## `minispec pending commit-message [--amend [--note-file <file>]] [--out <file>]`
 
 Composes the commit message for the items finished since the last commit, so that every
 commit names the items it lands — the obligation the item-number identifier rests on
@@ -587,7 +587,8 @@ The body opens with `Items #85, #86.` on its own line — the line `git log --gr
 then, in the order the items finished, each entry's `#N — <title>` followed by the entry's
 body from the done file, which is *enough to reconstruct the change without re-reading the
 code* and so is exactly what a commit body should carry. The tool adds no sign-off; that is
-the committer's. Nothing to compose — every entry named — is a refusal, not an empty message.
+the committer's. Nothing to compose — every entry named — is a refusal, not an empty message,
+**except under `--amend`** (below).
 
 **`--amend` appends, never rewrites.** It reads `HEAD`'s message and returns it unchanged
 with the new items after it — `Also lands #87.` then the entries — because the previous
@@ -595,6 +596,21 @@ message is part of the record (Bill, 2026-09-15). It refuses when `HEAD` is on a
 branch, since amending a shared commit rewrites history someone else holds; the follow-up
 commit is the answer there. The items an amend names are the ones no message names, exactly
 as without the flag, so an item already named by `HEAD` is never repeated.
+
+**An amend with no new item is composed, not refused.** The workflow amends the batch commit
+with the census re-pulls that follow it, and those land no item; refusing left that amend —
+scheduled after every batch — to be assembled by hand, which happened three times on
+2026-10-30. With nothing new, `--amend` returns `HEAD`'s message unchanged, and `--note-file`
+appends the file's text, byte for byte, as a paragraph of its own: the record of what the
+amend carries, such as which alarms were re-pulled. The note is allowed with or without new
+items, and only with `--amend`.
+
+**Whatever an amend adds goes before `HEAD`'s trailers.** Git reads trailers — `Co-Authored-By:`
+and the like — only from a message's final paragraph, so text appended after them buries them
+in the body and they stop being trailers, silently. When `HEAD`'s final paragraph holds a
+`Key: value` trailer line, that paragraph is kept last and the new items and note go above it;
+a message with no such paragraph is appended to as before. Found 2026-10-30 reading this verb:
+every amend it would have composed for this repository's signed-off commits had that defect.
 
 **To stdout, or to `--out <file>` byte for byte**, for `git commit -F` and
 `git commit --amend -F`. Resolves at the repository root; needs no design root.

@@ -1,4 +1,5 @@
 # Sequence: creating and completing a queue item
+**Requirements:** R587, R588
 
 Two diagrams over [Pending](crc-Pending.md), and both are the same shape: one `Slot.Record`
 wrapping every write, with the order inside it mandated rather than convenient.
@@ -104,5 +105,7 @@ cover a fragment of the change rather than the change.
    4.4. Compose: subject `#N, #M: title; title`; body `Items #N, #M.` then each entry's
         `#N — title` and the done file's lines beneath its header
    4.5. With `amend`: refuse when `HEAD` is in a remote branch; else `HEAD`'s message
-        unchanged, a blank line, `Also lands #N.`, the entries
+        unchanged, a blank line, `Also lands #N.`, the entries — none needed (R587)
    4.6. Print, or write `--out` byte for byte
+   4.7. With `amend`: append `--note-file`'s text as a paragraph, and keep `HEAD`'s trailer
+        paragraph — its last, when it holds a `Key: value` line — after everything added   // R587, R588

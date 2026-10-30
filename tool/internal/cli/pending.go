@@ -697,11 +697,12 @@ func (c *CLI) runChanges(repoRoot string) int {
 // runCommitMessage: `pending commit-message [--amend] [--out <file>]`. To stdout, or to the
 // file byte for byte for `git commit -F`; the tool never stages or commits.
 func (c *CLI) runCommitMessage(repoRoot string, args []string) int {
-	const usage = "Usage: minispec pending commit-message [--amend] [--out <file>]"
+	const usage = "Usage: minispec pending commit-message [--amend [--note-file <file>]] [--out <file>]"
 	fs := flag.NewFlagSet("commit-message", flag.ContinueOnError)
 	fs.SetOutput(os.Stderr)
 	amend := fs.Bool("amend", false, "append the new items after HEAD's message")
 	out := fs.String("out", "", "write the message to this file instead of stdout")
+	noteFile := fs.String("note-file", "", "with --amend: a paragraph to append, read from a file byte for byte")
 	rest, err := parseFlagsAnywhere(fs, args)
 	if err != nil {
 		return 1
@@ -710,7 +711,21 @@ func (c *CLI) runCommitMessage(repoRoot string, args []string) int {
 		fmt.Fprintln(os.Stderr, usage)
 		return 1
 	}
-	msg, err := pending.Compose(repoRoot, *amend)
+	// R587 — the note records what an amend carries, so it means nothing without one.
+	note := ""
+	if *noteFile != "" {
+		if !*amend {
+			fmt.Fprintln(os.Stderr, "--note-file appends to an amend; pass --amend, or put the text in the commit itself")
+			return 1
+		}
+		b, rerr := os.ReadFile(*noteFile)
+		if rerr != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", rerr)
+			return 1
+		}
+		note = string(b)
+	}
+	msg, err := pending.Compose(repoRoot, *amend, note)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return 1

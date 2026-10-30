@@ -36,7 +36,7 @@ func finishedFixture(t *testing.T) string {
 // R530, R480, R481 — the uncommitted items are the ones no message names, bounded.
 func TestTheUncommittedItemsAreTheOnesNoMessageNames(t *testing.T) {
 	root := finishedFixture(t)
-	msg, err := Compose(root, false)
+	msg, err := Compose(root, false, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +45,7 @@ func TestTheUncommittedItemsAreTheOnesNoMessageNames(t *testing.T) {
 		t.Errorf("composed:\n%s", msg.Text)
 	}
 	gitIn(t, root, "commit", "-q", "--allow-empty", "-m", "unrelated\n\nItems #40.")
-	if _, err := Compose(root, false); err != nil {
+	if _, err := Compose(root, false, ""); err != nil {
 		t.Errorf("#40 was read as naming #4: %v", err)
 	}
 	// an old-scheme entry, hash in its slot, is committed by definition
@@ -53,11 +53,11 @@ func TestTheUncommittedItemsAreTheOnesNoMessageNames(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "DONE.md"), []byte(done), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if msg, err := Compose(root, false); err != nil || strings.Contains(msg.Text, "#9") {
+	if msg, err := Compose(root, false, ""); err != nil || strings.Contains(msg.Text, "#9") {
 		t.Errorf("an entry with a hash was composed: %v\n%s", err, msg.Text)
 	}
 	gitIn(t, root, "commit", "-q", "--allow-empty", "-m", "lands it\n\nItems #4.")
-	_, err = Compose(root, false)
+	_, err = Compose(root, false, "")
 	if !errors.Is(err, ErrNothingToCommit) || !strings.Contains(err.Error(), "#4") {
 		t.Errorf("want the nothing-to-compose refusal naming #4, got %v", err)
 	}
@@ -66,7 +66,7 @@ func TestTheUncommittedItemsAreTheOnesNoMessageNames(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "DONE.md"), []byte(done), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Compose(root, false); !errors.Is(err, ErrNothingToCommit) {
+	if _, err := Compose(root, false, ""); !errors.Is(err, ErrNothingToCommit) {
 		t.Errorf("an entry older than a named one was composed: %v", err)
 	}
 }
@@ -75,11 +75,11 @@ func TestTheUncommittedItemsAreTheOnesNoMessageNames(t *testing.T) {
 func TestAMentionIsNotALanding(t *testing.T) {
 	root := finishedFixture(t)
 	gitIn(t, root, "commit", "-q", "--allow-empty", "-m", "plan: then the query (#4)\n\nNext is #4, once #3 lands.")
-	if msg, err := Compose(root, false); err != nil || msg.Subject != "#4: a part to queue" {
+	if msg, err := Compose(root, false, ""); err != nil || msg.Subject != "#4: a part to queue" {
 		t.Errorf("a mentioned #4 was read as landed: %v", err)
 	}
 	gitIn(t, root, "commit", "-q", "--allow-empty", "-m", "the subject\n\nsome prose first.\n\nAlso lands #4.")
-	if _, err := Compose(root, false); !errors.Is(err, ErrNothingToCommit) {
+	if _, err := Compose(root, false, ""); !errors.Is(err, ErrNothingToCommit) {
 		t.Errorf("an Also lands line did not name #4: %v", err)
 	}
 }
@@ -88,7 +88,7 @@ func TestAMentionIsNotALanding(t *testing.T) {
 func TestAmendAppendsAndRefusesOnARemote(t *testing.T) {
 	root := finishedFixture(t)
 	gitIn(t, root, "commit", "-q", "--allow-empty", "-m", "the existing subject\n\nthe existing body, byte for byte.")
-	msg, err := Compose(root, true)
+	msg, err := Compose(root, true, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +101,38 @@ func TestAmendAppendsAndRefusesOnARemote(t *testing.T) {
 	gitIn(t, root, "remote", "add", "o", bare)
 	gitIn(t, root, "push", "-q", "o", "HEAD:refs/heads/main")
 	var onRemote *OnRemoteError
-	if _, err := Compose(root, true); !errors.As(err, &onRemote) || !strings.Contains(err.Error(), "o/main") {
+	if _, err := Compose(root, true, ""); !errors.As(err, &onRemote) || !strings.Contains(err.Error(), "o/main") {
 		t.Errorf("want the on-remote refusal naming o/main, got %v", err)
+	}
+}
+
+// R587, R588 — an amend adds above HEAD's trailers, since git reads them only from the final
+// paragraph; and an amend with nothing new is composed, not refused — the census re-pull the
+// workflow schedules after every batch.
+func TestAmendKeepsTheTrailersLastAndComposesWithNothingNew(t *testing.T) {
+	const signed = "the subject\n\nthe body.\n\nDaneel of Claude\nCo-Authored-By: A Model <a@b.c>"
+	root := finishedFixture(t)
+	gitIn(t, root, "commit", "-q", "--allow-empty", "-m", signed)
+	msg, err := Compose(root, true, "the re-pull record\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "the subject\n\nthe body.\n\nAlso lands #4.\n\n#4 — a part to queue"
+	if !strings.HasPrefix(msg.Text, want) {
+		t.Errorf("the new item is not right after the existing body:\n%s", msg.Text)
+	}
+	if !strings.HasSuffix(msg.Text, "\n\nthe re-pull record\n\nDaneel of Claude\nCo-Authored-By: A Model <a@b.c>\n") {
+		t.Errorf("the note is not above the trailers, or the trailers are not last:\n%s", msg.Text)
+	}
+	gitIn(t, root, "commit", "-q", "--allow-empty", "-m", "the subject\n\nItems #4.\n\nDaneel of Claude\nCo-Authored-By: A Model <a@b.c>")
+	msg, err = Compose(root, true, "census re-pulls only")
+	if err != nil {
+		t.Fatalf("an amend with nothing new was refused: %v", err)
+	}
+	if want := "the subject\n\nItems #4.\n\ncensus re-pulls only\n\nDaneel of Claude\nCo-Authored-By: A Model <a@b.c>\n"; msg.Text != want || len(msg.Items) != 0 {
+		t.Errorf("nothing-new amend = %q (items %v), want %q", msg.Text, msg.Items, want)
+	}
+	if _, err := Compose(root, false, ""); !errors.Is(err, ErrNothingToCommit) {
+		t.Errorf("without --amend, nothing new must still refuse: %v", err)
 	}
 }
