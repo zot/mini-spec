@@ -1,5 +1,5 @@
 # Git
-**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583
+**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594
 
 Answers questions about the version-controlled working tree by invoking the `git`
 command line. Every question it answers is a **computed property** — there is
@@ -51,6 +51,7 @@ repository: a fake `Git` states the world the check is being run against.
 - HeadHash(sites) / DiskHash(sites): fingerprint the sites' extents — HEAD's copy through the
   index for the census, the working tree uncached for a pull — each site hashed alone and the
   root over them in file-then-declaration order (`fingerprint`, `Site`) (R582, R583)
+- PrefetchLastChanged(sites): resolve every site's range on the calling goroutine, run the `git log -L` walks on a pool as wide as the machine (`logRange`, which touches no Git state), and cache them for LastChanged; Tracked answers once per file (R594)
 - headIndex(file): HEAD's copy indexed once per file per invocation, so every site in the file
   is a lookup; only HEAD, which nothing writes, so the index cannot go stale (R576)
 - ChangesSinceSnapshot(): what has moved since the anchor — a tree of the working tree now,

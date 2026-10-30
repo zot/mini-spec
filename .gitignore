@@ -41,3 +41,6 @@ dist-test/
 .fslckout
 /requests/
 /docs/unpublished/
+/.fossil-settings/
+/CLAUDE.local.md
+/.playwright-mcp/

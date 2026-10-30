@@ -953,6 +953,12 @@ of more, and a two-item one can stay a working note if nobody needs the name.
 Keep the number of live carves small; they are a management tool, and a directory
 full of them stops being one.
 
+**With several live carves, rank them in a carve of carves**, `.carves/priorities.md` — one private carve whose items are
+the carves, in the order the user means to work them, so *which problem is next* has an answer
+the way *which part is next* does. Start a session there and take the top open item's carve
+unless the user names another; add every new carve to it when it opens. The shape is in
+`.claude/skills/mini-spec/trajectory-format.md`, *The carve of carves*.
+
 **An agent proposes; it does not decide.** Raise it once a document has spawned a
 second item — that is the prompt to ask, not a rule that fires. Below that,
 usually stay quiet. Treating the count as the criterion gets it wrong in both

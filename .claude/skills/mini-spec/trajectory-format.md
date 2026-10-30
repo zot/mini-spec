@@ -226,7 +226,9 @@ so "what is still open?" has to be answerable from the first screen.
 ```
 
 - **Ordered by intent**, like the queue: position is the priority, the number is only the
-  identifier.
+  identifier. **Work the top open part unless the user names another.** A line's position
+  states its rank — a `MOVED` line included, left where its work now ranks — so the order is
+  never restated in Decisions, where a second copy would drift from the first.
 - **The block owns the title and the status; the body owns the detail.** Further down,
   each part's elaboration is keyed by **bare number, with no title and no description** —
   `**Item 1** (…)`. Neither repeats the other, so there is no second copy to drift. A
@@ -449,6 +451,25 @@ instruction to go and decide.
   effort closes the item and only an answer does.
 
 ---
+
+### The carve of carves
+
+A project with several live carves keeps **one carve whose parts are the carves themselves**,
+ranked: it answers *which problem comes next*, as each carve answers *which part of this problem
+comes next*, and the queue stays the layer below both. **It is `.carves/priorities.md`.** Proven
+in ark from 2026-10-22, adopted in mini-spec 2026-10-30.
+
+- **It lives in `.carves/`**, so private carves are ranked beside public ones. A public carve
+  never links to it; it links to them.
+- **Every live carve is one item, linked.** A carve that opens is added at once — ranked, or in
+  an unranked tail below the ranked items. A carve that finishes is checked and struck through,
+  never deleted.
+- **Its items are carves, not work.** Work found while ranking goes into a carve, and that carve
+  is the item. A carve another depends on as a whole sits under it as a sub-item; a dependency
+  between parts is noted on the item.
+- **Its order is the user's**, and position is the priority, as in any status block. A session
+  starts here — the project's local instructions point at it — and takes the top open item's
+  carve, unless the user names another.
 
 ## The tool/agent contract
 

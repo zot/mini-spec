@@ -730,3 +730,43 @@ func TestFingerprintMatchesAcrossTheCommitAndSeesAnEdit(t *testing.T) {
 		t.Error("an edit inside a site's extent left the fingerprint unchanged")
 	}
 }
+
+// CRC: crc-Git.md | R594
+// The prefetch walks each site's history once, in parallel, and LastChanged then answers from
+// what it gathered — no second walk, and the same dates a serial run reads.
+func TestPrefetchAnswersLastChangedWithoutAnotherWalk(t *testing.T) {
+	dir := newRepo(t)
+	run := dated(t, dir)
+	write(t, dir, "x.go", "package p\n\nfunc one() int { return 1 }\n\nfunc two() int { return 2 }\n")
+	run([]string{"GIT_AUTHOR_DATE=2026-01-01T12:00:00", "GIT_COMMITTER_DATE=2026-01-01T12:00:00"}, "add", "x.go")
+	run([]string{"GIT_AUTHOR_DATE=2026-01-01T12:00:00", "GIT_COMMITTER_DATE=2026-01-01T12:00:00"}, "commit", "-qm", "one")
+	write(t, dir, "x.go", "package p\n\nfunc one() int { return 1 }\n\nfunc two() int { return 22 }\n")
+	run([]string{"GIT_AUTHOR_DATE=2026-01-02T12:00:00", "GIT_COMMITTER_DATE=2026-01-02T12:00:00"}, "commit", "-qam", "two")
+
+	serial := NewGit(dir)
+	want := map[string]string{}
+	for _, sym := range []string{"one", "two"} {
+		when, err := serial.LastChanged("x.go", sym)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want[sym] = when.Format("2006-01-02")
+	}
+	g := NewGit(dir)
+	g.PrefetchLastChanged([]Site{{"x.go", "one"}, {"x.go", "two"}, {"x.go", "one"}})
+	if g.logs != 2 {
+		t.Errorf("the prefetch ran %d walks for two distinct sites, want 2", g.logs)
+	}
+	for _, sym := range []string{"one", "two"} {
+		when, err := g.LastChanged("x.go", sym)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := when.Format("2006-01-02"); got != want[sym] {
+			t.Errorf("%s: prefetched %s, serial %s", sym, got, want[sym])
+		}
+	}
+	if g.logs != 2 {
+		t.Errorf("LastChanged walked again after the prefetch: %d walks, want 2", g.logs)
+	}
+}

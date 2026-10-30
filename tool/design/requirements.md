@@ -352,6 +352,7 @@
 - **R576:** HEAD's copy of a file is **parsed once per invocation**, its declarations indexed by name with each extent and the count answering to it, so every site in that file — dated, or only checked to resolve — is a lookup. **Only HEAD is indexed**: the working-tree copy is parsed each time it is asked about, because the tool writes files during a run and an index its writers bypassed would answer about text that no longer exists
 - **R582:** `update pulled` writes an `@alarm-hash:` line beside the record: each `**Inject:**` site's extent in the **working tree** is hashed, several sites combined in strict order, sorted by file then declaration; a site it cannot fingerprint means no tag, and any old one is removed
 - **R583:** The census compares a record's `@alarm-hash:` with the same hash over **HEAD's** extents: equal is **verified** with no history walk; unequal, and the **working tree** still hashing to the record, is **unchecked: the proved code is not committed yet**; otherwise **stale**, and only then is git asked when the code changed; a record with no tag keeps the strictly-after-the-day comparison
+- **R594:** The census runs the `git log -L` history walks of its unfingerprinted records **concurrently**, on a pool as wide as the machine, before assessing, and assessing reads their answers; site resolution, the declaration index and every verdict stay on one goroutine, so the readings are identical to a serial run. Whether a file is tracked is asked once per file per run
 
 ## Feature: Next Free Identifier
 **Source:** specs/queries.md

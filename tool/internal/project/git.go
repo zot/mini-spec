@@ -8,8 +8,10 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -70,6 +72,12 @@ type Git struct {
 	// parses, which is what keeps a census from paying one per site. R576
 	heads map[string]declIndex
 	built int
+	// tracked answers ls-files once per file; logged holds each site range's history walk, filled
+	// by PrefetchLastChanged's pool or by LastChanged itself; logs counts the walks actually run.
+	// R594
+	tracked map[string]bool
+	logged  map[string]logResult
+	logs    int
 }
 
 // NewGit returns a Git answering about the given directory.
@@ -145,13 +153,18 @@ func (g *Git) Tracked(path string) (bool, error) {
 	if !g.IsRepo() {
 		return false, ErrNoGit
 	}
+	if known, seen := g.tracked[path]; seen { // R594 — once per file per run
+		return known, nil
+	}
+	if g.tracked == nil {
+		g.tracked = map[string]bool{}
+	}
 	// --error-unmatch exits non-zero for a path the index does not hold, which is the
 	// answer rather than a failure.
 	out, err := g.run("ls-files", "--error-unmatch", "--", path)
-	if err != nil {
-		return false, nil
-	}
-	return strings.TrimSpace(out) != "", nil
+	known := err == nil && strings.TrimSpace(out) != ""
+	g.tracked[path] = known
+	return known, nil
 }
 
 // CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5 | R180, R182, R184, R303, R307, R308
@@ -198,11 +211,102 @@ func (g *Git) LastChanged(file, symbol string) (time.Time, error) {
 	if err != nil {
 		return time.Time{}, err
 	}
-	out, err := g.run("log", "-L", fmt.Sprintf("%d,%d:%s", start, end, file), "--format=%H|%ad", "--date=short")
+	key := rangeKey(file, start, end)
+	if r, done := g.logged[key]; done { // R594 — walked by the prefetch pool
+		return r.when, r.err
+	}
+	when, err := logRange(g.workDir, file, start, end)
+	g.remember(key, logResult{when, err})
+	return when, err
+}
+
+// logResult is one site range's history walk: the day it last changed, or why it could not say.
+type logResult struct {
+	when time.Time
+	err  error
+}
+
+func rangeKey(file string, start, end int) string {
+	return fmt.Sprintf("%s\x00%d,%d", file, start, end)
+}
+
+// remember records a walk that was run, so logs counts exactly the walks recorded.
+func (g *Git) remember(key string, r logResult) {
+	if g.logged == nil {
+		g.logged = map[string]logResult{}
+	}
+	g.logged[key] = r
+	g.logs++
+}
+
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.4 | R594
+// PrefetchLastChanged walks the history of every site's range at once, on a pool as wide as the
+// machine, so LastChanged answers from what was gathered. Only the `git log -L` subprocesses run
+// in parallel; resolving the sites, the caches and every verdict stay on the calling goroutine,
+// so a census reads exactly what a serial one would. A site that cannot be resolved is left for
+// LastChanged to report in its own words.
+func (g *Git) PrefetchLastChanged(sites []Site) {
+	if !g.IsRepo() {
+		return
+	}
+	type job struct {
+		key, file  string
+		start, end int
+	}
+	var jobs []job
+	seen := map[string]bool{}
+	for _, s := range sites {
+		if tracked, err := g.Tracked(s.File); err != nil || !tracked {
+			continue
+		}
+		start, end, err := g.siteRange(s.File, s.Symbol)
+		if err != nil {
+			continue
+		}
+		key := rangeKey(s.File, start, end)
+		if _, done := g.logged[key]; done || seen[key] {
+			continue
+		}
+		seen[key] = true
+		jobs = append(jobs, job{key, s.File, start, end})
+	}
+	// The workers touch no Git field — the directory is copied out first — and each writes only
+	// its own jobs' slots of got, which nothing reads until all have finished.
+	dir := g.workDir
+	got := make([]logResult, len(jobs))
+	next := make(chan int)
+	var wg sync.WaitGroup
+	for range min(runtime.NumCPU(), len(jobs)) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range next {
+				when, err := logRange(dir, jobs[i].file, jobs[i].start, jobs[i].end)
+				got[i] = logResult{when, err}
+			}
+		}()
+	}
+	for i := range jobs {
+		next <- i
+	}
+	close(next)
+	wg.Wait()
+	for i, j := range jobs {
+		g.remember(j.key, got[i])
+	}
+}
+
+// R303, R594
+// logRange is the history walk itself, touching no Git state so the prefetch pool can run it on
+// any goroutine: `git log -L` over the range, the newest commit's date.
+func logRange(workDir, file string, start, end int) (time.Time, error) {
+	cmd := exec.Command("git", "log", "-L", fmt.Sprintf("%d,%d:%s", start, end, file), "--format=%H|%ad", "--date=short")
+	cmd.Dir = workDir
+	out, err := cmd.Output()
 	if err != nil {
 		return time.Time{}, ErrUnresolvedSite
 	}
-	for _, line := range strings.Split(out, "\n") {
+	for _, line := range strings.Split(string(out), "\n") {
 		hash, date, ok := strings.Cut(strings.TrimSpace(line), "|")
 		// Any object-format hash, not just SHA-1's forty characters. Pinning the
 		// length to 40 made every line of a SHA-256 repository fail to match, so the

@@ -64,6 +64,20 @@ type Assessment struct {
 // alarm. A project adopting the convention has many unrecorded alarms and few pulled
 // ones, so the expensive path is the small one.
 func Assess(alarms []parser.Alarm, g project.GitFacts) []Assessment {
+	// R594 — the history walks the date comparison needs are started together, before any
+	// assessing, when the Git can; the verdicts below then read their answers serially.
+	if p, ok := g.(interface{ PrefetchLastChanged([]project.Site) }); ok {
+		var sites []project.Site
+		for _, a := range alarms {
+			if !a.HasPulled() || a.Hash != "" { // a fingerprinted record walks history only when stale
+				continue
+			}
+			for _, s := range a.Sites {
+				sites = append(sites, project.Site{File: s.File, Symbol: s.Symbol})
+			}
+		}
+		p.PrefetchLastChanged(sites)
+	}
 	out := make([]Assessment, 0, len(alarms))
 	for _, a := range alarms {
 		out = append(out, assessOne(a, g))

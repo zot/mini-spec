@@ -190,6 +190,13 @@ that has since been rewritten is void, and nothing about a green suite says so.
   stale; the working-tree copy is parsed each time it is asked about, because the tool
   writes files during a run and an index the writers bypassed would answer about text that
   no longer exists.
+- **The history walks run concurrently; the verdicts do not change.** A record without a
+  fingerprint is dated by one `git log -L` per site, and those subprocesses are independent reads,
+  so the census starts them together, on a pool as wide as the machine, before it assesses
+  anything, and assessing then reads their answers. Measured on ark 2026-10-30: 211 such calls,
+  19.9s run one after another — the wall time a CPU profile could not see (gap `O51`). Everything
+  else — resolving sites, the index, every verdict — stays on one goroutine, and each file's
+  `ls-files` answer is asked once per run rather than once per site.
 - **A method is named by its receiver — `Type.Method` — and that form resolves to
   exactly that method's declaration.** Three `Parse` methods on three types are one
   symbol to a bare name; the receiver is the only spelling that can tell them apart, and

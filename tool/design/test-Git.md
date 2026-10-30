@@ -85,8 +85,10 @@ freshness feature exists to prevent, inside its own implementation
 **Alarm:** 1
 **Fire alarm:** restore the `len(hash) != 40` gate and confirm the `sha256` case goes
 red reporting no change for a function just committed
-**Inject:** internal/project/git.go:LastChanged
-**Pulled:** 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature
+**Inject:** internal/project/git.go:logRange
+@alarm-hash: fa9452c7fe80887a
+**Pulled:** 2026-10-30 — rang, by hand after `#120` moved the parsing into `logRange`, re-sited there with `update inject`: with the `len(hash) != 40` gate restored, `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean
+*Pulled at `internal/project/git.go:LastChanged` — 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R180
 
 ## Test: a new function is told from a gone one
@@ -100,7 +102,8 @@ a symbol in neither
 **Fire alarm:** treat every `-L` failure as a rotted anchor — the pre-fix shape — and
 confirm the new function reports `ErrUnresolvedSite`
 **Inject:** internal/project/git.go:LastChanged
-**Pulled:** 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): the `-L` failure is now the parse finding nothing, so the injection dropped the on-disk `siteExtent` check: `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature
+@alarm-hash: 39070f07d223d4d1
+**Pulled:** 2026-10-30 — rang, by hand after `#120` reshaped `LastChanged`: with every site failure flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): the `-L` failure is now the parse finding nothing, so the injection dropped the on-disk `siteExtent` check: `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature
 **Refs:** crc-Git.md — R182, R184
 
 ## Test: a method anchor resolves to its declaration
@@ -221,3 +224,15 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Inject:** internal/project/fingerprint.go:fingerprint
 @alarm-hash: 17451aa5cf1a9d6a
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#114`, on the second injection: with the site sort's comparator made constant, `HEAD's fingerprint … differs from the one taken before the commit`, red in most of five runs since the order then follows the map. The first injection, the comparator returning 0, left `cmp` unused and failed to build, which is not a pull; restore byte-clean
+
+## Test: the prefetch answers LastChanged without another walk
+**Purpose:** R594
+**Input:** two functions committed on different days; a serial `Git` dating each, then a fresh `Git` prefetching both (one listed twice) and dating them
+**Expected:** the prefetch runs two walks, LastChanged runs none after it, and the dates equal the serial ones; clean under the race detector
+**Refs:** crc-Git.md
+**Code:** internal/project/git_test.go
+**Alarm:** 12
+**Fire alarm:** stop LastChanged reading the prefetched answers, so every walk runs twice — the serial cost back on top of the pool. Red: `LastChanged walked again after the prefetch: 4 walks, want 2`.
+**Inject:** internal/project/git.go:Git.LastChanged
+@alarm-hash: 39070f07d223d4d1
+**Pulled:** 2026-10-30 — rang, by hand after simplification at `#120`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean

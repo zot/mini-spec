@@ -17,7 +17,7 @@ none of the four is about speed.
 - [x] ~~**Item 1 — `update uncheck` reports a write it did not make.**~~ **LANDED (2026-10-30 — `#115`.)**
 - [x] ~~**Item 2 — `pending commit-message --amend` refuses an amend that carries only census re-pulls.**~~ **LANDED (2026-10-30 — `#116`.)**
 - [x] ~~**Item 3 — a verb to move an item in the queue.**~~ **LANDED (2026-10-30 — `#118`.)**
-- **Item 4 — one path form for naming a test design.** **MOVED (Bill, 2026-10-30 — `.carves/priority.md` Item 1.)** No checkbox: nothing here left to do; the elaboration below is the record.
+- **Item 4 — one path form for naming a test design.** **MOVED (Bill, 2026-10-30 — `.carves/priorities.md` Item 1.)** No checkbox: nothing here left to do; the elaboration below is the record.
 - [x] ~~**Item 5 — the census cannot see a change made the same day as the proof.**~~ **LANDED (2026-10-30 — `#114`.)**
 - [x] ~~**Item 6 — `pending finish` writes all or nothing, and its refusal says what it wrote (`O47`).**~~ **LANDED (2026-10-30 — `#117`.)**
 
