@@ -19,6 +19,7 @@ none of the four is about speed.
 - [ ] **Item 3 — a verb to move an item in the queue.** **OPEN (not queued.)**
 - [ ] **Item 4 — one path form for naming a test design.** **OPEN (not queued.)**
 - [x] ~~**Item 5 — the census cannot see a change made the same day as the proof.**~~ **LANDED (2026-10-30 — `#114`.)**
+- [ ] **Item 6 — `pending finish` writes all or nothing, and its refusal says what it wrote (`O47`).** **OPEN (not queued.)**
 
 ## Decisions
 
@@ -81,4 +82,19 @@ change it could not date is the shape this carve exists for. The fix needs a fin
 date: a pull's time, compared against the commit time of the site's last change, or the commit the
 proof was taken at. *Superseded (Bill, 2026-10-30):* a time of day is not the repair — see
 Decisions; the fingerprint of the proved code is.
+
+## Item 6
+
+Gap `O47`, from ark (`requests/minispec-finish-partial-write.md` there, 2026-10-24): `finish` writes
+the carve, the gap, the current file and the pending file each in its own `editFile`, and `DONE.md`
+last, so a failed DONE prepend leaves the other four applied — the entry gone from the queue, the
+part landed, nothing in the ledger — and a retry answers `no entry for #N`. The refusal then says
+`nothing was written`, true of `DONE.md` alone. Both halves confirmed in `Finish` and
+`CompleteItem` on 2026-10-30.
+
+The repair is the one already promised to ark in our reply: **render and read back every file
+before writing any**, so a refusal means nothing changed — the shape `update`'s `EditFiles`
+already has. Their trigger, a body bullet opening `- **Word.**`, is not reproduced yet; the
+repair's test starts from their fixture, and a refusal that names the offending line before
+anything is written would answer their second ask.
 
