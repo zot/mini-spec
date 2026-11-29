@@ -44,3 +44,4 @@ dist-test/
 /.fossil-settings/
 /CLAUDE.local.md
 /.playwright-mcp/
+/.claude/settings.local.json
