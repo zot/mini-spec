@@ -309,7 +309,7 @@ Guidelines:
 - Each spec item becomes exactly one numbered requirement (R1, R2, ...)
 - Numbering is global across all features (not per-feature)
 - Numbers are permanent — never renumber, never reuse (see below)
-- Mark inferred requirements explicitly: "**R5:** (inferred) ..."
+- Mark inferred requirements explicitly: `**R5:** (inferred) ...`
 - Keep requirement text atomic and testable
 
 **Rn numbers are permanent — never renumber, never reuse.** An `Rn` is not a
@@ -394,7 +394,7 @@ references, so a ref to a retired Rn is never flagged as unknown.)
 ### Test Designs
 - [ ] test-Store.md → `src/store_test.ts`
 ```
-The Artifacts section is a **manifest of all design files** except design.md and requirements.md. Every crc-*, seq-*, ui-*, test-*, and manifest-*.md must be listed.
+The Artifacts section is a **manifest of all design files** except design.md and requirements.md. Every `crc-*`, `seq-*`, `ui-*`, `test-*`, and `manifest-*.md` must be listed.
 
 Format rules:
 - Section headers (`### CRC Cards`, etc.) are optional grouping
@@ -1399,7 +1399,7 @@ agent rather than left to the tier.
 - [ ] Sequences: participants from CRCs, ≤150 chars wide
 - [ ] UI Specs: ASCII layouts, refs to CRCs and manifest-ui.md
 - [ ] Traceability: design files in Artifacts, code files have checkboxes, all Rn referenced
-- [ ] Tests: test-*.md for key behaviors
+- [ ] Tests: `test-*.md` for key behaviors
 - [ ] Fire alarms: every guard written *after* its bug was fixed has been broken on purpose and confirmed red, with `**Inject:**` naming the edit site and `**Pulled:**` the date — and any alarm whose subject was rewritten since has been pulled again. `minispec query alarms --unverified` reports every alarm that carries a decision, with the count still covering all of them; take that reading **after committing**, since it is blind to code git cannot yet see. Re-pulls can be fanned out — see *Delegating the re-pull*
 - [ ] Summary specs: any cross-cutting axis touched by this change has been mirrored in the relevant summary spec (CLI inventory, storage layout, API surface, capabilities, …) — see the project's pinned list
 - [ ] Root spec index: every per-feature spec is mapped under a system in the root index (created if absent); `minispec query unindexed-specs` returns empty

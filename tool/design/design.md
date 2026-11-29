@@ -45,6 +45,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] crc-TestDoc.md → `internal/minispecsdom/testdoc.go`, `internal/minispecsdom/mdbase.go`
 - [x] crc-Gaps.md → `internal/minispecsdom/gaps.go`
 - [x] crc-Requirements.md → `internal/minispecsdom/requirements.go`
+- [x] crc-CRCSdom.md → `internal/minispecsdom/crc.go`
 - [x] crc-Markdown.md → `internal/minispecsdom/mdbase.go`
 - [x] crc-Delimiters.md → `internal/minispecsdom/delimiters.go`
 - [x] crc-Links.md → `internal/query/links.go`
@@ -115,6 +116,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] test-Delimiters.md → `internal/minispecsdom/delimiters_test.go`
 - [x] test-Gaps.md → `internal/minispecsdom/gaps_test.go`
 - [x] test-Requirements.md → `internal/minispecsdom/requirements_test.go`
+- [x] test-CRCSdom.md → `internal/minispecsdom/crc_test.go`
 
 ## Documentation
 
@@ -217,3 +219,5 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [ ] O52: SKILL.md does not say which code an `**Inject:**` site can name. Only Go declarations have a site extent (`O21`), so a site in shell, Lua or Python reads `unresolvable`, and an agent anchoring an alarm there learns it from the census, or by reading `siteExtent`, as this session did on 2026-10-30. Repair: say so beside the `**Inject:**` field, pointing at `O21`, and drop the sentence when `O21` closes.
 - [ ] O53: SKILL.md does not describe `update adopt-fingerprints`, `query fingerprint` or the census's nudge line, all landed at `#122` on 2026-10-30. An agent reading the nudge has nothing telling it what the verb does, that the moved records it names need a re-pull, or that `query fingerprint <hash>...` shows what changed since a proof. Repair: a paragraph under the `**Pulled:**` field, beside the fingerprint it already describes.
 - [ ] O54: No verb shows, before a commit, which alarms sit on code the working tree has changed. The census compares a fingerprint with HEAD, so an edited site reads verified until the commit lands, and an alarm whose site was renamed away reads resolved too. Measured 2026-10-30: simple-dom's `db9c1b6` left test-Declaration `#2` (anchored on the removed `goNext`) and `#3` to be found by the census after committing, and every re-pull that day began by grepping `**Inject:**` lines by hand. Repair: a census mode comparing each fingerprint with the working tree (`DiskHash`), naming the sites whose code differs and those that no longer resolve on disk.
+- [ ] O55: `pending commit-message` re-claims an item an earlier commit already landed when that commit's message names it only in prose: `NamedItems` counts a line of the form `Items #N.` or `Also lands #N.` and nothing else (R530), so `614713b`, a hand-written message mentioning `#125` in a sentence, leaves `#125` uncommitted to the tool, and the composed message for `e0599c3` named `#125, #126, #127` until it was edited by hand on 2026-11-29. Nothing warned. The rule is deliberate, since a passing mention is not a landing, so the repair is a notice rather than a looser regex: when an item the message is about to name appears in an earlier commit's message in prose, say so and name that commit; and a way to record such an item as landed without rewriting history
+- [ ] O56: `update finished-carve` and `query refs` cannot see a root-relative pointer in a carve: `resolvePointer` resolves a backticked pointer from its own file's directory except in the three trajectory files, so the root carve's `carves/markdown-delimiters.md`, written from the repository root as all its pointers are, resolves to `.carves/carves/markdown-delimiters.md`, comes back empty, and is skipped without being counted. Finishing that carve on 2026-11-29 rewrote three pointers in `DONE.md`, reported `left 0`, and left both of `.carves/priorities.md`'s stale; they were found by a grep and fixed by hand. Repair (Bill, 2026-11-29): resolve a carve's pointer from the repository root and from the file's own folder, both

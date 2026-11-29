@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/zot/simple-dom/sdom"
+	"github.com/zot/minispec/internal/minispecsdom"
 )
 
 var (
@@ -78,27 +78,9 @@ func ParseCRCCard(path string) (CRCCard, error) {
 	return card, scanner.Err()
 }
 
-// CRC: crc-Parser.md | R532
-// RequirementsField reads a card's Requirements field through the grammar traceability
-// comments use, so a range names every member. The list is read from the head; every comma
-// token after it that is itself a whole requirement list joins the refs too, so a ref written
-// after a stray word is still a ref. What remains is kept, as written and in order, for validate
-// to report as unknown references and for a rewrite to carry through unchanged.
+// CRC: crc-Parser.md | R532, R607
+// RequirementsField is the requirement-list grammar's reading of a card's field; its one home is
+// minispecsdom, which the sdom CRC reader shares.
 func RequirementsField(field string) (refs []int, others []string) {
-	rest := field
-	if list, after, ok := sdom.ParseRequirementList(field, sdom.Loc{}); ok {
-		refs = list.Items()
-		rest = after
-	}
-	for _, tok := range strings.Split(rest, ",") {
-		if tok = strings.TrimSpace(tok); tok == "" {
-			continue
-		}
-		if list, after, ok := sdom.ParseRequirementList(tok, sdom.Loc{}); ok && strings.TrimSpace(after) == "" {
-			refs = append(refs, list.Items()...)
-			continue
-		}
-		others = append(others, tok)
-	}
-	return refs, others
+	return minispecsdom.RequirementsField(field)
 }

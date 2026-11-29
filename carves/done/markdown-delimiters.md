@@ -19,7 +19,7 @@ two open copies of one fact.
 
 - [x] ~~**Item 1 — a bare dunder is refused, or allowed on purpose (`O42`).**~~ **LANDED (2026-11-29 — `#126`.)**
 - [x] ~~**Item 2 — a multi-line status is refused in a sentence, before the read-back (`O43`).**~~ **LANDED (2026-11-29 — `#127`.)**
-- [ ] **Item 3 — the mini-spec skill's own text passes the rule.** **OPEN (not queued.)**
+- [x] ~~**Item 3 — the mini-spec skill's own text passes the rule.**~~ **LANDED (2026-11-29 — `#128`.)**
 
 ## Decisions
 
@@ -36,6 +36,14 @@ puts the title and status inside the item's heading and `Next:` on a line of its
 carrying a second line would change the format and every reader of it. Reproduced first: all
 three of `add-item`'s slots, inline or by file, failed the same way. Now R603 (the door) and
 R604 (the read-back names the field, and an entry never prints its nodes).
+
+**Item 3's scope, widened (Daneel, 2026-11-29, under Bill's rule of 2026-10-26 that backquoting
+applies to every markdown file we write).** Counted with the real check over the 14 markdown
+files a release ships, not by eye: 9 refused lines in 4 files, where the elaboration below names
+2. Beside its two, `SKILL.md` held two bare globs; `trajectory-format.md` closed bold and italic
+with one `***` run; `.claude/agents/coder.md` held a bare `apps/*` and `ui-*`; and the generated
+`.cursor/rules/mini-spec.mdc` carried `SKILL.md`'s four. All fixed, the rules regenerated, and
+the recount is 0 of 14.
 
 ## Items
 
@@ -61,7 +69,7 @@ Cursor rules (`python3 tool/gen_cursor_rule.py`).
 
 ## Where the older gaps stand
 
-These are carved in [gaps-2026-0929.md](gaps-2026-0929.md) and stay there; `#106` moved
+These are carved in [gaps-2026-0929.md](../gaps-2026-0929.md) and stay there; `#106` moved
 each of them.
 
 - **`O35` (its Item 3.3).** Measured again at `#106`: 24 column-0 body bullets of

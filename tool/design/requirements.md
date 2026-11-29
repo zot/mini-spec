@@ -925,3 +925,14 @@
 - **R571:** Under `--json` every refusal is listed, uncapped, with its file, line, column, run, kind and fix
 - **R572:** Every verb that writes prose into a file the rule covers refuses a payload the rule refuses before anything is written, printing the same block naming the slot and the payload's line: `pending add-item`, `start` and `finish`, and `update pulled`, `add-gap`, `retire` and `add-req`
 
+## Feature: CRC card schema
+**Source:** specs/crc-schema.md
+- **R605:** `ParseCRC` parses a CRC card with the markdown base and owns its DOM; rendering the parse reproduces the card byte for byte, over the real cards of this repository and ark as well as fixtures
+- **R606:** The name is the first level-1 heading outside a code group
+- **R607:** The Requirements field is the first `**Requirements:**` line outside a code group, read through the requirement-list grammar (R532) into its refs, range members included, and the text that is not a ref, kept as written and in order; `minispecsdom.RequirementsField` is that grammar's one home and `parser.RequirementsField` delegates to it
+- **R608:** A section is a `##` heading and what follows it to the next heading of level 1 or 2 or the end of the card, deeper headings included; its kind is `Knows`, `Does`, `Collaborators` or `Sequences` by exact title, and any other title is an other section, kept by its title and never unread
+- **R609:** An item is a column-0 bullet inside a section, its text folding following indented lines on single spaces until a blank line, another bullet or a heading
+- **R610:** `Sequences` is each Sequences item from its start through its last `.md`, as the regex reader read it
+- **R611:** The name, the field and the sections are lazy views over the one base parse: each is derived when first asked for, reading them in any order gives the same answers, and none changes what the document renders
+- **R612:** Unread is a second `**Requirements:**` line and any group the base parse left open, each with its line; the preamble above the first section, bullets included, is content and never unread
+

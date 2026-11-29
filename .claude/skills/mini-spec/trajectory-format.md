@@ -282,7 +282,7 @@ variants made two spellings of one key and three of one separator; measured acro
 projects' 13 carves, all 63 keyed part lines already used the mandated forms, so nothing
 was migrated to say so.
 
-**A line breaking either is *unkeyed*** — listed by every read path with the shape it must
+**A line breaking either is** *unkeyed* — listed by every read path with the shape it must
 take, refused by every write path, and its checkbox still counted. That is the treatment
 a superseded scheme already gets, for the reason given below: the state is legible even
 where the address is not.

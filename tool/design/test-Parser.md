@@ -102,10 +102,10 @@ filter in `alarmOf` — and confirm the malformed sites appear. *Re-sited 2026-0
 **Code:** internal/parser/parser_test.go
 **Alarm:** 3
 **Fire alarm:** go back to the comma split — have `RequirementsField` return the field's comma tokens as written, the reader this replaced. (Skipping only the head parse no longer reaches the property: the per-token reading expands `R5-8` on its own.) `R5-8` comes back as one token, so R6 and R7 vanish from coverage while an unknown-ref finding is the only trace
-**Inject:** internal/parser/crc.go:RequirementsField
+**Inject:** internal/minispecsdom/crc.go:RequirementsField
 @alarm-hash: b8bde0257433ae85
-**Pulled:** 2026-10-03 — rang (re-pulled with the injection rewritten for the per-token reader): with the field returned as its comma tokens, `"R5-8, R10": got ["R5-8" "R10"]` and three more red; restore byte-clean by copy
-
+**Pulled:** 2026-11-29 — rang, by hand at the new site after #129 moved the grammar to minispecsdom: with the field returned as its comma tokens, R5-R7 got [R5-R7], want [R5 R6 R7]; restore byte-clean
+*Pulled at `internal/parser/crc.go:RequirementsField` — 2026-10-03 — rang (re-pulled with the injection rewritten for the per-token reader): with the field returned as its comma tokens, `"R5-8, R10": got ["R5-8" "R10"]` and three more red; restore byte-clean by copy — and the site has since moved, so this is history rather than a record.*
 ## Test: leftover text in the field is kept, not dropped
 **Purpose:** validates R532 — a field the grammar stops short on still yields every token after the stop, so a junk token is reported and never silently lost
 **Input:** a card whose field is `R5, TBD, R9`; one whose field is `R5, TBD, R10-12`
@@ -114,10 +114,10 @@ filter in `alarmOf` — and confirm the malformed sites appear. *Re-sited 2026-0
 **Code:** internal/parser/parser_test.go
 **Alarm:** 4
 **Fire alarm:** discard what `ParseRequirementList` did not consume in `RequirementsField` — the card reads as `R5` alone, `TBD` is never reported, and R9 falls out of coverage with nothing saying why
-**Inject:** internal/parser/crc.go:RequirementsField
+**Inject:** internal/minispecsdom/crc.go:RequirementsField
 @alarm-hash: b8bde0257433ae85
-**Pulled:** 2026-10-03 — rang (re-pulled, test changed): with the unconsumed text discarded, `got ["R5"], want ["R5" "R9" "TBD"]`; restore byte-clean by copy
-
+**Pulled:** 2026-11-29 — rang, by hand at the new site after #129: with the unconsumed rest discarded, got [R5], want [R5 R9 TBD]; restore byte-clean
+*Pulled at `internal/parser/crc.go:RequirementsField` — 2026-10-03 — rang (re-pulled, test changed): with the unconsumed text discarded, `got ["R5"], want ["R5" "R9" "TBD"]`; restore byte-clean by copy — and the site has since moved, so this is history rather than a record.*
 ## Test: a field that opens with a non-ref keeps every token
 **Purpose:** validates R532 — when the grammar cannot read even the head, the whole field is kept as tokens, so nothing in it goes unreported
 **Input:** a card whose field is `TBD, R5`
@@ -126,7 +126,7 @@ filter in `alarmOf` — and confirm the malformed sites appear. *Re-sited 2026-0
 **Code:** internal/parser/parser_test.go
 **Alarm:** 5
 **Fire alarm:** return nothing from `RequirementsField` when `ParseRequirementList` does not match — the card reads as having no requirements, and `TBD` and R5 both vanish. Found past the list: the suite stayed green under exactly this injection until this test existed
-**Inject:** internal/parser/crc.go:RequirementsField
+**Inject:** internal/minispecsdom/crc.go:RequirementsField
 @alarm-hash: b8bde0257433ae85
-**Pulled:** 2026-10-03 — rang (re-pulled, test changed): with a non-matching field returning nothing, `got [], want ["R5" "TBD"]`; restore byte-clean by copy
-
+**Pulled:** 2026-11-29 — rang, by hand at the new site after #129: with nothing returned when the head does not parse, got [], want [R5 TBD]; the CRCSdom fixture opens with a ref and stayed green, as expected; restore byte-clean
+*Pulled at `internal/parser/crc.go:RequirementsField` — 2026-10-03 — rang (re-pulled, test changed): with a non-matching field returning nothing, `got [], want ["R5" "TBD"]`; restore byte-clean by copy — and the site has since moved, so this is history rather than a record.*

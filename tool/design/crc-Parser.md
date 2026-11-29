@@ -1,5 +1,5 @@
 # Parser
-**Requirements:** R5-8, R51-53, R61, R66, R71, R73-75, R77, R90, R91, R94-96, R178, R310, R312, R316, R326, R532, R536
+**Requirements:** R5-8, R51-53, R61, R66, R71, R73-75, R77, R90, R91, R94-96, R178, R310, R312, R316, R326, R532, R536, R607
 
 Parses mini-spec design file formats into structured data.
 

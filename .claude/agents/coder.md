@@ -1,6 +1,6 @@
 ---
 name: coder
-description: Go code generation in a mini-spec project. Loads /mini-spec and implements from a brief with traceability. Never for Frictionless apps (apps/*); that is ui-coder.
+description: Go code generation in a mini-spec project. Loads /mini-spec and implements from a brief with traceability. Never for Frictionless apps (`apps/*`); that is ui-coder.
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 model: opus
 effort: high
@@ -31,7 +31,7 @@ methodology. First, invoke the mini-spec skill:
 Follow it: read the relevant specs and design before coding, write
 traceability comments, keep design artifacts in step with the code.
 
-**Never invoke any `ui-*` skill.** The ui-* skills and mini-spec are
+**Never invoke any `ui-*` skill.** The `ui-*` skills and mini-spec are
 similar workflows that differ on key points (where files live, what
 gets checkpointed, what counts as anchoring). Loading both in one
 context confuses the placement of files and the meaning of steps.
