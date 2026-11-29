@@ -492,6 +492,8 @@
 - **R590:** `finish` places a done entry's body **two spaces in**, the format's shape, unless every line of it already is, so no body line sits at column zero where the done reader takes `- **` for an entry's header
 - **R591:** `pending move <N>` moves a queued item with exactly one of `add-item`'s placements — `--next`, `--nth K`, `--after M`, `--last` — **counted in the queue without the item**, and carries its block byte for byte, never rebuilding it from its fields; no placement is a refusal
 - **R592:** `pending move` **refuses to move the item the current file's `## Active` section names**, read from its identity line rather than the queue's order, naming the repairs (park or finish it); it also refuses `--nth 1` while a step is in progress and `--after` naming the item itself, and runs inside the backup slot so `pending revert` undoes it
+- **R603:** `add-item` refuses a title, status or next action holding a line break, once the heredoc's trailing newline is off, before anything is written: one sentence naming the slot by the flag that carried it and the line where the break falls, because the title and status sit inside the entry's heading and the next action is a line of its own
+- **R604:** A queue entry that does not read back after `Place` or `Move` is refused naming the first field that differs, with what was written and what came back, and never prints the entry's internal fields or tree pointers
 
 ## Feature: Trajectory Validation
 **Source:** specs/validate.md

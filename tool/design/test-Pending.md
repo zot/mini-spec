@@ -232,8 +232,8 @@ What it adds is that the pieces compose into the thing that was actually done by
 **Alarm:** 16
 **Fire alarm:** default the status to the empty string. Red reads *"the heading stopped after the skill and the verb reported success"* — the original defect restored as a default, which is how a required field quietly becomes optional
 **Inject:** internal/cli/pending.go:runAddItem
-@alarm-hash: 1508b89cf68ae026
-**Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `runAddItem`: with the empty-status guard removed, `the refusal never names --status-file, so the verb failed for some other reason`. The fixture carries no trajectory layer, so the injected run still exits 1 on the missing layer: the message check is what rang, and the exit-code half proves nothing here; restore clean *Earlier —* 2026-09-13 — rang again after the simplification pass for `#78` folded the queue verbs' error reporting — same injection, a new signature: with the guard gone the verb ran on into the missing-layer refusal `The trajectory layer is not here: PENDING.md, CURRENT.md, DONE.md missing`, since the fixture has no queue files; restore byte-clean by copy. Previously 2026-09-12 — rang again after `#31` threaded the repository root through `reportFinished` and labelled the written line; same injection and signature; restore byte-clean by copy. Previously 2026-09-05 — rang, and the red text is the point: the refusal never names `--status`, because the verb got as far as the carve and failed there instead
+@alarm-hash: 616d697d32f9e97b
+**Pulled:** 2026-11-29 — rang, by hand after #127 changed runAddItem: with the empty-status refusal disabled, the refusal never names --status-file, the verb failing for another reason; restore byte-clean *Earlier —* 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `runAddItem`: with the empty-status guard removed, `the refusal never names --status-file, so the verb failed for some other reason`. The fixture carries no trajectory layer, so the injected run still exits 1 on the missing layer: the message check is what rang, and the exit-code half proves nothing here; restore clean *Earlier —* 2026-09-13 — rang again after the simplification pass for `#78` folded the queue verbs' error reporting — same injection, a new signature: with the guard gone the verb ran on into the missing-layer refusal `The trajectory layer is not here: PENDING.md, CURRENT.md, DONE.md missing`, since the fixture has no queue files; restore byte-clean by copy. Previously 2026-09-12 — rang again after `#31` threaded the repository root through `reportFinished` and labelled the written line; same injection and signature; restore byte-clean by copy. Previously 2026-09-05 — rang, and the red text is the point: the refusal never names `--status`, because the verb got as far as the carve and failed there instead
 ## Test: a body-file slot is read byte for byte
 **Purpose:** the file forms exist so prose carrying backticks reaches the document intact (R254)
 **Input:** a status file whose text contains a backticked identifier and an apostrophe
@@ -595,8 +595,8 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Alarm:** 42
 **Fire alarm:** check the title and next action but not the status. Red: the item is added with the faux-italic status.
 **Inject:** internal/cli/pending.go:CLI.runAddItem
-@alarm-hash: 1508b89cf68ae026
-**Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `CLI.runAddItem`: with the status dropped from the delimiter check, `a refused status must exit 1 and leave the pending file as it was: code 0`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with the status payload dropped from the check in `runAddItem`, the item is written with the faux-italic status and exits 0. The first pull did not ring this way: the fixture lacked CURRENT.md and DONE.md and used a two-line status, which fails the entry's read-back, so the write-nothing guard passed on its own and only the stderr check caught the injection. The fixture now has the whole layer, a one-line status, and a control run that must write; restore byte-clean
+@alarm-hash: 616d697d32f9e97b
+**Pulled:** 2026-11-29 — rang, by hand after #127 shared the slots between both checks: with the status left out of refuseDelimiters, a refused status must exit 1 and leave the pending file as it was, code 0; restore byte-clean *Earlier —* 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `CLI.runAddItem`: with the status dropped from the delimiter check, `a refused status must exit 1 and leave the pending file as it was: code 0`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with the status payload dropped from the check in `runAddItem`, the item is written with the faux-italic status and exits 0. The first pull did not ring this way: the fixture lacked CURRENT.md and DONE.md and used a two-line status, which fails the entry's read-back, so the write-nothing guard passed on its own and only the stderr check caught the injection. The fixture now has the whole layer, a one-line status, and a control run that must write; restore byte-clean
 ## Test: finish leaves the Active section of another item alone
 **Purpose:** R575
 **Input:** the fixture, whose current file holds `#4` active with context beneath it, and `#3` queued; `Finish(root, 3)`
@@ -656,3 +656,15 @@ inventing a broken one. Red as `a gap-sourced item completed with no decision ab
 **Inject:** internal/pending/pending.go:Move
 @alarm-hash: 8e62e60d3867011b
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#118`: with the active-item refusal dropped, `the active item: want a refusal naming "active item", got <nil>`; restore byte-clean
+
+## Test: add-item refuses a line break in a slot
+**Purpose:** R603
+**Input:** the whole layer and an open part; `add-item` with a two-line `--status-file`, then a two-line inline `--next-action`, then a two-line `--title-file`, then an inline `--status` holding a carriage return; each followed by the same call on one line as the control
+**Expected:** each refused with exit 1, one sentence naming the slot's flag and `line 2`, no `0x` in it, the pending file and the carve unchanged; each control written
+**Refs:** crc-CLI.md, seq-queue-item.md
+**Code:** internal/cli/cli_pending_test.go
+**Alarm:** 48
+**Fire alarm:** make `refuseLineBreaks` return false, so a two-line slot reaches the write. Red: `the refusal must name the slot and the line`, the read-back's message in its place.
+**Inject:** internal/cli/pending.go:refuseLineBreaks
+@alarm-hash: 2072a2e291c16e9b
+**Pulled:** 2026-11-29 — rang, by hand after simplification at #127: with refuseLineBreaks returning false, all four cases gave the refusal must name the slot and the line, and the carriage return case exited 0 and wrote, since the reader reads a lone CR back whole; dropping CR from the door alone also rang, on that case; restore byte-clean

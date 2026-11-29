@@ -251,6 +251,16 @@ while writing the reader that fixed the first two. **A verb that owns a format m
 to read what it wrote**, and none of these failures reported anything — the regex matches, so the count of unrecognised lines
 stays zero.
 
+**Each slot is one line, and the verb says so before writing.** The title and the status sit
+inside the entry's heading and the next action is a line of its own, so a slot holding a line
+break — given inline or from a file, once the heredoc's trailing newline is off — is refused
+before anything is written, in one sentence naming the slot by the flag that carried it and the
+line where the break falls. *Until 2026-11-29 such a payload reached the write:* only its first
+line read back, its period trimmed, and the refusal printed the entry's internal fields and
+tree pointers — nothing was written, but nothing in the message was something an agent could
+act on (gap `O43`). **A read-back that fails anyway names the slot**: what was written and
+what came back, never the entry's internals.
+
 **`--next-action` and `--next` are neighbours in spelling and unrelated in kind**, which is
 said here rather than left to be discovered: `--next-action` is prose written *into* the entry,
 `--next` is *where the entry goes*.

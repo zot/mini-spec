@@ -17,9 +17,25 @@ two open copies of one fact.
 
 ## Status
 
-- [ ] **Item 1 — a bare dunder is refused, or allowed on purpose (`O42`).** **OPEN (not queued.)**
-- [ ] **Item 2 — a multi-line status is refused in a sentence, before the read-back (`O43`).** **OPEN (not queued.)**
+- [x] ~~**Item 1 — a bare dunder is refused, or allowed on purpose (`O42`).**~~ **LANDED (2026-11-29 — `#126`.)**
+- [x] ~~**Item 2 — a multi-line status is refused in a sentence, before the read-back (`O43`).**~~ **LANDED (2026-11-29 — `#127`.)**
 - [ ] **Item 3 — the mini-spec skill's own text passes the rule.** **OPEN (not queued.)**
+
+## Decisions
+
+**DECIDED (Bill, 2026-11-29): a bare `__identifier__` stays bold; nothing is refused**
+(Item 1, `O42`). Counted through the rule's own scan over 10,564 markdown files in `~/work`:
+247 pairs with a single identifier inside, every one deliberate bold in third-party docs
+(`- __ref__: …`, `__Note__:`), and none a real dunder or in a mini-spec project. The 75 real
+dunders found sit in backticks or code blocks. A refusal would have fired only on intended
+bold; one can be added if a lost literal is ever seen.
+
+**DECIDED (Bill, 2026-11-29): refuse a line break up front, and make the read-back speak in a
+sentence** (Item 2, `O43`) — not an entry that carries several lines. `trajectory-format.md`
+puts the title and status inside the item's heading and `Next:` on a line of its own, so
+carrying a second line would change the format and every reader of it. Reproduced first: all
+three of `add-item`'s slots, inline or by file, failed the same way. Now R603 (the door) and
+R604 (the read-back names the field, and an entry never prints its nodes).
 
 ## Items
 

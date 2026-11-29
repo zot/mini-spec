@@ -21,8 +21,8 @@
 **Alarm:** 2
 **Fire alarm:** clamp an out-of-range position to the nearest valid one. Red: `Place` at 0 succeeds and the entry lands first.
 **Inject:** internal/minispecsdom/pending.go:Pending.Place
-@alarm-hash: 0a1c8f133936ad46
-**Pulled:** 2026-10-30 — rang, by hand after `#118` changed `Place`: with an out-of-range position clamped, `position 0 accepted` and `a refused Place changed the document`; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `position 0 accepted`, then the read-back guard panicked on the entry landing at 10; restore clean. *Earlier —* 2026-09-05 — re-pulled after the simplifier restructured `Place`; rang in the same test. Earlier the same day: re-pulled by hand after Item 6 rewrote the site; rang: `position 0 accepted`, `position len+2 accepted`, `a refused Place changed the document`, only that test. Previously 2026-09-05 — re-pulled by a delegated puller (stale since Item 5 moved `Place` on 2026-09-04); rang: `position 0 accepted`, `position len+2 accepted`, `a refused Place changed the document`, only that test. Previously 2026-09-03 — rang: `position 0 accepted`, `position len+2 accepted`, `a refused Place changed the document`, only that test.
+@alarm-hash: f01769e1282ac9d4
+**Pulled:** 2026-11-29 — rang, by hand after #127 changed Place: with an out-of-range position clamped, position 0 accepted; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#118` changed `Place`: with an out-of-range position clamped, `position 0 accepted` and `a refused Place changed the document`; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `position 0 accepted`, then the read-back guard panicked on the entry landing at 10; restore clean. *Earlier —* 2026-09-05 — re-pulled after the simplifier restructured `Place`; rang in the same test. Earlier the same day: re-pulled by hand after Item 6 rewrote the site; rang: `position 0 accepted`, `position len+2 accepted`, `a refused Place changed the document`, only that test. Previously 2026-09-05 — re-pulled by a delegated puller (stale since Item 5 moved `Place` on 2026-09-04); rang: `position 0 accepted`, `position len+2 accepted`, `a refused Place changed the document`, only that test. Previously 2026-09-03 — rang: `position 0 accepted`, `position len+2 accepted`, `a refused Place changed the document`, only that test.
 ## Test: Remove drops exactly the run
 **Purpose:** R408
 **Input:** `Remove(12)` on the fixture, then `Remove(99)`
@@ -65,8 +65,8 @@
 **Alarm:** 6
 **Fire alarm:** drop the `gapIDRe` check from `derive` so any backquoted gap key reads as `SourceGap`. Red: entry 15 reads as a gap keyed `O1-O3` and leaves `Unread`. A second injection: drop the refusal from `Place`. Red: the list is placed, and reads back as `SourceNone`.
 **Inject:** internal/minispecsdom/pending.go:Entry.derive, internal/minispecsdom/pending.go:Pending.Place
-@alarm-hash: 499bcd9f8e699da8
-**Pulled:** 2026-10-30 — rang, by hand after `#118` changed `Place`: with `Place`'s gap-key refusal dropped, the list is placed and the read-back panics on `SourceKey:O1, O2`; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang, both injections: entry 15 read as a gap keyed `O1-O3` with the Notes heading left unread; the placed list panicked the read-back with `Kind:0`; restore clean. *Earlier —* 2026-09-05 — the `Place` injection re-pulled by hand after Item 6 rewrote `Place`; rang: `TestASourceIsAPartOrAGap`, only that test. Previously 2026-09-04 — both rang: without the ID check entry 15 read as `Kind:2` keyed `O1-O3` and `Unread` shrank to `Notes` alone (the fixture test objected too); without the refusal `a list as a gap source: <nil>`; only those tests; restore clean. The `derive` injection re-pulled the same day after the simplification pass named the groups: rang again.
+@alarm-hash: 3a006bc7e2631c6f
+**Pulled:** 2026-11-29 — rang, both, by hand after #127 changed Place: with the gapIDRe check dropped from derive, entry 15 read as a gap keyed O1-O3 and Unread lost it; with the refusal dropped from Place, the read-back now catches it first, naming the source key read back empty where O1, O2 was written; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#118` changed `Place`: with `Place`'s gap-key refusal dropped, the list is placed and the read-back panics on `SourceKey:O1, O2`; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang, both injections: entry 15 read as a gap keyed `O1-O3` with the Notes heading left unread; the placed list panicked the read-back with `Kind:0`; restore clean. *Earlier —* 2026-09-05 — the `Place` injection re-pulled by hand after Item 6 rewrote `Place`; rang: `TestASourceIsAPartOrAGap`, only that test. Previously 2026-09-04 — both rang: without the ID check entry 15 read as `Kind:2` keyed `O1-O3` and `Unread` shrank to `Notes` alone (the fixture test objected too); without the refusal `a list as a gap source: <nil>`; only those tests; restore clean. The `derive` injection re-pulled the same day after the simplification pass named the groups: rang again.
 ## Test: a group open at end of input is unread
 **Purpose:** R403, R445
 **Input:** a pending file whose entry is followed by a two-backtick span holding a lone backtick, never closed, and then a second entry
@@ -83,8 +83,8 @@
 **Alarm:** 7
 **Fire alarm:** make the last-position case fall through to `appendEntry`. Red: the entry lands after the commentary.
 **Inject:** internal/minispecsdom/pending.go:Pending.Place
-@alarm-hash: 0a1c8f133936ad46
-**Pulled:** 2026-10-30 — rang, by hand after `#118` changed `Place`: with the last position falling through to `appendEntry`, `entry not between the last entry and the rule`; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `entry not between the last entry and the rule`, landing after the commentary; restore clean. *Earlier —* 2026-09-05 — re-pulled after the simplifier restructured `Place` into guard clauses; rang: `TestPlaceAtTheLastPositionLandsBeforeTheRule`, only that test. A first attempt left unreachable code, which `go vet` refuses — no evidence, not silence. Earlier the same day: rang: `entry not between the last entry and the rule`, only that test; the first pull of the sibling alarm below was a false silent — the injection left a variable unused and the build failed, which the pull script read as no failures. A build failure must be read as no evidence, never as green.
+@alarm-hash: f01769e1282ac9d4
+**Pulled:** 2026-11-29 — rang, by hand after #127 changed Place: with the last position falling through to appendEntry, entry not between the last entry and the rule; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#118` changed `Place`: with the last position falling through to `appendEntry`, `entry not between the last entry and the rule`; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `entry not between the last entry and the rule`, landing after the commentary; restore clean. *Earlier —* 2026-09-05 — re-pulled after the simplifier restructured `Place` into guard clauses; rang: `TestPlaceAtTheLastPositionLandsBeforeTheRule`, only that test. A first attempt left unreachable code, which `go vet` refuses — no evidence, not silence. Earlier the same day: rang: `entry not between the last entry and the rule`, only that test; the first pull of the sibling alarm below was a false silent — the injection left a variable unused and the build failed, which the pull script read as no failures. A build failure must be read as no evidence, never as green.
 ## Test: Place then Remove is the identity
 **Purpose:** R407, R408 — old R480 on `old-sdom`: `add-item` and `finish` are inverses or they are not
 **Input:** the fixture as it is, the fixture with a trailing rule and commentary, and the fixture with no final newline; `Place` at `len+1` then `Remove` of the new id
@@ -105,8 +105,8 @@
 **Alarm:** 12
 **Fire alarm:** restore the three-space prefix in `Place`'s render. Red: the rendered `Source:` line begins with spaces.
 **Inject:** internal/minispecsdom/pending.go:Pending.Place
-@alarm-hash: 0a1c8f133936ad46
-**Pulled:** 2026-10-30 — rang, by hand after `#118` changed `Place`: with the three-space prefix restored to the `Source:` line, `placed at 1` shows the indented line; restore byte-clean *Earlier —* 2026-09-16 — rang: `not flush left`, the rendered `Source:` line opening with three spaces
+@alarm-hash: f01769e1282ac9d4
+**Pulled:** 2026-11-29 — rang, by hand after #127 changed Place: with the three-space prefix restored on the Source line, not flush left, three neighbours failing beside it; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#118` changed `Place`: with the three-space prefix restored to the `Source:` line, `placed at 1` shows the indented line; restore byte-clean *Earlier —* 2026-09-16 — rang: `not flush left`, the rendered `Source:` line opening with three spaces
 ## Test: a title with emphasis inside reads whole
 **Purpose:** R412 — the title from the node, not a regex
 **Input:** `## 5. **A **b** c** (skill). status here.` with a `Source:` line
@@ -127,8 +127,8 @@
 **Alarm:** 10
 **Fire alarm:** corrupt `Place`'s bytes — prefix the inserted text with `#`. Red: every `Place` test panics with `Pending.Place … did not read back`. A second: have `Remove` leave the head node in place. Red: `Remove … the entry still reads`.
 **Inject:** internal/minispecsdom/pending.go:Pending.Place, internal/minispecsdom/pending.go:Pending.Remove
-@alarm-hash: b473c58d3e3d8183
-**Pulled:** 2026-10-30 — rang, by hand after `#118` changed `Place`: with `#` prefixed to the inserted text, `Pending.Place … did not read back`; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang, both injections: `Pending.Place on "20" did not read back … got <nil>`; the head left in place gave `## ## 3.` and `ids [8 14 15], want [8 3 14 15]`, with three sibling tests failing beside it; restore clean. *Earlier —* 2026-09-05 — pulled again after the simplifier restructured the guards, rang again; first: both rang: the corrupted placement and the unremoved head each panicked through the guard in every write test.
+@alarm-hash: d5f244195c7c4f3b
+**Pulled:** 2026-11-29 — rang, both, by hand after #127 changed Place: with # prefixed to the inserted text, Pending.Place did not read back, got no entry 20; with Remove leaving the head node, ids [8 14 15], want [8 3 14 15]; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#118` changed `Place`: with `#` prefixed to the inserted text, `Pending.Place … did not read back`; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang, both injections: `Pending.Place on "20" did not read back … got <nil>`; the head left in place gave `## ## 3.` and `ids [8 14 15], want [8 3 14 15]`, with three sibling tests failing beside it; restore clean. *Earlier —* 2026-09-05 — pulled again after the simplifier restructured the guards, rang again; first: both rang: the corrupted placement and the unremoved head each panicked through the guard in every write test.
 ## Test: a rule is a line of its own outside code
 **Purpose:** R447 — mini-spec's `pending finish 55` left an entry's tail behind a three-dash code span (2026-09-12); a `---` line in a fence did the same here, measured the same day
 **Input:** two entries; the first's body holds a three-dash code span mid-sentence, or a fence whose one line is `---`; `Remove` of the first
@@ -153,3 +153,15 @@
 **Inject:** internal/minispecsdom/pending.go:Entry.block
 @alarm-hash: 64cfb212f2a5d7af
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#118`: with only the heading's node carried in `Entry.block`, `the block does not hold the parked context`; restore byte-clean
+
+## Test: a field that does not read back is named
+**Purpose:** R604
+**Input:** `Place` an entry whose status holds a line break, past the CLI's door; and an entry read from a file, printed with `%v` and `%+v`
+**Expected:** a `*ReadBackError` whose message names `status`, the status as written and as read, and holds no `0x`; the printed entry shows its ID, title and status and no `0x`
+**Refs:** crc-PendingSdom.md
+**Code:** internal/minispecsdom/pending_test.go
+**Alarm:** 14
+**Fire alarm:** give `Place`'s guard `fmt.Sprintf("%+v", got)` back in place of the named field. Red: `the message must name the status`. A second: delete `Entry.String`. Red: `an entry must print without its nodes`, `0x` in the output.
+**Inject:** internal/minispecsdom/pending.go:Pending.Place, internal/minispecsdom/pending.go:Entry.String
+@alarm-hash: 3a3e5d7f75f125bd
+**Pulled:** 2026-11-29 — rang, both, by hand after simplification at #127: with the Place guard back to the entry printed with %+v, the message must name the status, as read and as written; with Entry.String deleted, an entry must print without its nodes, 0x pointers in both %v and %+v; restore byte-clean

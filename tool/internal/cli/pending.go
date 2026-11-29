@@ -148,11 +148,12 @@ func (c *CLI) runAddItem(repoRoot string, args []string) int {
 	if gave["title-file"] {
 		titleSlot = "--title-file"
 	}
-	if refuseDelimiters(
-		prose{titleSlot, title},
-		prose{slotName("status", gave), statusText},
-		prose{slotName("next-action", gave), nextText},
-	) {
+	slots := []prose{
+		{titleSlot, title},
+		{slotName("status", gave), statusText},
+		{slotName("next-action", gave), nextText},
+	}
+	if refuseLineBreaks(slots...) || refuseDelimiters(slots...) { // R603, R572
 		return 1
 	}
 	place, err := placeFrom(gave, *nth, *after)
@@ -268,6 +269,22 @@ func refuseDelimiters(payloads ...prose) bool {
 	fmt.Fprintln(os.Stderr, "refused, and nothing was written: this prose would be misread once it is in the file.")
 	fmt.Fprint(os.Stderr, report.Text(20)) // the validators' limit too
 	return true
+}
+
+// CRC: crc-CLI.md | R603
+//
+// refuseLineBreaks holds add-item's slots to one line each, and reports whether it refused: the
+// title and status sit inside the entry's heading and the next action is a line of its own, so
+// a second line would be dropped by the reader. The refusal names the slot and the line the
+// break opens, which is something the caller can fix — the read-back behind it cannot say that.
+func refuseLineBreaks(payloads ...prose) bool {
+	for _, p := range payloads {
+		if strings.ContainsAny(p.text, "\r\n") { // the first break opens line 2
+			fmt.Fprintf(os.Stderr, "refused, and nothing was written: %s runs onto line 2, and it must be one line — the title and status sit inside the entry's heading, and the next action is a line of its own\n", p.slot)
+			return true
+		}
+	}
+	return false
 }
 
 // slotName is the flag that carried a slot: its file form when that was the one given.

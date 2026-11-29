@@ -421,7 +421,7 @@ func TestAddItemRefusesAMisreadStatusAndWritesNothing(t *testing.T) {
 	}
 	// The whole layer and a one-line status, so the refusal is the only thing that can stop
 	// the write: a fixture missing CURRENT.md exits 1 for that instead, and a two-line status
-	// fails the entry's read-back, so the guard below would pass on its own.
+	// is refused at R603's door first, so the guard below would pass on its own.
 	const emptyPending = "# Pending\n\n---\n"
 	pendingPath := filepath.Join(root, "PENDING.md")
 	write(pendingPath, emptyPending)
@@ -471,5 +471,63 @@ func TestFinishReportsTheActiveSectionItKept(t *testing.T) {
 	reset := pending.Finished{ID: 4, Files: []string{"CURRENT.md", "PENDING.md", "DONE.md"}}
 	if out := captureStdout(t, func() { reportFinished("", reset, "a body", false) }); strings.Contains(out, "kept ") {
 		t.Errorf("a reset Active section is reported as kept:\n%s", out)
+	}
+}
+
+// Test: test-Pending.md | R603
+// A line break in any of add-item's three slots is refused at the door, in a sentence naming the
+// slot and the line, before the read-back behind it could print the entry's internals.
+func TestAddItemRefusesALineBreakInASlot(t *testing.T) {
+	root := t.TempDir()
+	write := func(path, body string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const emptyPending = "# Pending\n\n---\n"
+	const carve = "# Carve: x\n\n## Status\n\n- [ ] **Item 7 — a part to queue.** **OPEN (not queued.)**\n"
+	pendingPath, carvePath := filepath.Join(root, "PENDING.md"), filepath.Join(root, "carves", "x.md")
+	write(filepath.Join(root, "DONE.md"), "# Done\n\n---\n")
+	write(filepath.Join(root, "CURRENT.md"), "# Current\n\n## Active\n")
+	slot := filepath.Join(t.TempDir(), "slot.md")
+	for _, c := range []struct {
+		name, flag    string
+		broken, whole []string
+	}{
+		{"status", "--status-file", []string{"--status-file", slot, "a title"}, []string{"--status-file", slot, "a title"}},
+		{"next action", "--next-action", []string{"--status", "s", "--next-action", "one\ntwo", "a title"}, []string{"--status", "s", "--next-action", "one", "a title"}},
+		{"title", "--title-file", []string{"--status", "s", "--title-file", slot}, []string{"--status", "s", "--title-file", slot}},
+		{"carriage return", "--status", []string{"--status", "one\rtwo", "a title"}, []string{"--status", "one", "a title"}},
+	} {
+		write(pendingPath, emptyPending)
+		write(carvePath, carve)
+		write(slot, "first line\nsecond line\n")
+		var code int
+		errOut := capturingStderr(t, func() {
+			code = (&CLI{}).runAddItem(root, append([]string{"--from", "carves/x.md#7"}, c.broken...))
+		})
+		after, _ := os.ReadFile(pendingPath)
+		part, _ := os.ReadFile(carvePath)
+		if code != 1 || string(after) != emptyPending || string(part) != carve {
+			t.Errorf("%s: a two-line slot must exit 1 and write nothing: code %d\n%s\n%s", c.name, code, after, part)
+		}
+		if !strings.Contains(errOut, c.flag+" runs onto line 2") || strings.Contains(errOut, "0x") {
+			t.Errorf("%s: the refusal must name the slot and the line:\n%s", c.name, errOut)
+		}
+		// The control: the same call on one line is written, so the fixture can tell the
+		// refusal from any other way of failing.
+		write(slot, "first line\n")
+		captureStdout(t, func() {
+			capturingStderr(t, func() {
+				code = (&CLI{}).runAddItem(root, append([]string{"--from", "carves/x.md#7"}, c.whole...))
+			})
+		})
+		if after, _ := os.ReadFile(pendingPath); code != 0 || string(after) == emptyPending {
+			t.Errorf("%s: the one-line control exited %d and wrote:\n%s", c.name, code, after)
+		}
 	}
 }

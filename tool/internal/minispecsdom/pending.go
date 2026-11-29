@@ -373,9 +373,47 @@ func (p *Pending) Place(e EntryText, pos int) error {
 	p.reload()
 	// R413: the placed entry reads back, at its position, with every field.
 	got := p.Entry(e.ID)
-	ok := got != nil && e.matches(got) && slices.Index(p.entries, got) == pos-1
-	mustReadBack("Pending", "Place", strconv.Itoa(e.ID), ok, fmt.Sprintf("%+v at %d", e, pos), fmt.Sprintf("%+v", got))
+	at := slices.Index(p.entries, got)
+	if got == nil || !e.matches(got) || at != pos-1 { // R604: name what came back, never the nodes
+		mustReadBack("Pending", "Place", strconv.Itoa(e.ID), false, fmt.Sprintf("every field as written, at position %d", pos), e.mismatch(got, at+1))
+	}
 	return nil
+}
+
+// CRC: crc-PendingSdom.md | R604
+// mismatch is the read-back's account of what came back: the first field of the entry Text
+// wrote that got does not carry, as read and as written, or where the entry landed instead.
+func (e EntryText) mismatch(got *Entry, at int) string {
+	if got == nil {
+		return "no entry " + strconv.Itoa(e.ID)
+	}
+	for _, f := range []struct{ name, wrote, read string }{
+		{"title", e.Title, got.Title},
+		{"skill", e.Skill, got.Skill},
+		{"status", strings.TrimSuffix(e.Status, "."), got.Status},
+		{"source document", e.SourceDoc, got.SourceDoc},
+		{"source key", e.SourceKey, got.SourceKey},
+		{"next action", e.Next, got.Next},
+	} {
+		if f.wrote != f.read {
+			return fmt.Sprintf("the %s %q where %q was written", f.name, f.read, f.wrote)
+		}
+	}
+	if got.Kind != e.kind() {
+		return fmt.Sprintf("source kind %d where %d was written", got.Kind, e.kind())
+	}
+	return fmt.Sprintf("the entry at position %d", at)
+}
+
+// CRC: crc-PendingSdom.md | R604
+// String prints the entry's own fields and never its nodes, so a refusal that shows an entry
+// shows what was read rather than tree pointers.
+func (e *Entry) String() string {
+	if e == nil {
+		return "no entry"
+	}
+	return fmt.Sprintf("entry %d: title %q, skill %q, status %q, source %s#%s, next action %q",
+		e.ID, e.Title, e.Skill, e.Status, e.SourceDoc, e.SourceKey, e.Next)
 }
 
 // matches reports whether got is the entry Text wrote: every field as given, with the

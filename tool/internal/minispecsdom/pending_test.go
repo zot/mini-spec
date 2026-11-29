@@ -2,6 +2,7 @@ package minispecsdom
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"slices"
 	"strings"
@@ -272,6 +273,35 @@ func TestATitleWithEmphasisInsideReadsWhole(t *testing.T) {
 	}
 	if e.Title != "A **b** c" || e.Skill != "skill" || e.Status != "status here" {
 		t.Errorf("title %q skill %q status %q", e.Title, e.Skill, e.Status)
+	}
+}
+
+// Test: test-PendingSdom.md | R604
+// A status with a line break, past the CLI's door, reads back as its first line only: the
+// refusal names the status, as read and as written, and shows no node of the tree.
+func TestAFieldThatDoesNotReadBackIsNamed(t *testing.T) {
+	p := ParsePending(pendingFixture(t))
+	func() {
+		defer func() {
+			e, ok := recover().(*ReadBackError)
+			if !ok {
+				t.Fatal("a two-line status must fail the read-back")
+			}
+			msg := e.Error()
+			if !strings.Contains(msg, `the status "First line" where "First line.\nSecond line" was written`) {
+				t.Errorf("the message must name the status, as read and as written:\n%s", msg)
+			}
+			if strings.Contains(msg, "0x") {
+				t.Errorf("the message must not show the entry's nodes:\n%s", msg)
+			}
+		}()
+		_ = p.Place(EntryText{ID: 20, Title: "New", Status: "First line.\nSecond line.", SourceDoc: "carves/z.md", SourceKey: "1"}, 1)
+	}()
+	e := ParsePending(pendingFixture(t)).Entry(8)
+	for _, out := range []string{fmt.Sprintf("%v", e), fmt.Sprintf("%+v", e)} {
+		if strings.Contains(out, "0x") || !strings.Contains(out, "entry 8: title ") {
+			t.Errorf("an entry must print without its nodes: %s", out)
+		}
 	}
 }
 

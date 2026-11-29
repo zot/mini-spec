@@ -1,5 +1,5 @@
 # PendingSdom
-**Requirements:** R370-372, R374, R376, R377, R395, R396, R399-401, R403, R407, R408, R411-413, R445, R447, R501, R591
+**Requirements:** R370-372, R374, R376, R377, R395, R396, R399-401, R403, R407, R408, R411-413, R445, R447, R501, R591, R604
 
 The pending file schema: embeds the markdown base, owns the document, and adds the
 queue entry — a view over a heading region, since nothing in an entry is a field a
@@ -31,6 +31,9 @@ tool writes into.
 - re-reads the document from its bytes after every write and re-derives the entries, then
   reads the write back — the placed entry at its position with every field, the removed one
   gone — or panics with `ReadBackError`
+- names what failed to read back: `Place` reports the first field that differs, written and
+  read (`EntryText.mismatch`), and an `Entry` prints only its own fields (`String`), never its
+  nodes, so no read-back refusal shows tree pointers (R604)
 
 ## Constraints
 - **A view, not a node.** No re-cutting, no compound: the run is the base's nodes and
