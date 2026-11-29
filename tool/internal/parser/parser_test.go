@@ -55,3 +55,27 @@ func TestCRCRequirementsKeepAFieldThatOpensWithJunk(t *testing.T) {
 		t.Errorf("got %q, want %q — a field opening with a non-ref was dropped", got, want)
 	}
 }
+
+// CRC: crc-Parser.md | Test: test-Parser.md | R613
+// ParseCRCCard returns the sdom card's shape: the real name past a fenced one, refs then the
+// field's other tokens, the field's line, and the Sequences files.
+func TestParseCRCCardCarriesTheSdomCardsShape(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "crc-Store.md")
+	src := "```\n# Not the name\n```\n# Store\n**Requirements:** R2-3, TBD\n\n## Knows\n- a: b\n\n## Sequences\n- seq-a.md\n"
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, err := ParseCRCCard(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Name != "Store" || c.ReqLine != 5 || c.Path != path {
+		t.Errorf("name %q line %d path %q", c.Name, c.ReqLine, c.Path)
+	}
+	if !slices.Equal(c.Requirements, []string{"R2", "R3", "TBD"}) {
+		t.Errorf("requirements %q: the field's other tokens must follow its refs", c.Requirements)
+	}
+	if !slices.Equal(c.Sequences, []string{"seq-a.md"}) {
+		t.Errorf("sequences %q", c.Sequences)
+	}
+}

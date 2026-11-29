@@ -130,3 +130,15 @@ filter in `alarmOf` — and confirm the malformed sites appear. *Re-sited 2026-0
 @alarm-hash: b8bde0257433ae85
 **Pulled:** 2026-11-29 — rang, by hand at the new site after #129: with nothing returned when the head does not parse, got [], want [R5 TBD]; the CRCSdom fixture opens with a ref and stayed green, as expected; restore byte-clean
 *Pulled at `internal/parser/crc.go:RequirementsField` — 2026-10-03 — rang (re-pulled, test changed): with a non-matching field returning nothing, `got [], want ["R5" "TBD"]`; restore byte-clean by copy — and the site has since moved, so this is history rather than a record.*
+
+## Test: ParseCRCCard carries the sdom card's shape
+**Purpose:** R613
+**Input:** a card file with a name, a field `R2-3, TBD`, Knows and Sequences listing `seq-a.md`, and a fenced `# Not the name` above the real heading
+**Expected:** Name the real heading; Requirements `R2`, `R3`, `TBD`; ReqLine the field's line; Sequences `seq-a.md`; the same CRCCard the sdom reader's views give
+**Refs:** crc-Parser.md, crc-CRCSdom.md
+**Code:** internal/parser/parser_test.go
+**Alarm:** 6
+**Fire alarm:** fill Requirements from the field's refs alone, dropping its other tokens. Red: `TBD` missing, so validate would stop reporting it as an unknown ref.
+**Inject:** internal/parser/crc.go:ParseCRCCard
+@alarm-hash: 3bb3afb0d6dd12fa
+**Pulled:** 2026-11-29 — rang, by hand after simplification at #130: with the field's other tokens dropped, requirements [R2 R3] where [R2 R3 TBD] was wanted, and the parser's leftover-token tests failed beside it; an injection past the list putting the other tokens before the refs rang the same test on order; restore byte-clean

@@ -2,9 +2,10 @@
 
 The reader over a mini-spec CRC card, `design/crc-*.md`: it embeds the markdown base, **owns
 the card's DOM**, and adds what a card has that markdown does not — the class name, the
-`**Requirements:**` field, and the card's sections with their bullet items. Nothing reads
-through it yet and nothing writes through it yet; the readers move onto it next, and
-`update add-ref` and `remove-ref` after them (`carves/crc-cards.md`).
+`**Requirements:**` field, and the card's sections with their bullet items. **Every reader of
+cards goes through it**: `parser.ParseCRCCard` is a file-path wrapper over it, and coverage, the
+orphan list and `validate` read cards through that wrapper. Nothing writes through it yet;
+`update add-ref` and `remove-ref` move onto it next (`carves/crc-cards.md`).
 
 ```go
 type CRC struct { /* the document, its context, the views */ }
@@ -64,6 +65,12 @@ cards carry them on purpose — `Constraints` on 17 of this repository's cards, 
 **An item is a column-0 bullet inside a section**, its text folding following indented lines on
 single spaces until a blank line, another bullet or a heading. Prose between items belongs to
 the section and is not an item.
+
+**The wrapper keeps the card shape callers read.** `ParseCRCCard(path)` reads the file and fills
+the name, the field's refs as `Rn` strings followed by its other tokens as written, the field's
+line, and the Sequences files. Moving the readers onto it was measured against the regex reader
+over all 131 cards of this repository and ark: every card's shape, coverage, the uncovered list
+and `validate` alike.
 
 **The Sequences files are read as the regex reader read them** — each Sequences item from its
 start through its last `.md` — so moving the readers onto this one changes nothing they report.

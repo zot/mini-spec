@@ -2,80 +2,29 @@
 package parser
 
 import (
-	"bufio"
 	"os"
-	"regexp"
 	"strconv"
-	"strings"
 
 	"github.com/zot/minispec/internal/minispecsdom"
 )
 
-var (
-	crcNameRe     = regexp.MustCompile(`^# (.+)`)
-	crcReqsRe     = regexp.MustCompile(`^\*\*Requirements:\*\*\s*(.*)`)
-	crcSeqHdrRe   = regexp.MustCompile(`^## Sequences`)
-	crcListItemRe = regexp.MustCompile(`^- (.+\.md)`)
-)
-
-// ParseCRCCard parses a CRC card file
-// CRC: crc-Parser.md | R6, R532
+// ParseCRCCard reads a CRC card file through the sdom CRC card and returns the shape its callers
+// read: the name, each field ref as an `Rn` followed by the field's other tokens as written, the
+// field's line, and the Sequences files.
+// CRC: crc-Parser.md | R6, R532, R613
 func ParseCRCCard(path string) (CRCCard, error) {
-	file, err := os.Open(path)
+	b, err := os.ReadFile(path)
 	if err != nil {
 		return CRCCard{}, err
 	}
-	defer file.Close()
-
-	card := CRCCard{Path: path}
-	scanner := bufio.NewScanner(file)
-	lineNum := 0
-	inSequences := false
-
-	for scanner.Scan() {
-		lineNum++
-		line := scanner.Text()
-
-		// Extract name from first # heading
-		if card.Name == "" {
-			if matches := crcNameRe.FindStringSubmatch(line); matches != nil {
-				card.Name = strings.TrimSpace(matches[1])
-				continue
-			}
-		}
-
-		// Extract requirements
-		if matches := crcReqsRe.FindStringSubmatch(line); matches != nil {
-			card.ReqLine = lineNum
-			refs, others := RequirementsField(strings.TrimSpace(matches[1]))
-			for _, n := range refs {
-				card.Requirements = append(card.Requirements, "R"+strconv.Itoa(n))
-			}
-			card.Requirements = append(card.Requirements, others...)
-			continue
-		}
-
-		// Detect Sequences section
-		if crcSeqHdrRe.MatchString(line) {
-			inSequences = true
-			continue
-		}
-
-		// New section ends Sequences parsing
-		if strings.HasPrefix(line, "## ") {
-			inSequences = false
-			continue
-		}
-
-		// Extract sequence refs when in Sequences section
-		if inSequences {
-			if matches := crcListItemRe.FindStringSubmatch(line); matches != nil {
-				card.Sequences = append(card.Sequences, strings.TrimSpace(matches[1]))
-			}
-		}
+	c := minispecsdom.ParseCRC(string(b))
+	f := c.Requirements()
+	card := CRCCard{Path: path, Name: c.Name(), ReqLine: f.Line(), Sequences: c.Sequences()}
+	for _, n := range f.Refs {
+		card.Requirements = append(card.Requirements, "R"+strconv.Itoa(n))
 	}
-
-	return card, scanner.Err()
+	card.Requirements = append(card.Requirements, f.Others...)
+	return card, nil
 }
 
 // CRC: crc-Parser.md | R532, R607

@@ -1,5 +1,5 @@
 # Parser
-**Requirements:** R5-8, R51-53, R61, R66, R71, R73-75, R77, R90, R91, R94-96, R178, R310, R312, R316, R326, R532, R536, R607
+**Requirements:** R5-8, R51-53, R61, R66, R71, R73-75, R77, R90, R91, R94-96, R178, R310, R312, R316, R326, R532, R536, R607, R613
 
 Parses mini-spec design file formats into structured data.
 
@@ -22,12 +22,11 @@ Parses mini-spec design file formats into structured data.
   - Accepts strikethrough retired form `- **~~Rn:~~** (Retired Tk — see Rxxx) <text>`; sets Retired flag
   - Splits comma-separated paths on `**Source:**` line into Sources []string
 - ScanSourceLineIssues(path): re-scan requirements.md for lines that look like Source markers but don't match the canonical `**Source:** ...` pattern -> []SourceLineIssue
-- ParseCRCCard(path): parse `crc-*.md` -> CRCCard. The `**Requirements:**` field is read
-  through `RequirementsField`, then each ref as an `Rn` followed by the field's non-refs (R532)
-- RequirementsField(field): the one reading of a Requirements field, shared with Update's
-  rewrite. `sdom.ParseRequirementList` reads the head; each comma token after it that is itself
-  a whole requirement list joins the refs, so `R5, TBD, R10-12` is R5, R10–R12 and the token
-  `TBD`. Returns the refs as numbers and the non-refs as written, in order (R532, R536)
+- ParseCRCCard(path): a file-path wrapper over the sdom CRC card (crc-CRCSdom.md) -> CRCCard:
+  the name, each field ref as an `Rn` followed by the field's non-refs, the field's line, the
+  Sequences files; every reader of cards goes through it (R532, R613)
+- RequirementsField(field): delegates to `minispecsdom.RequirementsField`, the reading's one home,
+  shared with Update's rewrite: `R5, TBD, R10-12` is R5, R10–R12 and the token `TBD` (R532, R536)
 - ParseArtifacts(path): parse design.md Artifacts section -> []Artifact
   - Supports inline format: `- [x] design.md → code.ts, code2.ts`
   - Skips subsection headers (`### CRC Cards`, etc.)

@@ -23,7 +23,7 @@ built on the regex scanner, they would be built twice.
 ## Status
 
 - [x] ~~**Item 1 — a `minispecsdom` CRC card: one parse, five sections as views.**~~ **LANDED (2026-11-29 — `#129`.)**
-- [ ] **Item 2 — the readers move onto it.** **OPEN (not queued.)**
+- [x] ~~**Item 2 — the readers move onto it.**~~ **LANDED (2026-11-29 — `#130`.)**
 - [ ] **Item 3 — `add-ref` and `remove-ref` write through it, with a read-back.** **OPEN (not queued.)**
 
 ## Decisions

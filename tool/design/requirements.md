@@ -935,4 +935,5 @@
 - **R610:** `Sequences` is each Sequences item from its start through its last `.md`, as the regex reader read it
 - **R611:** The name, the field and the sections are lazy views over the one base parse: each is derived when first asked for, reading them in any order gives the same answers, and none changes what the document renders
 - **R612:** Unread is a second `**Requirements:**` line and any group the base parse left open, each with its line; the preamble above the first section, bullets included, is content and never unread
+- **R613:** `parser.ParseCRCCard(path)` reads the card file through `minispecsdom.ParseCRC` and returns its name, its field's refs as `Rn` strings followed by the field's other tokens as written, the field's line, and its Sequences files; every reader of cards goes through it
 
