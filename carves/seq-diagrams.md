@@ -44,7 +44,7 @@ byte.
 ## Status
 
 - [x] ~~**Item 1 — a `minispecsdom` sequence reader: one parse, the steps as a view.**~~ **LANDED (2026-11-29 — `#132`.)**
-- [ ] **Item 2 — `validate` moves onto it, one parse per file.** **OPEN (not queued.)**
+- [x] ~~**Item 2 — `validate` moves onto it, one parse per file.**~~ **LANDED (2026-11-29 — `#133`.)**
 - [ ] **Item 3 — the tool finds every reference to a step and the steps beneath it.** **OPEN (not queued.)**
 - [ ] **Item 4 — `renumber`: the tool splices new step numbers in from a map, and moves every reference with them.** **OPEN (not queued.)**
 

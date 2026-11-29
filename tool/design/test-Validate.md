@@ -177,3 +177,39 @@ sees an empty list and no note
 **Inject:** internal/validate/validate.go:Validate.Run
 @alarm-hash: af758648d517370d
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#113`: with the census's `skipped` line dropped, `census is not reported skipped under a scoped run`; restore byte-clean
+
+## Test: lettered steps count for contiguity
+**Purpose:** R620
+**Input:** a sequence file of alternatives `1.1`, `1.2a`, `1.2b`, `1.2b.1`; one of insertions `1.1`, `1.1a`, `1.1c`, `1.2`
+**Expected:** no gap in the first, since `1.2a` stands for `1.2`; `1.1b` in the second
+**Refs:** crc-Validate.md
+**Code:** internal/validate/seqdoc_test.go
+**Alarm:** 9
+**Fire alarm:** have `ParseSeqDoc` compute gaps from the step numbers with the letters dropped, as the old reader did. Red: `1.1b` is never reported.
+**Inject:** internal/parser/seqdoc.go:SeqDoc.NumberingGaps
+@alarm-hash: fd21e22ff6b70f4b
+**Pulled:** 2026-11-29 — rang, by hand after simplification at #133: with lettered gaps dropped from the wrapper, as the old reader saw them, the insertion file reported no gap where 1.1b was wanted; restore byte-clean
+
+## Test: a malformed ID is reported in every sequence file
+**Purpose:** R624
+**Input:** a file whose only numbered-looking line is `2.3.2aa doubled`; a numbered file with `1.1aa` beside a real step
+**Expected:** both malformed IDs reported, the first from a file with no step at all
+**Refs:** crc-Validate.md
+**Code:** internal/validate/seqdoc_test.go
+**Alarm:** 10
+**Fire alarm:** report malformed IDs only after the numbered check, so a file with no steps is skipped first. Red: `seq-bad.md` is missing from the report.
+**Inject:** internal/validate/validate.go:Validate.validateSeqNumbering
+@alarm-hash: 28eb65dccba700bb
+**Pulled:** 2026-11-29 — rang, by hand after simplification at #133: with malformed IDs reported only after the numbered check, seq-bad.md, which has no step at all, was missing from the report; restore byte-clean
+
+## Test: a run parses each sequence file once
+**Purpose:** R625
+**Input:** two sequence files; the anchor path asks for one three times, then the numbering check reads both
+**Expected:** each file parsed exactly once
+**Refs:** crc-Validate.md
+**Code:** internal/validate/seqdoc_test.go
+**Alarm:** 11
+**Fire alarm:** parse on every call, skipping the cache, as the anchor check did per reference before. Red: `seq-a.md` parsed four times.
+**Inject:** internal/validate/validate.go:Validate.seqDoc
+@alarm-hash: 1646528a286f6b43
+**Pulled:** 2026-11-29 — rang, by hand after simplification at #133: with the cache skipped on every call, seq-a.md was parsed four times where once was wanted; restore byte-clean

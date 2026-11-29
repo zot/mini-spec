@@ -79,6 +79,7 @@ Run all validations and report issues.
 - A `Seq:` reference may carry a `#K.x.y` fragment pointing at a numbered step.
 - When a fragment is present, the referenced sequence file is parsed for numbered items and the fragment must resolve to one of them.
 - Missing fragments are reported per code file alongside other missing design refs.
+- Each sequence file is read once per run, however many `Seq:` references cite it, and the anchor check and the numbering check read the same parse.
 
 ### Sequence Numbering Validation
 - A sequence file is "numbered" if it contains any line whose first non-whitespace, non-lane content is a step ID (`1.`, `1.1`, `1.1.1.`, `2.3.2a`, etc.), read by the sequence reader ([seq-schema.md](seq-schema.md)): dot-separated segments, each a number with at most one lowercase letter. Lane characters allowed before the number: `│ ├ └ ─ |` and ASCII tree connectors.

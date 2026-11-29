@@ -221,6 +221,8 @@
 - **~~R99:~~** (Retired T38 — see R620) Validate checks K-sequence contiguity within each numbered sequence file: the set of K values present must be contiguous starting at 1
 - **R100:** Validate checks intra-file dotted-ID uniqueness: every dotted ID appears at most once per sequence file
 - **R101:** Unnumbered sequence files (no dotted items found) are silently skipped by sequence-numbering validation — numbering is opt-in per file
+- **R624:** Validate reports every malformed step ID in every sequence file, numbered or not — a segment carrying two letters or more — naming the two ways out: make the step a child, or renumber
+- **R625:** Validate reads each sequence file once per run, however many `Seq:` references cite it, and its anchor and numbering checks read that one parse
 
 ## Feature: Repository Root
 **Source:** specs/repository-root.md

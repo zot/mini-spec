@@ -1,5 +1,5 @@
 # Parser
-**Requirements:** R5-8, R51-53, R61, R66, R71, R73-75, R77, R90, R91, R94-96, R178, R310, R312, R316, R326, R532, R536, R607, R613
+**Requirements:** R5-8, R51-53, R61, R66, R71, R73-75, R77, R90, R91, R94, R96, R178, R310, R312, R316, R326, R532, R536, R607, R613, R617, R618
 
 Parses mini-spec design file formats into structured data.
 
@@ -35,7 +35,7 @@ Parses mini-spec design file formats into structured data.
 - ParseGaps(path): parse design.md Gaps section -> []Gap (types: S/R/D/C/I/O/A/T)
   - Tn entries always have no checkbox; HasCheckbox=false
   - An entries: prefer no checkbox; legacy `- [ ] An` form still accepted with HasCheckbox=true
-- ParseSeqDoc(path): scan a sequence-diagram file for dotted-number items (allowing lane characters `│ ├ └ ─ |` before the number); group IDs by first segment K; build per-K trees -> SeqDoc. The old grammar, with no insertion letters: R95 is retired for R617 and R618, which `SeqSdom` implements, and this reader moves onto it in `carves/seq-diagrams.md` Item 2
+- ParseSeqDoc(path): a file-path wrapper over `minispecsdom.ParseSeq` -> SeqDoc: each step ID's first line, the duplicates, the first-segment numbers, the malformed IDs, and the reader's own gaps (R96, R617, R618)
 
 ## Collaborators
 - os: file reading

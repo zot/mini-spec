@@ -142,3 +142,15 @@ filter in `alarmOf` — and confirm the malformed sites appear. *Re-sited 2026-0
 **Inject:** internal/parser/crc.go:ParseCRCCard
 @alarm-hash: 3bb3afb0d6dd12fa
 **Pulled:** 2026-11-29 — rang, by hand after simplification at #130: with the field's other tokens dropped, requirements [R2 R3] where [R2 R3 TBD] was wanted, and the parser's leftover-token tests failed beside it; an injection past the list putting the other tokens before the refs rang the same test on order; restore byte-clean
+
+## Test: ParseSeqDoc carries lettered steps and names malformed ones
+**Purpose:** R617, R618
+**Input:** a sequence file with `2.3.2`, `2.3.2a`, `2.3.3` and `2.3.4aa`
+**Expected:** `Has("2.3.2a")` at its own line, so a `Seq:` anchor to it resolves; `2.3.4aa` not a step and listed malformed
+**Refs:** crc-Parser.md, crc-SeqSdom.md
+**Code:** internal/parser/seqdoc_test.go
+**Alarm:** 7
+**Fire alarm:** have the wrapper skip any step whose ID carries a letter, the old reader's view. Red: `2.3.2a` does not resolve, which is ark's false missing-anchor report.
+**Inject:** internal/parser/seqdoc.go:ParseSeqDoc
+@alarm-hash: 4ed6ee650a6ce265
+**Pulled:** 2026-11-29 — rang, by hand after simplification at #133: with lettered steps skipped by the wrapper, the old reader view, 2.3.2a did not resolve, the false missing-anchor report ark had; restore byte-clean

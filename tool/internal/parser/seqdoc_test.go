@@ -171,3 +171,24 @@ func TestParseSeqDoc_NoFalsePositiveOnProse(t *testing.T) {
 		t.Errorf("expected unnumbered, got %v", doc.Items)
 	}
 }
+
+// CRC: crc-Parser.md | Test: test-Parser.md | R617, R618
+// The wrapper carries the sdom reader's grammar: a lettered step is a step an anchor resolves
+// to, and a doubled letter is named, not read.
+func TestParseSeqDoc_LetteredStepsAndMalformed(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "seq-x.md")
+	src := "```\n2.3. apply\n   2.3.2 scan\n   2.3.2a watch\n   2.3.3 statuses\n   2.3.4aa doubled\n```\n"
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	doc, err := ParseSeqDoc(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !doc.Has("2.3.2a") || doc.Items["2.3.2a"] != 4 {
+		t.Errorf("2.3.2a: has %v at line %d, want true at 4", doc.Has("2.3.2a"), doc.Items["2.3.2a"])
+	}
+	if doc.Has("2.3.4aa") || !reflect.DeepEqual(doc.Malformed, []string{"2.3.4aa"}) {
+		t.Errorf("malformed %v, Has(2.3.4aa) %v; want [2.3.4aa] and false", doc.Malformed, doc.Has("2.3.4aa"))
+	}
+}

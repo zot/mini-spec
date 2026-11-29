@@ -11,9 +11,9 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/zot/minispec/internal/minispecsdom"
 	"github.com/zot/minispec/internal/parser"
 	"github.com/zot/minispec/internal/project"
-	"github.com/zot/minispec/internal/minispecsdom"
 )
 
 // Update provides atomic modification operations on design files

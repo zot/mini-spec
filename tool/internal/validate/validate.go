@@ -1,4 +1,4 @@
-// CRC: crc-Validate.md | Seq: seq-validate.md | R68, R69, R70, R72, R76, R78, R84, R85, R86, R88, R90, R91, R92, R93, R97, R98, R99, R100, R101, R188
+// CRC: crc-Validate.md | Seq: seq-validate.md | R68, R69, R70, R72, R76, R78, R84, R85, R86, R88, R90, R91, R92, R93, R97, R100, R101, R188, R620, R624, R625
 package validate
 
 import (
@@ -37,6 +37,7 @@ type ValidationResult struct {
 	MissingSeqFragments   map[string][]string // code path -> []ref with unresolved #fragment (R97)
 	SeqNumberingGaps      map[string][]string // seq filename -> []missing dotted id (R98, R99)
 	SeqDuplicateIDs       map[string][]string // seq filename -> []duplicated dotted id (R100)
+	SeqMalformedIDs       map[string][]string // seq filename -> []step id with a doubled letter (R624)
 	CheckboxedPermanent   []string            // gap IDs
 	DuplicateGapIDs       []string            // gap IDs
 	OrphanCRCNoReqField   []string            // crc filenames
@@ -70,6 +71,8 @@ type Validate struct {
 	Wants map[string]bool
 	// Timing receives one line per stage of Run, then a total; nil writes nothing. R580
 	Timing io.Writer
+
+	seqDocs map[string]*seqParse // each sequence file's one parse this run, by path (R625)
 }
 
 // harvestCategories are the result categories computed from the harvest of traceability
@@ -151,6 +154,7 @@ func (v *Validate) Run() (*ValidationResult, error) {
 		MissingSeqFragments: make(map[string][]string),
 		SeqNumberingGaps:    make(map[string][]string),
 		SeqDuplicateIDs:     make(map[string][]string),
+		SeqMalformedIDs:     make(map[string][]string),
 	}
 
 	clock := newStageClock(v.Timing)
@@ -292,7 +296,7 @@ func (v *Validate) Run() (*ValidationResult, error) {
 					if fragment == "" {
 						continue
 					}
-					doc, err := parser.ParseSeqDoc(v.Project.DesignPath(file))
+					doc, err := v.seqDoc(v.Project.DesignPath(file))
 					if err != nil || !doc.Has(fragment) {
 						result.MissingSeqFragments[fh.Path] = append(result.MissingSeqFragments[fh.Path], ref)
 					}
@@ -337,20 +341,27 @@ func (v *Validate) Run() (*ValidationResult, error) {
 	return result, nil
 }
 
-// validateSeqNumbering parses every seq-*.md file and records per-K
-// contiguity gaps and duplicate dotted ids. Unnumbered files are skipped.
-// R98, R99, R100, R101
+// validateSeqNumbering reads every seq-*.md file and records per-parent contiguity gaps and
+// duplicate step ids for each numbered one, and the malformed ids of every one, numbered or not:
+// a file whose only numbered-looking line has a doubled letter has no steps at all.
+// R100, R101, R620, R624
 func (v *Validate) validateSeqNumbering(result *ValidationResult) {
 	matches, err := filepath.Glob(v.Project.DesignPath("seq-*.md"))
 	if err != nil {
 		return
 	}
 	for _, path := range matches {
-		doc, err := parser.ParseSeqDoc(path)
-		if err != nil || !doc.Numbered() {
+		doc, err := v.seqDoc(path)
+		if err != nil {
 			continue
 		}
 		name := filepath.Base(path)
+		if len(doc.Malformed) > 0 {
+			result.SeqMalformedIDs[name] = append(result.SeqMalformedIDs[name], doc.Malformed...)
+		}
+		if !doc.Numbered() {
+			continue
+		}
 		if gaps := doc.NumberingGaps(); len(gaps) > 0 {
 			result.SeqNumberingGaps[name] = append(result.SeqNumberingGaps[name], gaps...)
 		}
@@ -358,6 +369,31 @@ func (v *Validate) validateSeqNumbering(result *ValidationResult) {
 			result.SeqDuplicateIDs[name] = append(result.SeqDuplicateIDs[name], doc.Dupes...)
 		}
 	}
+}
+
+// parseSeqDoc is how the run parses a sequence file; a test counts parses through it.
+var parseSeqDoc = parser.ParseSeqDoc
+
+// seqParse is one sequence file's parse, or the error reading it.
+type seqParse struct {
+	doc *parser.SeqDoc
+	err error
+}
+
+// CRC: crc-Validate.md | R625
+// seqDoc is the run's one parse of a sequence file: the anchor check, which asks once per
+// reference, and the numbering check read the same parse.
+func (v *Validate) seqDoc(path string) (*parser.SeqDoc, error) {
+	if v.seqDocs == nil {
+		v.seqDocs = map[string]*seqParse{}
+	}
+	p, ok := v.seqDocs[path]
+	if !ok {
+		doc, err := parseSeqDoc(path)
+		p = &seqParse{doc, err}
+		v.seqDocs[path] = p
+	}
+	return p.doc, p.err
 }
 
 // summarizeRequirements returns a set of valid Rn IDs (any), the subset that are
@@ -535,6 +571,9 @@ func dedupAndSortAll(r *ValidationResult) {
 	for k, v := range r.SeqDuplicateIDs {
 		r.SeqDuplicateIDs[k] = dedupStrings(v)
 	}
+	for k, v := range r.SeqMalformedIDs {
+		r.SeqMalformedIDs[k] = dedupStrings(v)
+	}
 }
 
 func dedupStrings(in []string) []string {
@@ -627,6 +666,7 @@ func (r *ValidationResult) HasIssues() bool {
 		len(r.MissingSeqFragments) > 0 ||
 		len(r.SeqNumberingGaps) > 0 ||
 		len(r.SeqDuplicateIDs) > 0 ||
+		len(r.SeqMalformedIDs) > 0 ||
 		len(r.CheckboxedPermanent) > 0 ||
 		len(r.DuplicateGapIDs) > 0 ||
 		len(r.OrphanCRCNoReqField) > 0 ||
@@ -701,6 +741,9 @@ func (r *ValidationResult) FormatText() string {
 	}
 	if len(r.SeqDuplicateIDs) > 0 {
 		fmt.Fprintf(&sb, "  seq duplicate IDs: %s\n", formatFileMap(r.SeqDuplicateIDs, joinComma))
+	}
+	if len(r.SeqMalformedIDs) > 0 { // R624
+		fmt.Fprintf(&sb, "  seq malformed IDs (one letter per segment; make the step a child, or renumber): %s\n", formatFileMap(r.SeqMalformedIDs, joinComma))
 	}
 	if len(r.VoidedAlarms) > 0 {
 		// One line each rather than a joined list: every entry names a different
