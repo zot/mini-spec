@@ -48,3 +48,39 @@
 **Inject:** internal/minispecsdom/crc.go:CRC.Sequences
 @alarm-hash: 0ddd952b1e563a69
 **Pulled:** 2026-11-29 — rang, by hand after simplification at #129: with Sequences read from the folded text, sequences [seq-c.md see also seq-d.md], want [seq-c.md]; found past the list, where the suite had stayed green under the same injection; restore byte-clean
+
+## Test: a fenced example of a field is never the field written
+**Purpose:** R614
+**Input:** a card `# Store` with no field of its own, whose Knows section holds a fenced example with `# Example` and `**Requirements:** R1`; add R5, then remove R5
+**Expected:** after the add, `**Requirements:** R5` on the line beneath `# Store` and the fence byte-identical; after the remove, the card byte-identical to the input
+**Refs:** crc-CRCSdom.md
+**Code:** internal/minispecsdom/crc_test.go
+**Alarm:** 5
+**Fire alarm:** have `setField` find the field line with a plain regex over the source, the rewrite this replaced. Red: the write lands on the fenced `**Requirements:** R1`, and the read-back refuses it, because the fresh parse sees no field outside the fence
+**Inject:** internal/minispecsdom/crc.go:CRC.setField
+@alarm-hash: 43e6e2b6ad95e187
+**Pulled:** 2026-11-29 — rang, by hand after simplification at #131: with setField finding the field by a plain regex over the source, the write landed on the fenced example and the read-back refused it, ReadBackError on Store, want R5, got an empty field; restore byte-clean
+
+## Test: a ref written on every real card commutes with the same edit on the text
+**Purpose:** R614
+**Input:** every `crc-*.md` in this repository's `tool/design/`, and ark's when `~/work/ark/design` exists; on each, add one ref past the card's highest
+**Expected:** the render equals the source with only the field line replaced by its canonical text, computed by a separate line edit over the source, and the card reads back with that ref
+**Refs:** crc-CRCSdom.md
+**Code:** internal/minispecsdom/crc_test.go
+**Alarm:** 6
+**Fire alarm:** have `setField` replace the field line through its newline. Red: the next line glues onto the field on every card.
+**Inject:** internal/minispecsdom/crc.go:CRC.setField
+@alarm-hash: 43e6e2b6ad95e187
+**Pulled:** 2026-11-29 — rang, by hand after simplification at #131: with setField replacing the field line through its newline, every real card checked differed from the text edit at line 2, the next line glued onto the field; restore byte-clean
+
+## Test: a write the reader cannot read back panics
+**Purpose:** R615
+**Input:** the fixture card, its field set through `setField` to a text holding a newline and a second label
+**Expected:** a panic with a `ReadBackError` naming the card, whose want is the line written and whose got is the field the fresh parse read
+**Refs:** crc-CRCSdom.md
+**Code:** internal/minispecsdom/crc_test.go
+**Alarm:** 7
+**Fire alarm:** pass `true` to `mustReadBack` in `setField`. Red: no panic, and the card's field silently reads as only the first half of what was written.
+**Inject:** internal/minispecsdom/crc.go:CRC.setField
+@alarm-hash: 43e6e2b6ad95e187
+**Pulled:** 2026-11-29 — rang, by hand after simplification at #131: with the read-back verdict forced true, setField returned and no ReadBackError was raised; a first attempt replaced the verdict with true, left ok unused, failed to build and was not counted; restore byte-clean

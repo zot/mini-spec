@@ -7,19 +7,61 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/zot/simple-dom/sdom"
 )
 
 // CRC: crc-CRCSdom.md | Test: test-CRCSdom.md | R605, R606, R608, R612
 // Every real card round-trips, has a name and the three sections every counted card carries,
 // finds Sequences exactly where a line `## Sequences` sits, and reads whole.
 func TestEveryRealCardRoundTripsAndReadsWhole(t *testing.T) {
+	cards := 0
+	for _, rc := range realCards(t) {
+		f, src := rc.path, rc.src
+		c := ParseCRC(src)
+		cards++
+		if r, _ := c.Render(); r != src {
+			t.Errorf("%s: does not render byte for byte", f)
+		}
+		if c.Name() == "" {
+			t.Errorf("%s: no name", f)
+		}
+		for _, k := range []CRCKind{CRCKnows, CRCDoes, CRCCollaborators} {
+			if c.Section(k) == nil {
+				t.Errorf("%s: no section of kind %d", f, k)
+			}
+		}
+		want := strings.Contains("\n"+src, "\n## Sequences\n")
+		if got := c.Section(CRCSequences) != nil; got != want {
+			t.Errorf("%s: a Sequences section %v, the text says %v", f, got, want)
+		}
+		if d := c.Section(CRCDoes); d != nil && len(d.Items) == 0 {
+			t.Errorf("%s: Does has no items", f)
+		}
+		// The base's own reports — ark's bare `*`, counted as never closed — are the card's
+		// content; what this reader adds beyond them must be nothing.
+		if extra := len(c.Unread()) - len(unbalanced(c.ctx)); extra != 0 {
+			t.Errorf("%s: %d unread beyond the base's: %v", f, extra, c.Unread())
+		}
+	}
+	if cards < 36 {
+		t.Fatalf("read %d cards; this repository alone has 36", cards)
+	}
+}
+
+// realCard is one card file of the real corpus, as read.
+type realCard struct{ path, src string }
+
+// realCards is every crc-*.md in this repository's design/, and ark's when it exists.
+func realCards(t *testing.T) []realCard {
+	t.Helper()
 	dirs := []string{filepath.Join("..", "..", "design")}
 	if home, err := os.UserHomeDir(); err == nil {
 		if ark := filepath.Join(home, "work", "ark", "design"); dirExists(ark) {
 			dirs = append(dirs, ark)
 		}
 	}
-	cards := 0
+	var out []realCard
 	for _, dir := range dirs {
 		files, _ := filepath.Glob(filepath.Join(dir, "crc-*.md"))
 		for _, f := range files {
@@ -27,37 +69,10 @@ func TestEveryRealCardRoundTripsAndReadsWhole(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			src := string(b)
-			c := ParseCRC(src)
-			cards++
-			if r, _ := c.Render(); r != src {
-				t.Errorf("%s: does not render byte for byte", f)
-			}
-			if c.Name() == "" {
-				t.Errorf("%s: no name", f)
-			}
-			for _, k := range []CRCKind{CRCKnows, CRCDoes, CRCCollaborators} {
-				if c.Section(k) == nil {
-					t.Errorf("%s: no section of kind %d", f, k)
-				}
-			}
-			want := strings.Contains("\n"+src, "\n## Sequences\n")
-			if got := c.Section(CRCSequences) != nil; got != want {
-				t.Errorf("%s: a Sequences section %v, the text says %v", f, got, want)
-			}
-			if d := c.Section(CRCDoes); d != nil && len(d.Items) == 0 {
-				t.Errorf("%s: Does has no items", f)
-			}
-			// The base's own reports — ark's bare `*`, counted as never closed — are the card's
-			// content; what this reader adds beyond them must be nothing.
-			if extra := len(c.Unread()) - len(unbalanced(c.ctx)); extra != 0 {
-				t.Errorf("%s: %d unread beyond the base's: %v", f, extra, c.Unread())
-			}
+			out = append(out, realCard{f, string(b)})
 		}
 	}
-	if cards < 36 {
-		t.Fatalf("read %d cards; this repository alone has 36", cards)
-	}
+	return out
 }
 
 func dirExists(p string) bool {
@@ -201,4 +216,81 @@ func TestSequencesReadsTheBulletsOwnLine(t *testing.T) {
 	if s := c.Section(CRCSequences); s == nil || s.Items[0].Text != "seq-c.md see also seq-d.md" {
 		t.Errorf("the folded text must still carry both lines: %+v", s)
 	}
+}
+
+// CRC: crc-CRCSdom.md | Test: test-CRCSdom.md | R614
+// A fenced example of a field is content: the add writes the card's own field beneath its
+// name, and the remove gives back the card as it was.
+func TestAFencedExampleOfAFieldIsNeverTheFieldWritten(t *testing.T) {
+	src := "# Store\n\nA store.\n\n## Knows\n- items\n\n```markdown\n# Example\n**Requirements:** R1\n```\n"
+	c := ParseCRC(src)
+	if err := c.AddRef(5); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := c.Render()
+	want := strings.Replace(src, "# Store\n", "# Store\n**Requirements:** R5\n", 1)
+	if got != want {
+		t.Fatalf("after add:\n%s\nwant:\n%s", got, want)
+	}
+	if err := c.RemoveRef(5); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := c.Render(); got != src {
+		t.Fatalf("after remove:\n%s\nwant the card as it was:\n%s", got, src)
+	}
+}
+
+// CRC: crc-CRCSdom.md | Test: test-CRCSdom.md | R614
+// On every real card, adding a ref past the highest equals the same edit made directly on the
+// text: the field line, found by a line scan of its own, replaced by its canonical text.
+func TestARefWrittenOnEveryRealCardCommutesWithTheTextEdit(t *testing.T) {
+	written := 0
+	for _, rc := range realCards(t) {
+		c := ParseCRC(rc.src)
+		f := c.Requirements()
+		if f.Line() == 0 {
+			continue
+		}
+		written++
+		n := slices.Max(append([]int{0}, f.Refs...)) + 1
+		if err := c.AddRef(n); err != nil {
+			t.Fatalf("%s: %v", rc.path, err)
+		}
+		got, _ := c.Render()
+		lines := strings.SplitAfter(rc.src, "\n")
+		i := f.Line() - 1
+		nl := ""
+		if strings.HasSuffix(lines[i], "\n") {
+			nl = "\n"
+		}
+		fields := append([]string{sdom.RequirementText(append(slices.Clone(f.Refs), n))}, f.Others...)
+		lines[i] = "**Requirements:** " + strings.Join(fields, ", ") + nl
+		if want := strings.Join(lines, ""); got != want {
+			t.Errorf("%s: the add differs from the text edit at line %d: got %q", rc.path, f.Line(), strings.SplitAfter(got, "\n")[i])
+		}
+		if !slices.Contains(c.Requirements().Refs, n) {
+			t.Errorf("%s: R%d does not read back", rc.path, n)
+		}
+	}
+	if written < 36 {
+		t.Fatalf("wrote %d cards; this repository alone has 36 with a field", written)
+	}
+}
+
+// CRC: crc-CRCSdom.md | Test: test-CRCSdom.md | R615
+// A field text the reader would read as something else is refused by a panic naming the card.
+func TestAWriteTheReaderCannotReadBackPanics(t *testing.T) {
+	c := ParseCRC(crcFixture)
+	defer func() {
+		r := recover()
+		rb, ok := r.(*ReadBackError)
+		if !ok {
+			t.Fatalf("want a ReadBackError, got %v", r)
+		}
+		if rb.Key != "Widget" || rb.Want != "**Requirements:** R1\n**Requirements:** R2" || rb.Got != "**Requirements:** R1" {
+			t.Fatalf("read-back names %q, want %q, got %q", rb.Key, rb.Want, rb.Got)
+		}
+	}()
+	_ = c.setField("R1\n**Requirements:** R2")
+	t.Fatal("setField returned; want a panic")
 }

@@ -135,11 +135,10 @@
 **Refs:** crc-Update.md, seq-update.md — R533
 **Code:** internal/update/update_test.go
 **Alarm:** 7
-**Fire alarm:** render each ref as a separate list item in `rewriteRequirements` instead of `sdom.RequirementText` — sorted, but no range ever forms, and a card already written `R5-8` is expanded on its next add. Keep `sdom` referenced, or the build fails on the unused import and nothing is learned
-**Inject:** internal/update/update.go:rewriteRequirements
-@alarm-hash: d2948194afccbf7c
-**Pulled:** 2026-10-03 — rang: with each ref listed and no range rendered, `got "…R1, R5, R6, R7, R8…", want "…R1, R5-8…"`; the first attempt replaced the only `sdom` call, broke the build on an unused import and was not counted; restore byte-clean by copy
-
+**Fire alarm:** render each ref as a separate list item in `CRC.editRefs` instead of `sdom.RequirementText` — sorted, but no range ever forms, and a card already written `R5-8` is expanded on its next add. Keep `sdom` referenced, or the build fails on the unused import and nothing is learned
+**Inject:** internal/minispecsdom/crc.go:CRC.editRefs
+@alarm-hash: 6e34926e3d26705b
+**Pulled:** 2026-11-29 — rang, by hand at the new site after #131 moved the rewrite into minispecsdom, after simplification: with each ref rendered alone, got R1, R5, R6, R7, R8 where R1, R5-8 was wanted, adding R6 to R5-8 expanded the range, and the CRCSdom corpus commute test failed beside it; restore byte-clean *Earlier —* 2026-10-03 — rang: with each ref listed and no range rendered, `got "…R1, R5, R6, R7, R8…", want "…R1, R5-8…"`; the first attempt replaced the only `sdom` call, broke the build on an unused import and was not counted; restore byte-clean by copy
 ## Test: add-ref on a card with no Requirements line writes one
 **Purpose:** validates R534 and closes O36 — the line appears beneath the `#` heading; a ref inside a range is already present and nothing is written
 **Input:** a card `# Store` with no Requirements line; add R5. Then a card with `R5-8`; add R6
@@ -147,11 +146,10 @@
 **Refs:** crc-Update.md — R534
 **Code:** internal/update/update_test.go
 **Alarm:** 8
-**Fire alarm:** return without inserting when `rewriteRequirements` finds no Requirements line — the O36 defect: the add reports success and the card is unchanged
-**Inject:** internal/update/update.go:rewriteRequirements
-@alarm-hash: d2948194afccbf7c
-**Pulled:** 2026-10-03 — rang: with no insert when the line is absent, `an add with nowhere to write must make the line (O36)`; restore byte-clean by copy
-
+**Fire alarm:** return without inserting when `CRC.setField` finds no Requirements line — the O36 defect: the add reports success and the card is unchanged
+**Inject:** internal/minispecsdom/crc.go:CRC.setField
+@alarm-hash: 43e6e2b6ad95e187
+**Pulled:** 2026-11-29 — rang, by hand at the new site after #131, after simplification: with no insert when the field is absent, the read-back refused the add, ReadBackError on Store, nothing was written, so the O36 defect now fails loudly rather than silently; the CRCSdom fence test failed beside it; restore byte-clean *Earlier —* 2026-10-03 — rang: with no insert when the line is absent, `an add with nowhere to write must make the line (O36)`; restore byte-clean by copy
 ## Test: remove-ref splits a range, and the last ref takes the line with it
 **Purpose:** validates R535 — removing a member from inside a range splits it; removing the only ref removes the line rather than leaving `**Requirements:**` empty
 **Input:** `**Requirements:** R5-8`, remove R6; a card with only `R5`, remove R5
@@ -159,11 +157,10 @@
 **Refs:** crc-Update.md — R535
 **Code:** internal/update/update_test.go
 **Alarm:** 9
-**Fire alarm:** write the empty field instead of removing the line in `rewriteRequirements` — `**Requirements:**` with nothing after it, which the grammar does not read back
-**Inject:** internal/update/update.go:rewriteRequirements
-@alarm-hash: d2948194afccbf7c
-**Pulled:** 2026-10-03 — rang: with the empty field written instead of the line removed, `got "# Store\n**Requirements:** \n\nA store.\n"`; restore byte-clean by copy
-
+**Fire alarm:** write the empty field instead of removing the line in `CRC.setField` — `**Requirements:**` with nothing after it, which the grammar does not read back
+**Inject:** internal/minispecsdom/crc.go:CRC.setField
+@alarm-hash: 43e6e2b6ad95e187
+**Pulled:** 2026-11-29 — rang, by hand at the new site after #131, after simplification: with the empty field written instead of the line removed, the read-back refused the remove, ReadBackError on Store, nothing was written; the CRCSdom fence test failed beside it; restore byte-clean *Earlier —* 2026-10-03 — rang: with the empty field written instead of the line removed, `got "# Store\n**Requirements:** \n\nA store.\n"`; restore byte-clean by copy
 ## Test: tokens that are not refs survive the rewrite
 **Purpose:** validates R536 — a non-ref token is kept as written after the refs, so validate still reports it
 **Input:** `**Requirements:** R5, TBD, R9`; add R6
@@ -171,11 +168,10 @@
 **Refs:** crc-Update.md — R536
 **Code:** internal/update/update_test.go
 **Alarm:** 10
-**Fire alarm:** drop the leftover tokens in `rewriteRequirements` — `TBD` vanishes, and the one thing validate would have reported is gone with no trace
-**Inject:** internal/update/update.go:rewriteRequirements
-@alarm-hash: d2948194afccbf7c
-**Pulled:** 2026-10-03 — rang: with the tokens dropped, `got "**Requirements:** R5, R6, R9", want "…, TBD"`; restore byte-clean by copy
-
+**Fire alarm:** drop the leftover tokens in `CRC.editRefs` — `TBD` vanishes, and the one thing validate would have reported is gone with no trace
+**Inject:** internal/minispecsdom/crc.go:CRC.editRefs
+@alarm-hash: 6e34926e3d26705b
+**Pulled:** 2026-11-29 — rang, by hand at the new site after #131, after simplification: with the other tokens dropped, got R5, R6, R9 where R5, R6, R9, TBD was wanted; the CRCSdom suite stayed green, no real card carrying a non-ref token; restore byte-clean *Earlier —* 2026-10-03 — rang: with the tokens dropped, `got "**Requirements:** R5, R6, R9", want "…, TBD"`; restore byte-clean by copy
 ## Test: removing a ref the card lacks is an error
 **Purpose:** validates R537 — a remove that finds nothing is refused naming the ref and the card, and the file is untouched
 **Input:** `**Requirements:** R1, R5`; remove R3
@@ -183,11 +179,10 @@
 **Refs:** crc-Update.md — R537
 **Code:** internal/update/update_test.go
 **Alarm:** 11
-**Fire alarm:** let `RemoveRef` succeed when the ref is absent — the old behavior, a silent success that tells the caller something false
-**Inject:** internal/update/update.go:RemoveRef
-@alarm-hash: 757c9cc9ee9a162f
-**Pulled:** 2026-10-03 — rang: with the absence check disabled, `want an error naming R3 and the card, got <nil>`; restore byte-clean by copy
-
+**Fire alarm:** let `CRC.RemoveRef` succeed when the ref is absent — the old behavior, a silent success that tells the caller something false
+**Inject:** internal/minispecsdom/crc.go:CRC.RemoveRef
+@alarm-hash: 3f754948ff434579
+**Pulled:** 2026-11-29 — rang, by hand at the new site after #131, after simplification: with the absence check removed from CRC.RemoveRef, removing R3 from R1, R5 returned nil where an error naming R3 and the card was wanted; restore byte-clean *Earlier —* 2026-10-03 — rang: with the absence check disabled, `want an error naming R3 and the card, got <nil>`; restore byte-clean by copy
 ## Test: an argument that is not a requirement ref is refused
 **Purpose:** validates R533 — `add-ref` takes an `Rn` with n at least 1; anything else is refused and the card is untouched
 **Input:** a card with `R1`; add `5`, `R0`, `Rx`, `O5`

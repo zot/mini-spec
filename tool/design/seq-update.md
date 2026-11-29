@@ -23,12 +23,15 @@ CLI --> User: "Checked D1 in design.md"
 User -> CLI: minispec update add-ref crc-Store.md R5
 CLI -> Update: AddRef(project, "crc-Store.md", "R5")
 
-Update -> Update: rewriteRequirements(path, add 5)
-Update -> Update: find "**Requirements:** R7, R1, R6" (none: insert beneath the # heading)
-Update -> sdom: ParseRequirementList(field) -> {1, 6, 7}, leftover tokens
-Update -> Update: add 5 to the set (already there: no write)
-Update -> sdom: RequirementText({1, 5, 6, 7}) -> "R1, R5-7"
-Update -> os: WriteFile(path, "**Requirements:** R1, R5-7" + leftover tokens)
+Update -> parser: EditFile(path, render)
+parser -> CRCSdom: ParseCRC(src)
+Update -> CRCSdom: AddRef(5)
+CRCSdom -> CRCSdom: Requirements() -> "R7, R1, R6": refs {1, 6, 7}, leftover tokens
+CRCSdom -> sdom: RequirementText({1, 5, 6, 7}) -> "R1, R5-7"
+CRCSdom -> CRCSdom: setField("R1, R5-7" + leftover tokens): replace the field line, or insert beneath the name heading, or remove the line when empty
+CRCSdom -> CRCSdom: parse afresh; the field reads as written and the name is unchanged, or panic ReadBackError
+parser -> parser: render; a ReadBackError is a refusal, an unchanged render is not written
+parser -> os: write the file
 Update --> CLI: success
 
 CLI --> User: "Added R5 to crc-Store.md"

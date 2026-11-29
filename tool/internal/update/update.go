@@ -2,12 +2,11 @@
 package update
 
 import (
+	"errors"
 	"fmt"
-	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -15,7 +14,6 @@ import (
 	"github.com/zot/minispec/internal/parser"
 	"github.com/zot/minispec/internal/project"
 	"github.com/zot/minispec/internal/minispecsdom"
-	"github.com/zot/simple-dom/sdom"
 )
 
 // Update provides atomic modification operations on design files
@@ -77,18 +75,15 @@ func (u *Update) setCheckbox(file, item string, checked bool) (changed bool, err
 	return false, fmt.Errorf("item %q not found in %s", item, file)
 }
 
-// CRC: crc-Update.md | Seq: seq-update.md | R20, R533, R534
-// AddRef adds a requirement reference to a CRC card's Requirements field, rewriting the field
-// in canonical form. A card with no Requirements line gets one.
+// CRC: crc-Update.md | Seq: seq-update.md | R20, R533, R534, R614
+// AddRef adds a requirement reference to a CRC card through the card's own write, which keeps
+// the field in canonical form and gives a card with no Requirements line one.
 func (u *Update) AddRef(crcFile, reqID string) error {
 	n, err := reqNumber(reqID)
 	if err != nil {
 		return err
 	}
-	return rewriteRequirements(u.Project.DesignPath(crcFile), func(refs map[int]bool) error {
-		refs[n] = true
-		return nil
-	})
+	return u.editCRC(crcFile, func(c *minispecsdom.CRC) error { return c.AddRef(n) })
 }
 
 // CRC: crc-Update.md | R21, R533, R535, R537
@@ -99,12 +94,12 @@ func (u *Update) RemoveRef(crcFile, reqID string) error {
 	if err != nil {
 		return err
 	}
-	return rewriteRequirements(u.Project.DesignPath(crcFile), func(refs map[int]bool) error {
-		if !refs[n] {
+	return u.editCRC(crcFile, func(c *minispecsdom.CRC) error {
+		err := c.RemoveRef(n)
+		if errors.Is(err, minispecsdom.ErrNoRef) {
 			return fmt.Errorf("%s is not on %s", reqID, crcFile)
 		}
-		delete(refs, n)
-		return nil
+		return err
 	})
 }
 
@@ -118,69 +113,18 @@ func reqNumber(reqID string) (int, error) {
 	return n, nil
 }
 
-var crcReqLineRe = regexp.MustCompile(`^\*\*Requirements:\*\*\s*(.*)$`)
-
-// reqPrefix is how the rewrite writes the field's label, whatever spacing it was read with.
-const reqPrefix = "**Requirements:** "
-
-// CRC: crc-Update.md | Seq: seq-update.md | R533, R534, R535, R536
-// rewriteRequirements is the one rewrite of a card's Requirements field. The field is read
-// through the requirement-list grammar — refs as a set of numbers, whatever it does not consume
-// as comma tokens — edit changes the set, and the field is written back as the grammar's own
-// canonical text followed by the tokens as written, after the canonical label. No line yet is a
-// line to insert beneath the card's heading; an empty result removes the line, since the grammar
-// has no empty list. A rewrite that changes nothing writes nothing.
-func rewriteRequirements(path string, edit func(refs map[int]bool) error) error {
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	lines := strings.Split(string(content), "\n")
-	at, field := -1, ""
-	for i, line := range lines {
-		if m := crcReqLineRe.FindStringSubmatch(line); m != nil {
-			at, field = i, m[1]
-			break
+// CRC: crc-Update.md | Seq: seq-update.md | R614, R615
+// editCRC reads a card through the sdom CRC card, applies one write, and renders back through
+// the atomic file write: a refusal or a write that does not read back leaves the card
+// untouched, and an unchanged render is not written.
+func (u *Update) editCRC(crcFile string, write func(c *minispecsdom.CRC) error) error {
+	return parser.EditFile(u.Project.DesignPath(crcFile), func(src string) (string, error) {
+		c := minispecsdom.ParseCRC(src)
+		if err := write(c); err != nil {
+			return "", err
 		}
-	}
-	nums, tokens := parser.RequirementsField(strings.TrimSpace(field))
-	refs := map[int]bool{}
-	for _, n := range nums {
-		refs[n] = true
-	}
-	if err := edit(refs); err != nil {
-		return err
-	}
-	fields := tokens
-	if canon := sdom.RequirementText(slices.Collect(maps.Keys(refs))); canon != "" {
-		fields = append([]string{canon}, tokens...)
-	}
-	text := strings.Join(fields, ", ")
-	switch {
-	case at >= 0 && text == "":
-		lines = slices.Delete(lines, at, at+1)
-	case at >= 0:
-		if lines[at] == reqPrefix+text {
-			return nil
-		}
-		lines[at] = reqPrefix + text
-	case text == "":
-		return nil
-	default:
-		lines = slices.Insert(lines, headingEnd(lines), reqPrefix+text)
-	}
-	return os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0644)
-}
-
-// headingEnd is the line after a card's `#` heading, where a Requirements line belongs; a card
-// with no heading takes it first.
-func headingEnd(lines []string) int {
-	for i, line := range lines {
-		if strings.HasPrefix(line, "# ") {
-			return i + 1
-		}
-	}
-	return 0
+		return c.Render()
+	})
 }
 
 // permanentTypes are gap types that are permanent (never resolved); their
