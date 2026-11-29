@@ -35,7 +35,7 @@ Parses mini-spec design file formats into structured data.
 - ParseGaps(path): parse design.md Gaps section -> []Gap (types: S/R/D/C/I/O/A/T)
   - Tn entries always have no checkbox; HasCheckbox=false
   - An entries: prefer no checkbox; legacy `- [ ] An` form still accepted with HasCheckbox=true
-- ParseSeqDoc(path): scan a sequence-diagram file for dotted-number items (allowing lane characters `│ ├ └ ─ |` before the number); group IDs by first segment K; build per-K trees -> SeqDoc
+- ParseSeqDoc(path): scan a sequence-diagram file for dotted-number items (allowing lane characters `│ ├ └ ─ |` before the number); group IDs by first segment K; build per-K trees -> SeqDoc. The old grammar, with no insertion letters: R95 is retired for R617 and R618, which `SeqSdom` implements, and this reader moves onto it in `carves/seq-diagrams.md` Item 2
 
 ## Collaborators
 - os: file reading

@@ -55,6 +55,13 @@ type realCard struct{ path, src string }
 // realCards is every crc-*.md in this repository's design/, and ark's when it exists.
 func realCards(t *testing.T) []realCard {
 	t.Helper()
+	return realFiles(t, "crc-*.md")
+}
+
+// realFiles is every design file matching glob in this repository's design/, and ark's when it
+// exists.
+func realFiles(t *testing.T, glob string) []realCard {
+	t.Helper()
 	dirs := []string{filepath.Join("..", "..", "design")}
 	if home, err := os.UserHomeDir(); err == nil {
 		if ark := filepath.Join(home, "work", "ark", "design"); dirExists(ark) {
@@ -63,7 +70,7 @@ func realCards(t *testing.T) []realCard {
 	}
 	var out []realCard
 	for _, dir := range dirs {
-		files, _ := filepath.Glob(filepath.Join(dir, "crc-*.md"))
+		files, _ := filepath.Glob(filepath.Join(dir, glob))
 		for _, f := range files {
 			b, err := os.ReadFile(f)
 			if err != nil {

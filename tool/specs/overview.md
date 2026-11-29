@@ -80,3 +80,14 @@ The full anchor `file.md#K.x.y` is what's globally unique. A bare
 number is local to its file — `1.4` in seq-foo.md is unrelated to
 `1.4` in seq-bar.md. Within a single file, every dotted ID must
 appear at most once.
+
+A step that belongs between two others takes the earlier one's
+number with a lowercase letter after it — `2.3.2a` between `2.3.2`
+and `2.3.3` — so no existing step is renumbered and no code pinned
+to one is orphaned, and the step is not forced under a parent it
+does not belong to. Any segment may carry its letter (`2.3a.2` is
+the second step beneath an inserted `2.3a`), one letter at most; a
+lettered run may stand without its bare number, which is also how a
+diagram writes alternative branches (`4.1a` healthy path, `4.1b`
+crash path). Where one letter is not enough — between two lettered
+steps, or past `z` — make the step a child, or renumber.

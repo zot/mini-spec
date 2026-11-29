@@ -425,7 +425,9 @@ Reference a numbered step from code with `Seq: seq-foo.md#1.4`. File-only refs (
 
 For this to work, the number must be uniquely findable in the diagram source (avoid prose that starts with dotted numbers at the same indentation). Within a single file, every dotted ID may appear at most once. Append new steps with new numbers; renumbering existing steps orphans the code that pins to them — same discipline as Rn IDs.
 
-The validator checks per-K tree contiguity (under K.x, children must be K.x.1, K.x.2, … with no gaps), K-sequence contiguity within the file (Ks are 1, 2, 3, …), and intra-file ID uniqueness. Unnumbered seq files are silently skipped — numbering is opt-in per file.
+**Insert a step with a letter.** A step that belongs between two others takes the earlier one's number and a lowercase letter — `2.3.2a` between `2.3.2` and `2.3.3` — so nothing is renumbered and the step is not forced under a parent it does not belong to. Any segment may carry its letter (`2.3a.2` is the second step beneath an inserted `2.3a`), one letter at most. A lettered run may stand without its bare number, which is also how to write alternative branches (`4.1a` healthy path, `4.1b` crash path). Where one letter is not enough — between two lettered steps, or past `z` — make the step a child, or renumber.
+
+The validator checks per-K tree contiguity (under K.x, children must be K.x.1, K.x.2, … with no gaps, and the letters after a number a, b, c, … with none), K-sequence contiguity within the file (Ks are 1, 2, 3, …), and intra-file ID uniqueness; a lettered step counts its bare number as present. Unnumbered seq files are silently skipped — numbering is opt-in per file.
 
 **Upon completion**, run `~/.claude/bin/minispec phase design` to verify coverage, then offer Implementation Phase. Do not jump to Gaps.
 

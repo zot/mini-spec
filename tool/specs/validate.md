@@ -81,12 +81,13 @@ Run all validations and report issues.
 - Missing fragments are reported per code file alongside other missing design refs.
 
 ### Sequence Numbering Validation
-- A sequence file is "numbered" if it contains any line whose first non-whitespace, non-lane content is a dotted-number token (`1.`, `1.1`, `1.1.1.`, etc.). Lane characters allowed before the number: `│ ├ └ ─ |` and ASCII tree connectors.
+- A sequence file is "numbered" if it contains any line whose first non-whitespace, non-lane content is a step ID (`1.`, `1.1`, `1.1.1.`, `2.3.2a`, etc.), read by the sequence reader ([seq-schema.md](seq-schema.md)): dot-separated segments, each a number with at most one lowercase letter. Lane characters allowed before the number: `│ ├ └ ─ |` and ASCII tree connectors.
 - For each numbered sequence file, the tool:
   - Groups all dotted IDs by their first segment K (the diagram index).
   - Verifies the set of K values is contiguous starting at 1 (no gap between diagrams).
-  - For each K, verifies the tree of children is contiguous at every level (K.1, K.2, ..., K.N with no holes; under K.x, children must be K.x.1, K.x.2, ...).
+  - For each K, verifies the tree of children is contiguous at every level (K.1, K.2, ..., K.N with no holes; under K.x, children must be K.x.1, K.x.2, ...), and the letters after each number run a, b, c with no holes. A lettered step counts its bare number as present (`4.1a` stands for `4.1`); a number never needs a letter.
   - Verifies every dotted ID appears at most once in the file.
+  - Reports a step whose segment carries two letters or more (`2.3.2aa`) as malformed, naming the two ways out: make it a child, or renumber.
 - Unnumbered sequence files are silently skipped — numbering is opt-in per file.
 - Numbering gaps and duplicates are reported per sequence file.
 

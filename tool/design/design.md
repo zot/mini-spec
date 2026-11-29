@@ -46,6 +46,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] crc-Gaps.md → `internal/minispecsdom/gaps.go`
 - [x] crc-Requirements.md → `internal/minispecsdom/requirements.go`
 - [x] crc-CRCSdom.md → `internal/minispecsdom/crc.go`
+- [x] crc-SeqSdom.md → `internal/minispecsdom/seq.go`
 - [x] crc-Markdown.md → `internal/minispecsdom/mdbase.go`
 - [x] crc-Delimiters.md → `internal/minispecsdom/delimiters.go`
 - [x] crc-Links.md → `internal/query/links.go`
@@ -117,6 +118,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] test-Gaps.md → `internal/minispecsdom/gaps_test.go`
 - [x] test-Requirements.md → `internal/minispecsdom/requirements_test.go`
 - [x] test-CRCSdom.md → `internal/minispecsdom/crc_test.go`
+- [x] test-SeqSdom.md → `internal/minispecsdom/seq_test.go`
 
 ## Documentation
 
@@ -223,3 +225,6 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [ ] O56: `update finished-carve` and `query refs` cannot see a root-relative pointer in a carve: `resolvePointer` resolves a backticked pointer from its own file's directory except in the three trajectory files, so the root carve's `carves/markdown-delimiters.md`, written from the repository root as all its pointers are, resolves to `.carves/carves/markdown-delimiters.md`, comes back empty, and is skipped without being counted. Finishing that carve on 2026-11-29 rewrote three pointers in `DONE.md`, reported `left 0`, and left both of `.carves/priorities.md`'s stale; they were found by a grep and fixed by hand. Repair (Bill, 2026-11-29): resolve a carve's pointer from the repository root and from the file's own folder, both
 - [ ] O57: `query uncovered` prints its requirements in a different order on every run: `Query.Uncovered` in `internal/query/query.go` ranges over the `Coverage` map and appends as it goes, so the list takes Go's randomized map order. Measured 2026-11-29 at `#130`: the installed binary run twice on ark began `R3328, R832` and then `R303, R2760`, the same 331 requirements both times. Nothing is lost, but a byte comparison of the output flaps, which cost a check while measuring `#130` against the regex reader. Repair: sort by requirement number before returning
 - [ ] O58: `update pulled` on an alarm whose `**Inject:**` site has moved keeps the prior pull under `*Earlier —*` as if it were made at the current site, so the history reads as two pulls of one function. Seen 2026-11-29 at #131, re-siting test-Update.md 7 to 11 from `update.go` to `minispecsdom/crc.go`; #129 annotated the same case by hand as a separate `*Pulled at …*` line. The repair: when the earlier pull was fingerprinted at a different site, name that site in the folded history
+- T36: R95 retired by R617 (the step grammar widened with insertion letters; the token shape is R617 and R618)
+- T37: R98 retired by R620 (contiguity now covers insertion letters and lettered runs)
+- T38: R99 retired by R620 (contiguity of the first segment is the same per-parent rule, letters included)

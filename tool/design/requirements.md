@@ -214,11 +214,11 @@
 **Source:** specs/overview.md, specs/validate.md
 
 - **R94:** Traceability parser splits each `Seq:` reference into a filename and an optional `#K.x.y` fragment; file-only references remain valid
-- **R95:** Tool parses numbered items in sequence-diagram files — lines whose first non-whitespace, non-lane content is a dotted-number token (`1.`, `1.1`, `1.1.1.`), allowing the lane characters `│ ├ └ ─ |` and ASCII tree connectors before the number
+- **~~R95:~~** (Retired T36 — see R617) Tool parses numbered items in sequence-diagram files — lines whose first non-whitespace, non-lane content is a dotted-number token (`1.`, `1.1`, `1.1.1.`), allowing the lane characters `│ ├ └ ─ |` and ASCII tree connectors before the number
 - **R96:** Sequence-doc parser groups dotted IDs by their first segment K (diagram index) and exposes a `Has(id)` lookup, the set of K values present, and the tree under each K
 - **R97:** Validate resolves each `Seq:` fragment against the parsed sequence file and reports unresolved fragments per code file
-- **R98:** Validate checks per-K tree contiguity in every numbered sequence file: at each tree level under K, children must be 1..N with no holes
-- **R99:** Validate checks K-sequence contiguity within each numbered sequence file: the set of K values present must be contiguous starting at 1
+- **~~R98:~~** (Retired T37 — see R620) Validate checks per-K tree contiguity in every numbered sequence file: at each tree level under K, children must be 1..N with no holes
+- **~~R99:~~** (Retired T38 — see R620) Validate checks K-sequence contiguity within each numbered sequence file: the set of K values present must be contiguous starting at 1
 - **R100:** Validate checks intra-file dotted-ID uniqueness: every dotted ID appears at most once per sequence file
 - **R101:** Unnumbered sequence files (no dotted items found) are silently skipped by sequence-numbering validation — numbering is opt-in per file
 
@@ -939,3 +939,13 @@
 - **R614:** `AddRef` and `RemoveRef` rewrite the field the reader reads, the first `**Requirements:**` line outside a code group, in the canonical form of R533 to R536; a card with no field gets one beneath its name heading, an empty list removes the line, and no other byte of the card changes
 - **R615:** After `AddRef` or `RemoveRef` the card is parsed afresh, and the field must read as the text just written with the name unchanged; a write that does not read back panics with a `ReadBackError`, which `update` refuses with nothing written
 
+## Feature: Sequence diagram schema
+**Source:** specs/seq-schema.md
+- **R616:** `ParseSeq` parses a sequence file with the markdown base and owns its DOM; rendering the parse reproduces the file byte for byte, over the real sequence files of this repository and ark as well as fixtures
+- **R617:** A step is a line whose first content, after whitespace and the lane and tree characters, is a step ID followed by whitespace or the end of the line, whether the line sits in a fenced diagram or in a prose step list
+- **R618:** A step ID is dot-separated segments, each a number with at most one lowercase letter after it; an ID of one segment needs its trailing dot; a segment with two letters or more makes the line malformed, not a step, and `Malformed()` names it
+- **R619:** Step IDs order segment by segment, each segment by its number and then its letter, a segment with no letter first
+- **R620:** Numbering contiguity is per parent, the file being the parent of the first segment: the numbers run from 1 with no gap and the letters after each number run from a with no gap; a lettered step counts its bare number as present, and a number never needs a letter
+- **R621:** A duplicate is a step ID on more than one line, lettered or not; `Steps()` keeps every occurrence, while `Has` and the contiguity check read each ID once
+- **R622:** `Steps()` is a lazy view over the one base parse, in line order; each step carries its ID as written without a trailing dot, its line, the span of its ID text, and whether it sits in a fence
+- **R623:** Unread is any group the base parse left open, with its line; prose, headings and drawing are content and never unread

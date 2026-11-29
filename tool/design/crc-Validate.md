@@ -28,7 +28,7 @@ Runs structural validations and reports findings.
 - SourceFixInstructions(): crank-handle block appended to validate output when Source diagnostics fire — the canonical format when values are malformed or suspicious, the three legitimate repairs (rename / merge / delete-and-retire) when a Source path is missing. Both sit under one `fix instructions:` header, and each half is emitted only when its own diagnostic fired
 - ValidateCRCSequences(): check files in CRC Sequences sections exist
 - ValidateSeqAnchors(): for each code file's Seq refs with a Fragment, parse the referenced sequence file and verify the fragment resolves to a known dotted ID
-- ValidateSeqNumbering(): for each numbered sequence file, check per-K tree contiguity (children at every level start at 1 with no gaps), K-sequence contiguity (Ks are 1..N), and intra-file ID uniqueness; unnumbered files are skipped
+- ValidateSeqNumbering(): for each numbered sequence file, check per-K tree contiguity (children at every level start at 1 with no gaps), K-sequence contiguity (Ks are 1..N), and intra-file ID uniqueness; unnumbered files are skipped. Still through the old reader: R98 and R99 are retired for R620, which `SeqSdom` implements, and the check moves onto it in `carves/seq-diagrams.md` Item 2
 - checkReaderAgreement(): the second opinion over the gaps section, requirements.md and every
   test design — an independent line scan against the reader's entries, IDs for the first two
   and entry counts for the third, findings listed first, consecutive IDs collapsed to ranges;
