@@ -534,6 +534,13 @@ report ends with what it read, every file it could not read and why, and a line 
 other local branches and worktrees, which **it does not search**: a reference there is out of
 its reach, and the line says so rather than letting the answer look complete.
 
+**UI layouts are asked about the same way** (`carves/ui-layouts.md` Item 3): `ui-x.md#2` names
+layout `2` and every element beneath it, `ui-x.md#2.4` one element and its children, through the
+same grammar ([ui-schema.md](ui-schema.md)). Code is read through the harvest's `UI:` fields as
+sequences are through `Seq:`, and markdown for the bare token `ui-<name>.md#<id>` and
+`manifest-ui<name>.md#<id>`; a callout inside the layout file itself is a reference too, listed
+with the form `callout`.
+
 **`query refs` is a different question**: the inventory of links and `doc.md#key` pointers in
 markdown. This query reads code as well, matches step IDs by segment, and reads bare citations.
 

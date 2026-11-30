@@ -976,6 +976,9 @@
 - **R657:** A callout is `←`, `◁` or `◀` followed by a step ID on a fenced line of a UI file; it names that step and is never a step itself, and one naming no step in the file is dangling
 - **R658:** `validate` reports, for every UI file, its numbering gaps, duplicates, malformed IDs, unheaded elements and dangling callouts on one line per file, reading each file once
 - **R662:** `validate` reports a `UI:` reference to a file not in `design/` as a missing design ref, and a fragment the file's UI reader does not hold as a missing UI anchor per code file, reading each UI file once per run, the same parse the UI numbering check reads
+- **R663:** `query seq-refs` answers for a UI file as for a sequence file, by segment: code through the harvest's `UI:` fields, markdown for the bare tokens `ui-<name>.md#<id>` and `manifest-ui<name>.md#<id>`, and the UI file's own callouts as references of the form `callout`
+- **R664:** `update renumber` reads a UI file through the UI reader, so only its layout headings and prose elements are spliced and no drawing byte moves for a step
+- **R665:** `update renumber` rewrites each callout in a UI file that names a moving element through the same map, listing it with the references as the form `callout`, unpadded; a callout rewrite that changes its drawing line's width is listed with the width changes not absorbed
 
 ## Feature: design.md schema
 **Source:** specs/design-schema.md

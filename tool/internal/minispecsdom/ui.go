@@ -1,6 +1,7 @@
 package minispecsdom
 
 import (
+	"path"
 	"regexp"
 	"strings"
 )
@@ -24,7 +25,12 @@ type UI struct {
 type Callout struct {
 	ID   string
 	line int
+
+	start, end int // the ID's bytes, for a renumber's rewrite (R665)
 }
+
+// CRC: crc-UISdom.md | R665
+func (c Callout) Span() (start, end int) { return c.start, c.end }
 
 // CRC: crc-UISdom.md | R657
 func (c Callout) Line() int { return c.line }
@@ -57,8 +63,9 @@ func (u *UI) Callouts() []Callout {
 	off := 0
 	for _, l := range strings.SplitAfter(u.src, "\n") {
 		for _, m := range calloutRe.FindAllStringSubmatchIndex(l, -1) {
-			if u.inCode(off + m[2]) {
-				out = append(out, Callout{ID: l[m[2]:m[3]], line: u.doc.Line(off + m[2])})
+			start, end := off+m[2], off+m[3]
+			if u.inCode(start) {
+				out = append(out, Callout{ID: l[m[2]:m[3]], line: u.doc.Line(start), start: start, end: end})
 			}
 		}
 		off += len(l)
@@ -77,3 +84,11 @@ func (u *UI) Dangling() []Callout {
 	}
 	return out
 }
+
+// uiFileRe is a UI layout file's name.
+var uiFileRe = regexp.MustCompile(`^(?:ui-[A-Za-z0-9_-]+|manifest-ui[A-Za-z0-9_-]*)\.md$`)
+
+// CRC: crc-UISdom.md | R663, R664
+// IsUIFile reports whether a path names a UI layout file, `ui-*.md` or `manifest-ui*.md`, which
+// the UI reader reads rather than the sequence reader.
+func IsUIFile(name string) bool { return uiFileRe.MatchString(path.Base(name)) }

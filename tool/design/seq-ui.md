@@ -1,5 +1,5 @@
 # Sequence: reading a UI layout's numbers
-**Requirements:** R653, R654, R655, R656, R657, R658, R662
+**Requirements:** R653, R654, R655, R656, R657, R658, R662, R663, R664, R665
 
 1. `ParseUI(src)`: the sequence reader in UI mode
    1.1. Parse with the markdown base
@@ -18,3 +18,10 @@
 6. `validate`, every harvested comment's `UI:` item
    6.1. The file is not in `design/` → a missing design ref
    6.2. A fragment the file's UI reader (5's parse) does not hold → a missing UI anchor
+7. `query seq-refs ui-x.md#2`: as for a sequence file, by segment
+   7.1. Code: each harvested comment's `UI:` items
+   7.2. Markdown: each bare `ui-<name>.md#<id>` or `manifest-ui<name>.md#<id>` token
+   7.3. The UI file's own callouts → references of the form `callout`
+8. `update renumber ui-x.md --open 2.3`: as for a sequence file, through `ParseUI`
+   8.1. Citations spliced first, then each callout naming a moving element (`calloutMoves`)
+   8.2. Then the headings and prose elements, read back in UI mode

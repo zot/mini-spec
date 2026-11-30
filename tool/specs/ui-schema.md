@@ -53,5 +53,7 @@ Code cites a layout or an element with the traceability comment's `UI:` field â€
 `// CRC: crc-ChipBar.md | UI: ui-ark-search.md#2.4 | R42` ([traceability-comment.md](traceability-comment.md)).
 `validate` checks that every cited file exists in `design/` and that every fragment is a step this
 reader holds, reading each UI file once per run, the same parse its numbering check reads
-([validate.md](validate.md)).
+([validate.md](validate.md)). `query seq-refs` finds every reference to a layout or element, and
+`update renumber` renumbers a UI file, rewriting its callouts with it ([queries.md](queries.md),
+[updates.md](updates.md)).
 

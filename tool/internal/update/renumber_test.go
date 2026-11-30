@@ -166,3 +166,41 @@ func TestTheReportListsEveryWidthChangeAndADryRunWritesNothing(t *testing.T) {
 		t.Errorf("seq-y.md = %q", got)
 	}
 }
+
+const uiRenumberFixture = "# UI: a\n\n### 1. A\n\n```\n┌────────────┐\n│ 1.2 total  │ ← 1.2\n└────────────┘\n```\n\n1.1 one\n1.2 two\n1.3 three\n"
+
+// CRC: crc-Renumber.md | Test: test-Renumber.md | R664
+// A UI layout renumbers its prose and leaves its drawing alone; a citation of it moves too.
+func TestAUILayoutRenumbersItsProseAndLeavesItsDrawingAlone(t *testing.T) {
+	u, root := renumberRoot(t, map[string]string{"design/ui-a.md": uiRenumberFixture, "specs/b.md": "see ui-a.md#1.2\n"})
+	if _, err := u.Renumber(root, "ui-a.md", "", "1.2", false); err != nil {
+		t.Fatal(err)
+	}
+	got := readFile(t, filepath.Join(root, "design/ui-a.md"))
+	if !strings.Contains(got, "│ 1.2 total  │") || !strings.Contains(got, "1.1 one\n1.3 two\n1.4 three\n") {
+		t.Errorf("ui-a.md:\n%s", got)
+	}
+	if readFile(t, filepath.Join(root, "specs/b.md")) != "see ui-a.md#1.3\n" {
+		t.Errorf("specs/b.md = %q", readFile(t, filepath.Join(root, "specs/b.md")))
+	}
+}
+
+// CRC: crc-Renumber.md | Test: test-Renumber.md | R665
+// A callout moves with its element and is reported with the references.
+func TestACalloutMovesWithItsElement(t *testing.T) {
+	u, root := renumberRoot(t, map[string]string{"design/ui-a.md": uiRenumberFixture})
+	rep, err := u.Renumber(root, "ui-a.md", "", "1.2", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := readFile(t, filepath.Join(root, "design/ui-a.md"))
+	if !strings.Contains(got, "│ ← 1.3\n") {
+		t.Errorf("the callout did not move:\n%s", got)
+	}
+	if d := minispecsdom.ParseUI(got).Dangling(); len(d) > 0 {
+		t.Errorf("dangling after the renumber: %v", d)
+	}
+	if !slices.ContainsFunc(rep.Rewritten, func(m CitationMove) bool { return m.Form == "callout" && m.New == "ui-a.md#1.3" }) {
+		t.Errorf("rewritten %v lacks the callout", rep.Rewritten)
+	}
+}

@@ -140,3 +140,42 @@ func TestEveryCitationCarriesTheOffsetWhereItStands(t *testing.T) {
 		}
 	}
 }
+
+// CRC: crc-Query.md | Test: test-Query.md | R663
+// References to a UI layout element are found in every form: a code UI: item, a markdown token
+// and the layout's own callout.
+func TestReferencesToAUILayoutElementAreFoundInEveryForm(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not on PATH")
+	}
+	root := t.TempDir()
+	files := map[string]string{
+		"design/ui-a.md": "# UI: a\n\n### 1. A\n\n```\n│ box │ ← 1.2\n```\n\n1.1 one\n1.2 two\n",
+		"x.go":           "package x\n\n// CRC: crc-A.md | UI: ui-a.md#1.2 | R1\nfunc F() {}\n",
+		"specs/a.md":     "See ui-a.md#1.2 and manifest-ui.md#1.\n",
+	}
+	for name, body := range files {
+		os.MkdirAll(filepath.Join(root, filepath.Dir(name)), 0o755)
+		os.WriteFile(filepath.Join(root, name), []byte(body), 0o644)
+	}
+	for _, args := range [][]string{{"init", "-q"}, {"add", "."}} {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = root
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	rep, err := New(&project.Project{RootPath: root, DesignDir: filepath.Join(root, "design")}).SeqRefs(root, []string{"ui-a.md#1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, r := range rep.Asked[0].Refs {
+		got = append(got, r.Form+" "+r.File+" "+r.Text)
+	}
+	slices.Sort(got)
+	want := []string{"callout design/ui-a.md ui-a.md#1.2", "code x.go ui-a.md#1.2", "markdown specs/a.md ui-a.md#1.2"}
+	if !slices.Equal(got, want) {
+		t.Errorf("references %q, want %q", got, want)
+	}
+}

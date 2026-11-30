@@ -1,5 +1,5 @@
 # Renumber
-**Requirements:** R635, R636, R637, R638, R639, R640
+**Requirements:** R635-640, R664, R665
 
 Renumbers the steps of one sequence diagram from a map of subtree roots and moves every reference
 with them, in one all-or-nothing write. The splice is the sequence reader's; this card plans which
@@ -12,6 +12,7 @@ files change, refuses what is unsafe, and reports.
 - the citations kept as history and those not found, the branch citations, the width changes
 
 ## Does
+- a UI file (`ui-*.md`, `manifest-ui*.md`) is read through `ParseUI`, so only its headings and prose elements are spliced (R664); `calloutMoves` rewrites each callout naming a moving element through the same map, listed with the references as `callout`, its line's width change listed unabsorbed (R665)
 - `Renumber(root, designDir, file, roots, dryRun)`: resolves the file in the design directory
   first, then as a path; `Moves` checks the roots before anything else (R635)
 - classifies each citation of the file within a moving root: history in the done file or a carve

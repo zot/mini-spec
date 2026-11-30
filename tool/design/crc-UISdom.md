@@ -1,5 +1,5 @@
 # UISdom
-**Requirements:** R653-657
+**Requirements:** R653-657, R665
 
 The UI layout schema: the sequence reader's step grammar in UI mode, so a layout's number is read
 from its heading, an element is a prose ID of two segments or more, and nothing inside a drawing is
@@ -7,7 +7,7 @@ a step; plus the callouts that point from a drawing into the list.
 
 ## Knows
 - the sequence reader over the file, in UI mode (`Seq` with its `ui` switch)
-- the callouts once derived: each one's ID and line
+- the callouts: each one's ID, line, and the span of its ID, so a renumber can rewrite it (R665)
 
 ## Does
 - `ParseUI(src)`: the sequence reader in UI mode over the one base parse (R653)

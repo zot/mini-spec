@@ -1,5 +1,5 @@
 # Query
-**Requirements:** R10-17, R79, R102, R185-187, R189, R191-193, R198-204, R317-322, R326, R502-507, R518, R519, R531, R538, R539, R549, R600, R602, R627-629, R636, R648, R649
+**Requirements:** R10-17, R79, R102, R185-187, R189, R191-193, R198-204, R317-322, R326, R502-507, R518, R519, R531, R538, R539, R549, R600, R602, R627-629, R636, R648, R649, R663
 
 Read-only operations that query parsed design data.
 
@@ -11,6 +11,7 @@ Read-only operations that query parsed design data.
 - gaps: parsed gaps
 
 ## Does
+- UI layouts in SeqRefs and SeqCitations: the citation grammar reads `ui-<name>.md#<id>` and `manifest-ui<name>.md#<id>` beside `seq-…`, code through the harvest's `UI:` fields as well as `Seq:`, and each UI file's callouts listed as references of the form `callout` (R663)
 - SeqRefs(repoRoot, asked): every reference to each asked step and the steps within it, by segment (`selectSeqRefs`). Code is every file git tracks that a language table reads, markdown left to the document half: the harvest's `Seq:` fields (`codeSeqRefs`), and every citation in a comment's text as written that no `Seq:` field on its line holds, named as not read where it falls within a step asked about. Markdown is the bare citations in every owned document, fenced or not (`docSeqRefs`). A file it cannot read is named, never an abort; and it names the other local branches and worktrees it does not search (R627-629)
 - SeqCitations(repoRoot) / SeqCitationsIn(file, text): every citation in the population SeqRefs reads, each with its file, line, byte offset and text — the comments' interiors of the code files, each owned document whole — for a verb that must rewrite them where they stand (R636)
 - FingerprintReport(found, history): each hash's answer — unknown, unchanged, changed since (the

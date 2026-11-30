@@ -158,8 +158,8 @@
 **Alarm:** 13
 **Fire alarm:** take only each comment's first `Seq:` ref. Red: `seq-add.md` is missing.
 **Inject:** internal/query/seqrefs.go:codeSeqRefs
-@alarm-hash: 0f4fe4e03fe95b58
-**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with only each comment first Seq ref taken, seq-add.md was missing; restore byte-clean
+@alarm-hash: aae5a30e934b6cbf
+**Pulled:** 2026-11-30 — rang, by hand at #141, re-pulled because #141 changed codeSeqRefs (it reads UI fields too): with only each comment's first Seq ref taken, seq-add.md was missing; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #134: with only each comment first Seq ref taken, seq-add.md was missing; restore byte-clean
 
 ## Test: an unread citation is named only within the steps asked
 **Purpose:** R628
@@ -196,3 +196,15 @@
 **Inject:** internal/query/query.go:Query.Design
 @alarm-hash: 78e461ad1635e2e1
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #137: with design.md read afresh on every call, the same query answered 2 gaps after the rewrite, want 1; restore byte-clean
+
+## Test: references to a UI layout element are found in every form
+**Purpose:** R663
+**Input:** a fixture repository: `design/ui-a.md` numbering `### 1. A`, `1.1`, `1.2`, with a callout `← 1.2` in its drawing; a Go file whose comment cites `UI: ui-a.md#1.2`; a spec citing `ui-a.md#1.2` and `manifest-ui.md#1` in prose; asked `ui-a.md#1`
+**Expected:** three references under `ui-a.md#1` — the code `UI:` item, the markdown token and the callout, its form `callout` — and none to `manifest-ui.md`
+**Refs:** crc-Query.md
+**Code:** internal/query/seqrefs_test.go
+**Alarm:** 17
+**Fire alarm:** leave the citation grammar reading `seq-` files only. Red: the markdown token `ui-a.md#1.2` is not found.
+**Inject:** internal/query/seqrefs.go:seqCitationRe
+@alarm-hash: 804b2a5792c1093c
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #141: with the citation grammar reading seq- files only, the markdown token ui-a.md#1.2 was not found; restore byte-clean

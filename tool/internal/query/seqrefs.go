@@ -4,6 +4,7 @@ package query
 import (
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -14,9 +15,10 @@ import (
 	"github.com/zot/minispec/internal/project"
 )
 
-// seqCitationRe is a markdown citation of a sequence step: an optional path, the file, and an
-// optional `#` fragment, not glued to a word on either side; docSeqRefs checks the side after. R628
-var seqCitationRe = regexp.MustCompile(`(?:^|[^A-Za-z0-9_-])((?:[A-Za-z0-9_.-]+/)*(seq-[A-Za-z0-9_-]+\.md)(?:#([0-9][0-9a-z.]*))?)`)
+// seqCitationRe is a markdown citation of a sequence step or a UI layout element (R663): an
+// optional path, the file, and an optional `#` fragment, not glued to a word on either side;
+// docSeqRefs checks the side after. R628
+var seqCitationRe = regexp.MustCompile(`(?:^|[^A-Za-z0-9_-])((?:[A-Za-z0-9_.-]+/)*((?:seq-[A-Za-z0-9_-]+|ui-[A-Za-z0-9_-]+|manifest-ui[A-Za-z0-9_-]*)\.md)(?:#([0-9][0-9a-z.]*))?)`)
 
 // SeqRef is one reference to a sequence step: where it stands, its form, and the text as written.
 type SeqRef struct {
@@ -82,8 +84,9 @@ func codeSeqRefs(files []parser.FileHarvest) (refs, unread []SeqRef) {
 	for _, fh := range files {
 		seqAt := map[int][]string{}
 		for _, c := range fh.Comments {
-			seqAt[c.Line] = append(seqAt[c.Line], c.Seq...)
-			for _, ref := range c.Seq {
+			cited := slices.Concat(c.Seq, c.UI) // R663
+			seqAt[c.Line] = append(seqAt[c.Line], cited...)
+			for _, ref := range cited {
 				refs = append(refs, SeqRef{File: fh.Path, Line: c.Line, Form: "code", Text: ref})
 			}
 		}
@@ -128,6 +131,22 @@ func docSeqRefs(doc, text string) []SeqRef {
 			refs = append(refs, SeqRef{File: doc, Line: i + 1, Form: "markdown", Text: strings.TrimSuffix(line[m[2]:m[3]], "."), Offset: off + m[2]})
 		}
 		off += len(line) + 1
+	}
+	return refs
+}
+
+// CRC: crc-Query.md | R663
+// calloutRefs is every callout in a UI layout file, each a reference to an element of that file,
+// written as a citation of it: a renumber or a question about the element must see them.
+func calloutRefs(doc, text string) []SeqRef {
+	if !minispecsdom.IsUIFile(doc) {
+		return nil
+	}
+	base := path.Base(doc)
+	var refs []SeqRef
+	for _, c := range minispecsdom.ParseUI(text).Callouts() {
+		start, _ := c.Span()
+		refs = append(refs, SeqRef{File: doc, Line: c.Line(), Form: "callout", Text: base + "#" + c.ID, Offset: start})
 	}
 	return refs
 }
@@ -205,6 +224,7 @@ func (q *Query) SeqRefs(repoRoot string, asked []string) (*SeqRefsReport, error)
 	refs, unreadCites := codeSeqRefs(pop.code)
 	for _, d := range pop.docs {
 		refs = append(refs, docSeqRefs(d.path, d.text)...)
+		refs = append(refs, calloutRefs(d.path, d.text)...)
 	}
 	rep.Asked = selectSeqRefs(asked, refs)
 	rep.Unread = append(rep.Unread, unreadWithin(asked, unreadCites)...)

@@ -31,6 +31,7 @@ type CitationMove struct {
 	Line int    `json:"line"`
 	Old  string `json:"old"`
 	New  string `json:"new,omitempty"`
+	Form string `json:"form,omitempty"` // "callout" for a UI file's own callout (R665)
 
 	offset int
 }
@@ -114,7 +115,7 @@ func (u *Update) Renumber(root, file, mapText, open string, dryRun bool) (*Renum
 	rep := &RenumberReport{File: rel, DryRun: dryRun}
 
 	// step 2.2, 2.3 — the roots, checked against the file
-	seq := minispecsdom.ParseSeq(string(b))
+	seq := readSteps(rel, string(b))
 	var roots []minispecsdom.StepRename
 	if open != "" {
 		roots, err = seq.OpenMap(open)
@@ -179,7 +180,10 @@ func (u *Update) Renumber(root, file, mapText, open string, dryRun bool) (*Renum
 			if err != nil || f != rel {
 				return out, err
 			}
-			s := minispecsdom.ParseSeq(out)
+			if out, err = calloutMoves(rep, rel, out, roots); err != nil {
+				return "", err
+			}
+			s := readSteps(rel, out)
 			changes, err := s.Renumber(roots)
 			if err != nil {
 				return "", err
@@ -279,6 +283,69 @@ func branchCitations(root, base string, roots []minispecsdom.StepRename) ([]Bran
 			if _, _, ok := citesMoving(r.Text, base, roots); ok {
 				out = append(out, BranchCitation{Where: a.Where, File: a.File, Line: a.Line, Text: r.Text})
 			}
+		}
+	}
+	return out, nil
+}
+
+// CRC: crc-Renumber.md | R664
+// readSteps reads a file's steps: a UI layout through the UI reader, so no drawing line is a
+// step, and a sequence diagram through the sequence reader.
+func readSteps(rel, src string) *minispecsdom.Seq {
+	if minispecsdom.IsUIFile(rel) {
+		return minispecsdom.ParseUI(src).Seq
+	}
+	return minispecsdom.ParseSeq(src)
+}
+
+// CRC: crc-Renumber.md | R665
+// calloutMoves rewrites each callout in a UI file that names a moving element, from the end
+// backward, and lists it with the references; a callout whose rewrite changes its line's width
+// is listed with the width changes not absorbed, since a callout is never padded. The rewritten
+// callouts are read back against the map.
+func calloutMoves(rep *RenumberReport, rel, src string, roots []minispecsdom.StepRename) (string, error) {
+	if !minispecsdom.IsUIFile(rel) {
+		return src, nil
+	}
+	type move struct {
+		c  minispecsdom.Callout
+		to string
+	}
+	var moves []move
+	var want []string
+	for _, c := range minispecsdom.ParseUI(src).Callouts() {
+		to, moved := minispecsdom.MapStepID(c.ID, roots)
+		want = append(want, to)
+		if moved {
+			moves = append(moves, move{c, to})
+		}
+	}
+	if len(moves) == 0 {
+		return src, nil
+	}
+	out := src
+	for i := len(moves) - 1; i >= 0; i-- {
+		start, end := moves[i].c.Span()
+		out = out[:start] + moves[i].to + out[end:]
+	}
+	var got []string
+	for _, c := range minispecsdom.ParseUI(out).Callouts() {
+		got = append(got, c.ID)
+	}
+	if !slices.Equal(got, want) {
+		return "", fmt.Errorf("%s: the callouts did not read back as rewritten; nothing was written", rel)
+	}
+	base := path.Base(rel)
+	oldLines, newLines := strings.Split(src, "\n"), strings.Split(out, "\n")
+	for _, m := range moves {
+		line := m.c.Line()
+		rep.Rewritten = append(rep.Rewritten, CitationMove{
+			File: rel, Line: line, Old: base + "#" + m.c.ID, New: base + "#" + m.to, Form: "callout",
+		})
+		if len(m.to) != len(m.c.ID) {
+			rep.Unabsorbed = append(rep.Unabsorbed, minispecsdom.WidthChange{
+				Line: line, Old: oldLines[line-1], New: newLines[line-1], InFence: true,
+			})
 		}
 	}
 	return out, nil

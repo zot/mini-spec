@@ -485,6 +485,15 @@ leaves longer than 150 characters; what was read and what could not be; and, und
 branch and worktree citations that would refuse. Resolves at the repository root; the sequence file
 is found in the design directory first, then as a path.
 
+**A UI layout renumbers the same way** (`carves/ui-layouts.md` Item 3): `update renumber
+ui-x.md --open 2.3` reads the file through the UI reader ([ui-schema.md](ui-schema.md)), so only
+its layout headings and prose elements are spliced — a drawing's lines are never steps, and no
+drawing byte moves for a step. **Its callouts move with their elements**: a callout naming a moving
+element is rewritten through the same map and listed with the references, form `callout`; its line
+is not padded, since a callout sits beside the drawing's edge, and a callout whose rewrite changes
+the drawing line's width is listed with the width changes not absorbed. Citations of a UI file
+(`UI:` fields and bare `ui-<name>.md#<id>` tokens) move as a sequence file's do.
+
 ## minispec update repair-links [file...]
 
 Repairs the links a carve's move broke, in both directions. When `trajectory-tool.md` moved
