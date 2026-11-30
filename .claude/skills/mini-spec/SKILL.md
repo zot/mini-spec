@@ -436,7 +436,7 @@ prose beneath the drawing, never inside it: `### 2. Chip Bar`, then `2.1 [+ save
 `2.2 each chip loads its filters`, as a list or a bulleted list (`- 2.3 x removes the chip`). Only IDs
 of two segments or more are elements, so an ordinary `1.` list stays prose. A number inside a drawing
 is a label, not a step; to tie the drawing to the list, put the element's number in a callout beside
-it (`← 2.3`). The grammar is the sequence steps' — contiguity per layout, insertion letters, one
+it (`← 2.3`), or several numbers when the line holds several elements (`← 2.1, 2.2, 2.3`). The grammar is the sequence steps' — contiguity per layout, insertion letters, one
 letter per segment — and `validate` also reports an element under no numbered heading and a callout
 naming no element.
 

@@ -7,9 +7,13 @@ import (
 )
 
 // CRC: crc-UISdom.md | R657
-// calloutRe is a callout: an arrow, then the step ID it points at, ended by a space, punctuation
-// or the line's end.
-var calloutRe = regexp.MustCompile(`[←◁◀][ \t]*(\d+[a-z]?(?:\.\d+[a-z]?)*)(?:[\s.,;:)]|$)`)
+// calloutRe is a callout: an arrow, then the step ID it points at or a comma-separated list of
+// them, ended by a space, punctuation or the line's end.
+var calloutRe = regexp.MustCompile(`[←◁◀][ \t]*(\d+[a-z]?(?:\.\d+[a-z]?)*(?:[ \t]*,[ \t]*\d+[a-z]?(?:\.\d+[a-z]?)*)*)(?:[\s.,;:)]|$)`)
+
+// CRC: crc-UISdom.md | R669
+// calloutIDRe is one ID inside a callout's list.
+var calloutIDRe = regexp.MustCompile(`\d+[a-z]?(?:\.\d+[a-z]?)*`)
 
 // CRC: crc-UISdom.md | Seq: seq-ui.md | R653
 //
@@ -56,16 +60,22 @@ func (u *UI) Unheaded() []Step {
 	return out
 }
 
-// CRC: crc-UISdom.md | Seq: seq-ui.md#4 | R657
-// Callouts is every callout on a fenced line, in line order.
+// CRC: crc-UISdom.md | Seq: seq-ui.md#4 | R657, R669
+// Callouts is every callout on a fenced line, in line order, each ID of a list its own.
 func (u *UI) Callouts() []Callout {
 	var out []Callout
 	off := 0
 	for _, l := range strings.SplitAfter(u.src, "\n") {
 		for _, m := range calloutRe.FindAllStringSubmatchIndex(l, -1) {
-			start, end := off+m[2], off+m[3]
-			if u.inCode(start) {
-				out = append(out, Callout{ID: l[m[2]:m[3]], line: u.doc.Line(start), start: start, end: end})
+			base := off + m[2]
+			if !u.inCode(base) {
+				continue
+			}
+			// R669 — an arrow may carry a list, and each ID in it is a callout of its own.
+			list := l[m[2]:m[3]]
+			for _, id := range calloutIDRe.FindAllStringIndex(list, -1) {
+				start, end := base+id[0], base+id[1]
+				out = append(out, Callout{ID: list[id[0]:id[1]], line: u.doc.Line(start), start: start, end: end})
 			}
 		}
 		off += len(l)

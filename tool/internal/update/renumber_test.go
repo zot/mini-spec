@@ -204,3 +204,16 @@ func TestACalloutMovesWithItsElement(t *testing.T) {
 		t.Errorf("rewritten %v lacks the callout", rep.Rewritten)
 	}
 }
+
+// CRC: crc-Renumber.md | Test: test-UISdom.md | R669, R665
+// A renumber moves every ID of a callout list.
+func TestARenumberMovesEveryIDOfACalloutList(t *testing.T) {
+	src := "# UI: chips\n\n### 2. Chip Bar\n\n```\n[+ save] | [a x] [...]      ← 2.1, 2.2, 2.3, 2.4\n```\n\n2.1 save\n2.2 load\n2.3 remove\n2.4 overflow\n"
+	u, root := renumberRoot(t, map[string]string{"design/ui-c.md": src})
+	if _, err := u.Renumber(root, "ui-c.md", "", "2.2", false); err != nil {
+		t.Fatal(err)
+	}
+	if got := readFile(t, filepath.Join(root, "design/ui-c.md")); !strings.Contains(got, "← 2.1, 2.3, 2.4, 2.5\n") {
+		t.Errorf("the list did not move whole:\n%s", got)
+	}
+}

@@ -36,3 +36,15 @@
 **Inject:** internal/minispecsdom/ui.go:UI.Dangling
 @alarm-hash: d78d4a91b7bf3c80
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #139: with a callout resolved by its layout number alone, 1.9 resolved through layout 1 and nothing was dangling; restore byte-clean
+
+## Test: a callout list is read whole
+**Purpose:** R669
+**Input:** a fixture after ark's chip bar: `### 2. Chip Bar`, a drawing line ending `← 2.1, 2.2, 2.3, 2.4`, elements `2.1` to `2.4`; the same with the list's `2.4` written `2.9`; and `update renumber`'s splice of `--open 2.2` over the first
+**Expected:** four callouts, `2.1` to `2.4`, each with its own span; in the second, `2.9` dangling and the other three not; after the renumber the list reads `← 2.1, 2.3, 2.4, 2.5`
+**Refs:** crc-UISdom.md
+**Code:** internal/minispecsdom/ui_test.go, internal/update/renumber_test.go
+**Alarm:** 4
+**Fire alarm:** read only the first ID after the arrow, as the reader did. Red: three callouts are missing and `2.9` is not dangling — ark's four unchecked IDs.
+**Inject:** internal/minispecsdom/ui.go:UI.Callouts
+@alarm-hash: 56d02221914cb132
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #144: with only the first ID after the arrow read, the chip bar list gave one callout, 2.9 was not dangling, and the renumber left the list as written; restore byte-clean

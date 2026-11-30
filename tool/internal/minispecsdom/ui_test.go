@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -104,5 +105,31 @@ func TestACalloutNamingNoStepIsDangling(t *testing.T) {
 	}
 	if !slices.Equal(dangling, []string{"1.9"}) {
 		t.Errorf("dangling %v, want [1.9]", dangling)
+	}
+}
+
+const calloutListFixture = "# UI: chips\n\n### 2. Chip Bar\n\n```\n[+ save] | [a x] [...]      ← 2.1, 2.2, 2.3, 2.4\n```\n\n2.1 save\n2.2 load\n2.3 remove\n2.4 overflow\n"
+
+// CRC: crc-UISdom.md | Test: test-UISdom.md | R669
+// A callout list is read whole: every ID is a callout with its own span, and each is checked.
+func TestACalloutListIsReadWhole(t *testing.T) {
+	u := ParseUI(calloutListFixture)
+	var got []string
+	for _, c := range u.Callouts() {
+		start, end := c.Span()
+		got = append(got, c.ID)
+		if calloutListFixture[start:end] != c.ID {
+			t.Errorf("callout %s spans %q", c.ID, calloutListFixture[start:end])
+		}
+	}
+	if want := []string{"2.1", "2.2", "2.3", "2.4"}; !slices.Equal(got, want) {
+		t.Errorf("callouts %v, want %v", got, want)
+	}
+	var dangling []string
+	for _, c := range ParseUI(strings.Replace(calloutListFixture, "2.3, 2.4", "2.3, 2.9", 1)).Dangling() {
+		dangling = append(dangling, c.ID)
+	}
+	if !slices.Equal(dangling, []string{"2.9"}) {
+		t.Errorf("dangling %v, want [2.9]", dangling)
 	}
 }

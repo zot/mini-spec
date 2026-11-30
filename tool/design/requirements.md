@@ -982,6 +982,7 @@
 - **R663:** `query seq-refs` answers for a UI file as for a sequence file, by segment: code through the harvest's `UI:` fields, markdown for the bare tokens `ui-<name>.md#<id>` and `manifest-ui<name>.md#<id>`, and the UI file's own callouts as references of the form `callout`
 - **R664:** `update renumber` reads a UI file through the UI reader, so only its layout headings and prose elements are spliced and no drawing byte moves for a step
 - **R665:** `update renumber` rewrites each callout in a UI file that names a moving element through the same map, listing it with the references as the form `callout`, unpadded; a callout rewrite that changes its drawing line's width is listed with the width changes not absorbed
+- **R669:** A callout's arrow may carry a comma-separated list of step IDs (`← 2.1, 2.2, 2.3`); each ID in it is a callout of its own, with its own span, checked for dangling, listed by `query seq-refs` and moved by `update renumber`
 
 ## Feature: design.md schema
 **Source:** specs/design-schema.md

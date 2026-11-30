@@ -38,7 +38,9 @@ headings (`### 1. GlobalAudioControl`), cleanly.
 **A drawing is never numbered.** A number inside a fence is a label — a mock-up's question, a
 storyboard's caption (6 such lines measured) — not a step. **A callout may point into the list**: in
 a fenced line, `←`, `◁` or `◀` followed by a step ID (`← 2.3 res`) is a callout naming that element,
-a reference and never a step.
+a reference and never a step. **The arrow may carry a comma-separated list** (`← 2.1, 2.2, 2.3, 2.4`),
+since a drawing line often holds several elements; each ID in it is a callout of its own (Bill,
+2026-11-30, after ark's chip bar wrote one and the reader checked only its first ID).
 
 **The checks are the sequence reader's, and two of the UI's own.** Duplicates, per-parent contiguity
 (the layouts from `1.`, the elements under each from `.1`), insertion letters and malformed IDs read

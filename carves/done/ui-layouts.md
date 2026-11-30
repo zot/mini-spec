@@ -1,6 +1,6 @@
 # Carve: UI layouts as numbered design documents that code can cite
 
-The sub-carve for [sdom.md](sdom.md) Item 4.6: a UI layout (`design/ui-*.md`, `manifest-ui.md`) is
+The sub-carve for [sdom.md](../sdom.md) Item 4.6: a UI layout (`design/ui-*.md`, `manifest-ui.md`) is
 an ASCII drawing and prose, and the tool reads it for one thing only — that design.md's Artifacts
 lists it (R40). Nothing can point at an element of a layout: when ark's chip bar changes, nothing
 says which TypeScript or HTML implements its `[...]` overflow. Bill (2026-11-30): with the layouts
@@ -8,7 +8,7 @@ in `design/ui-*` files, "they could be numbered items that HTML and TypeScript f
 with traceability comments" — the consumer that earned sequence diagrams their reader.
 
 **Provenance.** Reached 2026-11-30 as the sdom carve's next open part, after 4.5 finished
-([design-md.md](done/design-md.md)). First measured as unearned: no reader misread these files and
+([design-md.md](design-md.md)). First measured as unearned: no reader misread these files and
 nothing consumed one. Bill's message about ark's `specs/ark-search.md` — two layouts, `OR Group
 Model` and `Chip Bar`, each a drawing and a bullet list of what its elements do — named the consumer.
 Measured that day:
@@ -48,7 +48,8 @@ Measured that day:
 - [x] ~~**Item 1 — the numbered UI layout: format, skill text and reader.**~~ **LANDED (2026-11-30 — `#139`.)**
 - [x] ~~**Item 2 — the `UI:` traceability field, and `validate` checks it resolves.**~~ **LANDED (2026-11-30 — `#140`.)**
 - [x] ~~**Item 3 — `query seq-refs` and `update renumber` reach UI layouts.**~~ **LANDED (2026-11-30 — `#141`.)**
-- [ ] **Item 4 — ark's request: its search layouts move into a numbered `design/ui-*` file.** **OPEN (not queued.)**
+- [x] ~~**Item 4 — ark's request: its search layouts move into a numbered `design/ui-*` file.**~~ **LANDED (2026-11-30 — ark's answer, and `#144` for what it found.)**
+- [x] ~~**Item 5 — a callout list is read whole: every ID after the arrow is checked, counted and moved.**~~ **LANDED (2026-11-30 — `#144`.)**
 
 ## Decisions
 
@@ -84,6 +85,13 @@ and dot (`### 2. Chip Bar`), an element is a line outside fences whose ID has tw
 (`2.1`, `- 2.4`), and a single-segment list stays prose. That rule reports nothing in today's 44
 files; the reader found the one file it reads steps in — HollowWorld's `manifest-ui.md` already
 numbers its three global components in their headings, cleanly.
+
+**DECIDED (Bill, 2026-11-30): a callout list is read whole.** Found by Item 4's check, in ark's
+answer (`ark/requests/RESP-ui-layouts-numbered.md`): ark's drawings hold several elements on one line,
+so it wrote `← 1.2, 1.3` and `← 2.1, 2.2, 2.3, 2.4`, and the reader took the first ID and dropped the
+rest without a word — four of ark's seven callout IDs unchecked, and `← 2.1, 2.2, 2.3, 2.9` passed.
+Reproduced the same day on ark's file. A callout is an arrow followed by one or more comma-separated
+IDs; each is checked for dangling, counted by `query seq-refs`, and moved by `update renumber`.
 
 ## Item 1
 
@@ -121,3 +129,25 @@ and the check that the tool reads ark's result cleanly.
 *Sent 2026-11-30* as `requests/ui-layouts-numbered.md` (Bill's word), after `make install` put the
 `493258c` build in `~/.claude/bin/minispec` (checksums matched). The part stays open until ark
 answers and the tool reads its numbered file cleanly.
+
+*Answered 2026-11-30* (`ark/requests/RESP-ui-layouts-numbered.md`): both layouts moved into
+`design/ui-ark-search.md`, seven `UI:` citations in `ark-search-element.ts`, and a missing requirement
+found by numbering (R4050, the overflow `[...]`). `validate` reported nothing, and ark's injections
+showed the reader looking — except at callout lists, which is Item 5. The file round-trips here and
+reads its nine steps cleanly; it closes this part once Item 5 lands.
+
+*Closed 2026-11-30*, once `#144` landed: with a build of that tree, ark's `minispec validate` names
+nothing in `design/ui-ark-search.md` — no `ui layout numbering`, no `missing ui anchors`, no dangling
+callout — and its report is byte-identical to the installed build's, whose failures are ark's own
+(markdown delimiters in `crc-BibleChunker.md` and `crc-CLI.md`). The reader finds all seven callout IDs,
+and `2.9` written into the chip bar's list is reported. Ark's answer, that callout lists are read
+whole, waits on an install and Bill's go.
+
+## Item 5
+
+The callout grammar reads a comma-separated list after the arrow (`← 2.1, 2.2, 2.3, 2.4`): every ID
+is a callout with its own span, so `Dangling()` checks each, `query seq-refs` lists each as a
+`callout` reference, and `update renumber` rewrites each through the map. Measured against ark's
+`design/ui-ark-search.md`: the reader finds all seven callout IDs, and `← 2.1, 2.2, 2.3, 2.9` reports
+`2.9` dangling. Item 4 closes when this lands and ark's file reads clean; the answer to ark says so.
+

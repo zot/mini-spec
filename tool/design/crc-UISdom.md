@@ -1,5 +1,5 @@
 # UISdom
-**Requirements:** R653-657, R665
+**Requirements:** R653-657, R665, R669
 
 The UI layout schema: the sequence reader's step grammar in UI mode, so a layout's number is read
 from its heading, an element is a prose ID of two segments or more, and nothing inside a drawing is
@@ -17,8 +17,9 @@ a step; plus the callouts that point from a drawing into the list.
 - `Steps`, `Has`, `Duplicates`, `NumberingGaps`, `Malformed`, `Unread`: the sequence views, over
   the layouts and elements (R656)
 - `Unheaded()`: elements whose first segment no layout heading carries (R656)
-- `Callouts()` / `Dangling()`: on fenced lines, `←`, `◁` or `◀` followed by a step ID; dangling
-  when the file has no such step (R657)
+- `Callouts()` / `Dangling()`: on fenced lines, `←`, `◁` or `◀` followed by a step ID or a
+  comma-separated list of them, each ID a callout with its own span; dangling when the file has no
+  such step (R657, R669)
 
 ## Constraints
 - **One grammar**: the step ID, its order and its contiguity are the sequence reader's; UI mode
