@@ -1,5 +1,5 @@
 # Validate
-**Requirements:** R3, R24-31, R40-43, R63-66, R68-70, R72, R76, R78, R84-86, R88, R90-93, R97, R100, R101, R179, R183, R184, R188, R327, R516, R557, R566, R573, R577, R578, R580, R620, R624, R625, R649, R650, R658, R662
+**Requirements:** R3, R24-31, R40-43, R63-66, R68-70, R72, R76, R78, R84-86, R88, R90-93, R97, R100, R101, R179, R183, R184, R188, R327, R516, R557, R566, R573, R577, R578, R580, R620, R624, R625, R649, R650, R658, R662, R668
 
 Runs structural validations and reports findings.
 
@@ -9,6 +9,7 @@ Runs structural validations and reports findings.
 - issues: deduplicated list of problems, bucketed by category
 
 ## Does
+- the bare top-level step report: every sequence file's `BareSteps()` with line and fix, through the run's one parse of the file (R668)
 - the UI anchor check: every `UI:` item's file exists in `design/`, and its fragment is a step of the file's UI reader, read once per run through the same cache the UI numbering check uses (R662)
 - validateUINumbering(): every `ui-*.md` and `manifest-ui*.md` read once through `parser.ParseUIDoc`; its gaps, duplicates, malformed IDs, unheaded elements and dangling callouts on one line per file (R658)
 - Run(): execute all validations, return ValidationResult. With `Wants` set, the code harvest runs only when a wanted category is one it computes (`harvestCategories`) and the alarm census only when `VoidedAlarms` is wanted; the markdown stages always run (R577)

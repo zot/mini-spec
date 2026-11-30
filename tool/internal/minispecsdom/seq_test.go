@@ -1,6 +1,7 @@
 package minispecsdom
 
 import (
+	"fmt"
 	"regexp"
 	"slices"
 	"strings"
@@ -329,4 +330,21 @@ func TestEveryRealSequenceFileRenumbersAndReadsItselfBack(t *testing.T) {
 		files++
 	}
 	t.Logf("%d real sequence files renumbered and reversed", files)
+}
+
+// CRC: crc-SeqSdom.md | Test: test-SeqSdom.md | R667
+// A bare top-level step is named, and drawing that opens with a number is not.
+func TestABareTopLevelStepIsNamedAndDrawingIsNot(t *testing.T) {
+	src := "# S\n\n```\n3 |--POST /search/related----->|\n4\n|--POST--->|\n| 200 OK [{...}] |\n│ 1 rotated label\n250  // a comment\n```\n\n3 people came\n"
+	s := ParseSeq(src)
+	var got []string
+	for _, st := range s.BareSteps() {
+		got = append(got, fmt.Sprintf("%s@%d", st.ID, st.Line()))
+	}
+	if want := []string{"3@4", "4@5"}; !slices.Equal(got, want) {
+		t.Errorf("bare steps %v, want %v", got, want)
+	}
+	if len(s.Steps()) > 0 {
+		t.Errorf("a bare integer read as a step: %v", s.Steps())
+	}
 }

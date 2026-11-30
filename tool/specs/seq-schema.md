@@ -17,6 +17,7 @@ func (s *Seq) Has(id string) bool        // a step with that ID is in the file
 func (s *Seq) Duplicates() []string      // IDs on more than one line, in ID order
 func (s *Seq) NumberingGaps() []string   // IDs contiguity requires that are absent, in ID order
 func (s *Seq) Malformed() []Step      // steps a segment of which carries two letters or more
+func (s *Seq) BareSteps() []Step      // fenced lines that are a top-level step written without its dot
 func (s *Seq) Unread() []Unread
 
 type Step struct {
@@ -64,7 +65,18 @@ two letters or more is **malformed**: the line is not a step, and the reader nam
 
 **A step is beneath another when the other's segments begin it**, segment for segment: `2.3.2a.1` is beneath `2.3` and `2.3.2a`; `2.30` is beneath neither `2.3` nor anything but `2.30`'s own parents, and `2.3a`, inserted after `2.3`, is beside it, not beneath it. A step is within itself. `StepWithin(id, root)` is that test, the one the reference query uses.
 
-**Contiguity is per parent.** Under any parent — the file for the first segment — the numbers run
+**A bare top-level step is reported where it stands** (Bill, 2026-11-30, ark's request
+`minispec-seq-top-level-step-dot`). A fenced line whose first content, after the lane and tree
+characters, is a bare integer — alone on the line (`3`), or followed by whitespace and an arrow
+character `-`, `─`, `<`, `>`, `=` or `|` (`3 |--POST…`) — is a step written without its dot. It is not
+read as a step, since the dot rule keeps prose and drawing from being misread, but it is named in
+`BareSteps()` with its line, so `validate` reports it at the diagram with the fix (`3.`) instead of
+leaving it to a code anchor's missing target. A bare integer anywhere else in a drawing — a status code
+(`200 OK`), a table's offset column — is drawing: measured 2026-11-30 over every project's sequence
+files, a wider rule flagged 16 such lines, this one none.
+
+**Contiguity is per parent.** Under any parent — the file for the first segment, **across every
+fenced block in it**, so a second block continues the first's numbering — the numbers run
 `1, 2, 3` without a gap, and the letters after a number run `a, b, c` without one. A lettered run
 stands without its bare number: `4.1a` counts as `4.1` present, which is how a diagram writes
 alternative branches as well as inserted steps. A number never needs a letter after it. The gaps

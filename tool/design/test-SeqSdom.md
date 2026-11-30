@@ -134,3 +134,15 @@
 **Inject:** internal/minispecsdom/seq.go:Seq.Renumber
 @alarm-hash: 922f7e6704a11f0a
 **Pulled:** 2026-11-30 — rang, by hand at #139, re-pulled because #139 changed Seq.Renumber's read-back to parse in its own mode: with the last moved step's splice skipped, the read-back panicked naming the wanted and the found IDs; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #135: with the last moved step's splice skipped, the read-back panicked with a ReadBackError naming the wanted and the found IDs; restore byte-clean
+
+## Test: a bare top-level step is named, and drawing is not
+**Purpose:** R667
+**Input:** a fixture after ark's report: a fence holding `3 |--POST /search/related----->|`, `4` alone above `|--POST--->|`, `| 200 OK [{...}] |`, `│ 1 rotated label`, and `250  // a comment`; and a prose line `3 people came`
+**Expected:** bare steps at the `3 |--POST` and `4` lines, neither read as a step; nothing for the status code, the box label, the offset column or the prose line
+**Refs:** crc-SeqSdom.md
+**Code:** internal/minispecsdom/seq_test.go
+**Alarm:** 12
+**Fire alarm:** name any fenced line that opens with a bare integer. Red: `250  // a comment` is reported, the drawing the narrow rule exists to leave alone — 16 such lines measured across the projects on 2026-11-30.
+**Inject:** internal/minispecsdom/seq.go:Seq.BareSteps
+@alarm-hash: 5fb65d90767be951
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #143: with any fenced line opening with a bare integer named, the status code 200, the box label 1 and the offset 250 were reported beside 3 and 4; restore byte-clean

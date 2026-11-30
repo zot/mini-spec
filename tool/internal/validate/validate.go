@@ -40,6 +40,7 @@ type ValidationResult struct {
 	SeqDuplicateIDs       map[string][]string // seq filename -> []duplicated dotted id (R100)
 	SeqMalformedIDs       map[string][]string // seq filename -> []step id with a doubled letter (R624)
 	UINumbering           map[string][]string // UI filename -> [] finding, by kind (R658)
+	SeqBareSteps          map[string][]string // seq filename -> [] bare top-level step with its fix (R668)
 	CheckboxedPermanent   []string            // gap IDs
 	DuplicateGapIDs       []string            // gap IDs
 	OrphanCRCNoReqField   []string            // crc filenames
@@ -160,6 +161,7 @@ func (v *Validate) Run() (*ValidationResult, error) {
 		SeqDuplicateIDs:     make(map[string][]string),
 		SeqMalformedIDs:     make(map[string][]string),
 		UINumbering:         make(map[string][]string),
+		SeqBareSteps:        make(map[string][]string),
 	}
 
 	clock := newStageClock(v.Timing)
@@ -379,6 +381,9 @@ func (v *Validate) validateSeqNumbering(result *ValidationResult) {
 		name := filepath.Base(path)
 		if len(doc.Malformed) > 0 {
 			result.SeqMalformedIDs[name] = append(result.SeqMalformedIDs[name], doc.Malformed...)
+		}
+		for _, st := range doc.BareSteps() { // R668
+			result.SeqBareSteps[name] = append(result.SeqBareSteps[name], fmt.Sprintf("line %d: %s (write %s.)", st.Line(), st.ID, st.ID))
 		}
 		if !doc.Numbered() {
 			continue
@@ -756,6 +761,7 @@ func (r *ValidationResult) HasIssues() bool {
 		len(r.SeqDuplicateIDs) > 0 ||
 		len(r.SeqMalformedIDs) > 0 ||
 		len(r.UINumbering) > 0 ||
+		len(r.SeqBareSteps) > 0 ||
 		len(r.CheckboxedPermanent) > 0 ||
 		len(r.DuplicateGapIDs) > 0 ||
 		len(r.OrphanCRCNoReqField) > 0 ||
@@ -836,6 +842,9 @@ func (r *ValidationResult) FormatText() string {
 	}
 	if len(r.SeqMalformedIDs) > 0 { // R624
 		fmt.Fprintf(&sb, "  seq malformed IDs (one letter per segment; make the step a child, or renumber): %s\n", formatFileMap(r.SeqMalformedIDs, joinComma))
+	}
+	if len(r.SeqBareSteps) > 0 { // R668
+		fmt.Fprintf(&sb, "  seq bare top-level steps (a single segment needs its dot): %s\n", formatFileMap(r.SeqBareSteps, joinComma))
 	}
 	if len(r.UINumbering) > 0 { // R658
 		fmt.Fprintf(&sb, "  ui layout numbering: %s\n", formatFileMap(r.UINumbering, joinComma))

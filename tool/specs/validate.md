@@ -89,6 +89,11 @@ Run all validations and report issues.
 - Each UI file is read once per run, however many `UI:` references cite it, and the anchor check
   and the UI numbering check read the same parse.
 
+### Bare Top-Level Steps
+- A fenced line in a sequence file that is a bare integer alone, or one followed by an arrow, is a
+  top-level step written without its dot ([seq-schema.md](seq-schema.md)); each is reported per file
+  with its line and the fix (`3.`), on a `seq bare top-level steps` line.
+
 ### Sequence Numbering Validation
 - A sequence file is "numbered" if it contains any line whose first non-whitespace, non-lane content is a step ID (`1.`, `1.1`, `1.1.1.`, `2.3.2a`, etc.), read by the sequence reader ([seq-schema.md](seq-schema.md)): dot-separated segments, each a number with at most one lowercase letter. Lane characters allowed before the number: `│ ├ └ ─ |` and ASCII tree connectors.
 - For each numbered sequence file, the tool:

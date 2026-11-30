@@ -128,8 +128,8 @@ output carries the "2 code file(s) were not read" note
 **Fire alarm:** stop appending the harvest's unread entries to `UnreadCode`, and confirm the test
 sees an empty list and no note
 **Inject:** internal/validate/validate.go:Validate.Run
-@alarm-hash: 4f4ac705a98c4669
-**Pulled:** 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed Validate.Run (the UI anchor loop): with the harvest's unread entries not appended, UnreadCode lacked x.zig and a.go:2; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand at #139, re-pulled because #139 changed Validate.Run (it calls validateUINumbering): with the harvest's unread entries not appended, UnreadCode lacked x.zig and a.go:2; restore byte-clean *Earlier —* 2026-11-29 — rang, by hand after #133 changed Validate.Run, whose anchor check now reads sequence files through seqDoc: with the harvest unread entries no longer appended, UnreadCode was empty where x.zig and a.go:2 were wanted, and the scoped-run test failed beside it; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#113` added stage timing to `Run` the same afternoon as the last pull, a change the census cannot date: with the unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#111` wrapped the harvest block it sits in, a same-day change the census cannot date: with the unread entries no longer appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore byte-clean *Earlier —* 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.Run`: with the harvest's unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore clean *Earlier —* 2026-09-29 — rang on all three assertions; restore byte-clean
+@alarm-hash: 75ca4af765cc7567
+**Pulled:** 2026-11-30 — rang, by hand after #143 committed, re-pulled because #143 added SeqBareSteps to Validate.Run's result: with the harvest's unread entries not appended, UnreadCode lacked x.zig and a.go:2; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed Validate.Run (the UI anchor loop): with the harvest's unread entries not appended, UnreadCode lacked x.zig and a.go:2; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand at #139, re-pulled because #139 changed Validate.Run (it calls validateUINumbering): with the harvest's unread entries not appended, UnreadCode lacked x.zig and a.go:2; restore byte-clean *Earlier —* 2026-11-29 — rang, by hand after #133 changed Validate.Run, whose anchor check now reads sequence files through seqDoc: with the harvest unread entries no longer appended, UnreadCode was empty where x.zig and a.go:2 were wanted, and the scoped-run test failed beside it; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#113` added stage timing to `Run` the same afternoon as the last pull, a change the census cannot date: with the unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#111` wrapped the harvest block it sits in, a same-day change the census cannot date: with the unread entries no longer appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore byte-clean *Earlier —* 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.Run`: with the harvest's unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore clean *Earlier —* 2026-09-29 — rang on all three assertions; restore byte-clean
 **Refs:** seq-validate.md — R516
 
 ## Test: a refused delimiter in specs/ is an issue, listed first
@@ -177,8 +177,8 @@ sees an empty list and no note
 **Alarm:** 8
 **Fire alarm:** drop the census's `skipped` line — the stage then says nothing when a phase skips it. Red: `census is not reported skipped under a scoped run`.
 **Inject:** internal/validate/validate.go:Validate.Run
-@alarm-hash: 4f4ac705a98c4669
-**Pulled:** 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed Validate.Run: with the census's skipped line dropped, census was not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand at #139, re-pulled because #139 changed Validate.Run: with the census's skipped line dropped, census is not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-11-29 — rang, by hand after #133 changed Validate.Run, whose anchor check now reads sequence files through seqDoc: with the census skipped line dropped, census is not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#113`: with the census's `skipped` line dropped, `census is not reported skipped under a scoped run`; restore byte-clean
+@alarm-hash: 75ca4af765cc7567
+**Pulled:** 2026-11-30 — rang, by hand after #143 committed, re-pulled because #143 added SeqBareSteps to Validate.Run's result: with the census's skipped line dropped, census was not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed Validate.Run: with the census's skipped line dropped, census was not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand at #139, re-pulled because #139 changed Validate.Run: with the census's skipped line dropped, census is not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-11-29 — rang, by hand after #133 changed Validate.Run, whose anchor check now reads sequence files through seqDoc: with the census skipped line dropped, census is not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#113`: with the census's `skipped` line dropped, `census is not reported skipped under a scoped run`; restore byte-clean
 
 ## Test: lettered steps count for contiguity
 **Purpose:** R620
@@ -201,8 +201,8 @@ sees an empty list and no note
 **Alarm:** 10
 **Fire alarm:** report malformed IDs only after the numbered check, so a file with no steps is skipped first. Red: `seq-bad.md` is missing from the report.
 **Inject:** internal/validate/validate.go:Validate.validateSeqNumbering
-@alarm-hash: 28eb65dccba700bb
-**Pulled:** 2026-11-29 — rang, by hand after simplification at #133: with malformed IDs reported only after the numbered check, seq-bad.md, which has no step at all, was missing from the report; restore byte-clean
+@alarm-hash: faeb83c650e5be71
+**Pulled:** 2026-11-30 — rang, by hand at #143, re-pulled because validateSeqNumbering now reports bare steps: with malformed IDs reported only after the numbered check, seq-bad.md was missing; restore byte-clean *Earlier —* 2026-11-29 — rang, by hand after simplification at #133: with malformed IDs reported only after the numbered check, seq-bad.md, which has no step at all, was missing from the report; restore byte-clean
 
 ## Test: a run parses each sequence file once
 **Purpose:** R625
@@ -249,5 +249,17 @@ sees an empty list and no note
 **Alarm:** 14
 **Fire alarm:** check that a `UI:` file exists but never its fragment. Red: `ui-a.md#1.9` is not reported.
 **Inject:** internal/validate/validate.go:Validate.Run
-@alarm-hash: 4f4ac705a98c4669
-**Pulled:** 2026-11-30 — rang, by hand after simplification at #140: with the UI file checked but never its fragment, ui-a.md#1.9 was not reported; restore byte-clean
+@alarm-hash: 75ca4af765cc7567
+**Pulled:** 2026-11-30 — rang, by hand after #143 committed, re-pulled because #143 added SeqBareSteps to Validate.Run's result: with the UI file checked but never its fragment, ui-a.md#1.9 was not reported; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #140: with the UI file checked but never its fragment, ui-a.md#1.9 was not reported; restore byte-clean
+
+## Test: bare top-level steps are reported with their fix
+**Purpose:** R668
+**Input:** a design directory whose `seq-a.md` holds a fenced `3 |--POST--->|` at line 6
+**Expected:** a `seq bare top-level steps` finding for `seq-a.md` naming line 6 and the fix `3.`
+**Refs:** crc-Validate.md
+**Code:** internal/validate/ui_test.go
+**Alarm:** 15
+**Fire alarm:** leave the bare steps out of the report. Red: `seq-a.md` is not named, and the step is again found only by a code anchor's missing target.
+**Inject:** internal/validate/validate.go:Validate.validateSeqNumbering
+@alarm-hash: faeb83c650e5be71
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #143: with the bare steps left out of the report, seq-a.md was not named; restore byte-clean

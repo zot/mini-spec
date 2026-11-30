@@ -56,3 +56,15 @@ func TestAUIAnchorThatDoesNotResolveIsReported(t *testing.T) {
 		t.Errorf("missing design refs %v, want ui-none.md alone of the UI items", got)
 	}
 }
+
+// CRC: crc-Validate.md | Test: test-Validate.md | R668
+// Bare top-level steps are reported with their line and fix.
+func TestBareTopLevelStepsAreReportedWithTheirFix(t *testing.T) {
+	dir := designDir(t, map[string]string{"seq-a.md": "# S\n\n```\n1. one\n1.1 two\n3 |--POST--->|\n```\n"})
+	v := &Validate{Project: &project.Project{RootPath: dir, DesignDir: dir}}
+	result := &ValidationResult{SeqBareSteps: map[string][]string{}, SeqMalformedIDs: map[string][]string{}, SeqNumberingGaps: map[string][]string{}, SeqDuplicateIDs: map[string][]string{}}
+	v.validateSeqNumbering(result)
+	if got, want := result.SeqBareSteps["seq-a.md"], []string{"line 6: 3 (write 3.)"}; !slices.Equal(got, want) {
+		t.Errorf("bare steps %v, want %v", got, want)
+	}
+}

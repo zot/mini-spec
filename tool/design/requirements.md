@@ -967,6 +967,8 @@
 - **R632:** `OpenMap(step)` maps that step and every later sibling under its parent up by one, by number when the step has no letter and by letter when it has one; a letter past `z` is refused
 - **R633:** `Renumber(roots)` splices each moved step's new ID into the span the reader recorded and changes no other byte but padding: a widened ID takes columns from the spaces after it and its trailing dot when at least one space remains, otherwise, inside a fence only, from the spaces before it; a narrowed ID gives them back as spaces after it unless it ends its line
 - **R634:** After `Renumber` the render is parsed afresh and must hold every step at its new ID in the same line order with no malformed line the source lacked, or the write panics with a `ReadBackError`; it returns each line whose width the splice changed or traded, with its old and new text, whether the trade absorbed it, and whether it sits in a fence
+- **R667:** In a sequence file, a fenced line whose first content, after the lane and tree characters, is a bare integer alone on the line or followed by whitespace and an arrow character (`-`, `─`, `<`, `>`, `=`, `|`) is a bare top-level step: not a step, named in `BareSteps()` with its line; a bare integer anywhere else in a drawing is drawing
+- **R668:** `validate` reports every sequence file's bare top-level steps with their lines and the fix (`3.`), on a `seq bare top-level steps` line, reading the file's one parse
 
 ## Feature: UI layout schema
 **Source:** specs/ui-schema.md

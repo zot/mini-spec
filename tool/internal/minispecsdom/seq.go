@@ -19,6 +19,9 @@ var (
 	// uiHeadingRe is a UI layout's heading: its `#` marks, then a single-segment ID read loosely
 	// and its dot. R654
 	uiHeadingRe = regexp.MustCompile(`^#{1,6}[ \t]+(\d+[a-z]*)\.(?:\s|$)`)
+	// bareStepRe is a top-level step written without its dot: a bare integer alone, or followed
+	// by whitespace and an arrow character. R667
+	bareStepRe = regexp.MustCompile(`^(\d+)(?:\s*$|\s+[-─<>=|])`)
 	// stepIDRe is a step ID read strictly, as a map entry must be written: no dot after it.
 	stepIDRe = regexp.MustCompile(`^\d+[a-z]?(?:\.\d+[a-z]?)*$`)
 )
@@ -538,4 +541,29 @@ func (s *Seq) Renumber(roots []StepRename) ([]WidthChange, error) {
 	}
 	*s = *fresh
 	return changes, nil
+}
+
+// CRC: crc-SeqSdom.md | R667
+// BareSteps is every fenced line of a sequence diagram that is a top-level step written without
+// its dot — a bare integer alone on the line, or before an arrow — in line order. It is never a
+// step; it is named so validate can report it where it stands. A bare integer anywhere else in a
+// drawing is drawing, and a UI file has no such report.
+func (s *Seq) BareSteps() []Step {
+	if s.ui {
+		return nil
+	}
+	var out []Step
+	off := 0
+	for _, l := range strings.SplitAfter(s.src, "\n") {
+		text := strings.TrimRight(l, "\n")
+		lead := len(seqLeadRe.FindString(text))
+		if m := bareStepRe.FindStringSubmatchIndex(text[lead:]); m != nil {
+			start, end := off+lead+m[2], off+lead+m[3]
+			if s.inCode(start) {
+				out = append(out, Step{ID: s.src[start:end], InFence: true, line: s.doc.Line(start), start: start, end: end})
+			}
+		}
+		off += len(l)
+	}
+	return out
 }

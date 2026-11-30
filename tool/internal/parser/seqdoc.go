@@ -33,6 +33,12 @@ func (d *SeqDoc) Has(id string) bool {
 	return ok
 }
 
+// CRC: crc-Parser.md | R667
+// BareSteps is every fenced top-level step written without its dot.
+func (d *SeqDoc) BareSteps() []minispecsdom.Step {
+	return d.seq.BareSteps()
+}
+
 // NumberingGaps returns the ids contiguity requires that are absent, in id order. R620
 func (d *SeqDoc) NumberingGaps() []string {
 	return d.seq.NumberingGaps()
