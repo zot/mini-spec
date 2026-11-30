@@ -47,6 +47,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] crc-Requirements.md → `internal/minispecsdom/requirements.go`
 - [x] crc-CRCSdom.md → `internal/minispecsdom/crc.go`
 - [x] crc-SeqSdom.md → `internal/minispecsdom/seq.go`
+- [x] crc-DesignSdom.md → `internal/minispecsdom/design.go`
 - [x] crc-Renumber.md → `internal/update/renumber.go`
 - [x] crc-Markdown.md → `internal/minispecsdom/mdbase.go`
 - [x] crc-Delimiters.md → `internal/minispecsdom/delimiters.go`
@@ -70,6 +71,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [ ] seq-alarm-freshness.md
 - [x] seq-carve-status.md → `internal/parser/carve.go`, `internal/cli/cli.go`
 - [x] seq-backup.md → `internal/backup/backup.go`, `internal/project/git.go`
+- [x] seq-design.md → `internal/minispecsdom/design.go`, `internal/minispecsdom/gaps.go`
 - [x] seq-renumber.md → `internal/cli/cli.go`, `internal/update/renumber.go`, `internal/minispecsdom/seq.go`, `internal/query/seqrefs.go`, `internal/project/git.go`
 - [x] seq-links.md → `internal/minispecsdom/mdbase.go`, `internal/query/links.go`, `internal/update/links.go`, `internal/update/finish.go`, `internal/query/refs.go`
 - [x] seq-current.md → `internal/minispecsdom/current.go`
@@ -121,6 +123,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] test-Requirements.md → `internal/minispecsdom/requirements_test.go`
 - [x] test-CRCSdom.md → `internal/minispecsdom/crc_test.go`
 - [x] test-SeqSdom.md → `internal/minispecsdom/seq_test.go`
+- [x] test-DesignSdom.md → `internal/minispecsdom/design_test.go`
 - [x] test-Renumber.md → `internal/update/renumber_test.go`
 
 ## Documentation
@@ -231,3 +234,4 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - T36: R95 retired by R617 (the step grammar widened with insertion letters; the token shape is R617 and R618)
 - T37: R98 retired by R620 (contiguity now covers insertion letters and lettered runs)
 - T38: R99 retired by R620 (contiguity of the first segment is the same per-parent rule, letters included)
+- T39: R7 retired by R643 (the nested Artifacts form is no longer read; entries are the inline form, and a nested line is named unread (Bill, 2026-11-30))

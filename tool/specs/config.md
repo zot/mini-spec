@@ -47,7 +47,8 @@ Format rules:
 - Each line: `- [x] design.md → code-file(s)` or `- [ ] design.md`
 - Multiple code files: comma-separated after `→`
 - Backticks around code paths are optional (stripped during parsing)
-- Checkbox state applies to all code files on that line
+- The checkbox belongs to the entry, with or without code files after it
+- The older nested form (`- crc-X.md` with indented `  - [x] a.go` lines) is not read; the tool names each such line as unread ([design-schema.md](design-schema.md))
 
 ## Config Scopes
 

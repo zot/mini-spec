@@ -45,6 +45,7 @@ over `github.com/zot/simple-dom`, which stays a module dependency.
 | [done-schema.md](done-schema.md) | the done file: entries and their identifier slot |
 | [current-schema.md](current-schema.md) | the current file: the `## Active` section and standing context |
 | [testdoc-schema.md](testdoc-schema.md) | a `test-*.md`: test entries and the fire-alarm fields |
+| [design-schema.md](design-schema.md) | `design.md` read once: Gaps, Artifacts and Documentation as views |
 | [gaps-schema.md](gaps-schema.md) | `design.md`'s gaps list: add, resolve, approve |
 | [requirements-schema.md](requirements-schema.md) | `requirements.md`: feature sections, entries, retire |
 | [crc-schema.md](crc-schema.md) | a `crc-*.md`: the name, the Requirements field, the sections and their items, as lazy views over one parse |

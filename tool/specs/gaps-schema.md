@@ -1,7 +1,7 @@
 # The gaps schema
 
-The reader over the `## Gaps` section of a mini-spec `design/design.md`: it embeds the
-markdown base, **owns the document's DOM**, and adds what the section has that markdown
+The reader over the `## Gaps` section of a mini-spec `design/design.md`: a view over the one
+parse [design-schema.md](design-schema.md) owns, adding what the section has that markdown
 does not — the typed, numbered gap entry with its checkbox or its permanence. It is what
 `query gaps` and the three gap writes (`add-gap`, `resolve-gap`, `approve-gap`) read and
 write through, retiring the tool's pre-sdom line reader of the same section.
@@ -9,7 +9,7 @@ write through, retiring the tool's pre-sdom line reader of the same section.
 ```go
 type Gaps struct { /* the document, its context, the entries */ }
 
-func ParseGaps(src string) *Gaps
+func ParseGaps(src string) *Gaps          // ParseDesign(src).Gaps()
 func (g *Gaps) Doc() *sdom.Doc
 func (g *Gaps) Render() (string, error)
 

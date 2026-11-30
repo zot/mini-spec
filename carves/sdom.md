@@ -33,7 +33,7 @@ through sdom behind that wrapper. The wrapper is not deleted — see Item 7.
   - [x] ~~**4.2 — test designs (`design/test-*.md`).**~~ **LANDED (2026-09-14 — `#80`.)** `minispecsdom.ParseTestDoc`.
   - [x] ~~**4.3 — CRC cards (`design/crc-*.md`).**~~ **LANDED (2026-11-29 — `#129`, `#130`, `#131`.)** `minispecsdom.ParseCRC`, its readers and its field writes; the parts were [crc-cards.md](done/crc-cards.md)'s (Bill, 2026-11-29), finished the same day.
   - [x] ~~**4.4 — sequence diagrams (`design/seq-*.md`).**~~ **LANDED (2026-11-30 — `#132`, `#133`, `#134`, `#135`.)** `minispecsdom.ParseSeq` with insertion letters, `validate` on it, `query seq-refs` and `update renumber`; the parts were [seq-diagrams.md](done/seq-diagrams.md)'s (made 2026-11-29), finished 2026-11-30.
-  - [ ] **4.5 — the Artifacts manifest.** **OPEN (not queued.)** Still `parser.ParseArtifacts`. Must land as a view over Item 4's one model, joining 4.1.
+  - [ ] **4.5 — the Artifacts manifest.** **OPEN (not queued.)** The parts are [design-md.md](design-md.md)'s (made 2026-11-30): one parse of design.md with Gaps, Artifacts and Documentation as views, joining 4.1; this lands when that carve is finished.
   - [ ] **4.6 — UI layouts (`design/ui-*.md`).** **OPEN (not queued.)** No structural reader today.
 - **Item 5 — code files (traceability comments).** **SPLIT (Bill, 2026-09-25.)** No checkbox: the sub-items carry the state. The harvest itself is [traceability.md](done/traceability.md)'s work; the sub-items here track which languages sdom reads code in.
   - [x] ~~**5.1 — the harvest over sdom; the regex retires.**~~ **LANDED (2026-09-29 — `#93`.)** Owned by [traceability.md](done/traceability.md) Item 1; the parts below land with it except where marked.

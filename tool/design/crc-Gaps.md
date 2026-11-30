@@ -1,12 +1,13 @@
 # Gaps
-**Requirements:** R429-432, R434-436, R445, R540, R550, R551
+**Requirements:** R429-432, R434-436, R445, R540, R550, R551, R642, R646
 
-The gaps schema: embeds the markdown base, owns the document, and reads the `## Gaps`
+The gaps schema: a view over the one parse `DesignSdom` owns, reading the `## Gaps`
 region of a design document as typed, numbered entries. The second design-document reader,
 on the same base as TestDoc.
 
 ## Knows
-- its `Doc`, the markdown parser and its context, through `markdownDoc`
+- the design document's base parse, shared through a pointer to its `markdownDoc`, and the
+  base generation it last scanned (R642, R646)
 - the `Gaps` heading, or that there is none, and where the region ends
 - its regions: the head before the first `###`, then each subsection with its title, and where
   each one's last non-blank line ends
@@ -14,7 +15,7 @@ on the same base as TestDoc.
   depth, parent, deviations and its line at parse time
 
 ## Does
-- `ParseGaps`: parses with the base, finds the region, reads each bullet outside a code group
+- `ParseGaps`: `ParseDesign(src).Gaps()` — finds the region in the one parse (R646), reads each bullet outside a code group
   as a gap, a sub-item, or an unread line, folding continuation lines
 - `Items`, `Gap(id)`, `HasGaps`, `Render`, `Doc`; `Unread`: unkeyed column-0 bullets, deviant
   entries, and every group the context reports open or closing nothing, ordered by line

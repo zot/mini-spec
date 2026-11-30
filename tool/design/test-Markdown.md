@@ -44,9 +44,8 @@
 **Alarm:** 4
 **Fire alarm:** retain the source in `parseBase` and make `Render` hand it back rather than the nodes. Red: not the round trip — it stays green, which is the R216 lesson from the first landing; the alarm is the companion check that after a `Split` at a link offset and a `Remove` of the right half, the render shrinks by that node's length.
 **Inject:** internal/minispecsdom/mdbase.go:markdownDoc.parseBase, internal/minispecsdom/mdbase.go:markdownDoc.Render
-@alarm-hash: 0d9457e2d3eb9e68
-**Pulled:** 2026-09-15 — rang, by hand, sited on `parseBase` retaining the source and `Render` handing it back: the plain round trip stayed green over all 955 documents, as R216 predicted, and the removal check went red on every document holding a link — `render does not follow the nodes after a removal at offset 80976 (264551 bytes, want 264482)` on ark's done file among them; restore checksummed clean
-
+@alarm-hash: 138505767baac00b
+**Pulled:** 2026-11-30 — rang, by hand at #136, re-pulled because parseBase now advances the base generation: with the source retained and Render handing it back, the removal check went red over the 1227-document corpus, specs/index.md first (6814 bytes, want 6746); restore byte-clean *Earlier —* 2026-09-15 — rang, by hand, sited on `parseBase` retaining the source and `Render` handing it back: the plain round trip stayed green over all 955 documents, as R216 predicted, and the removal check went red on every document holding a link — `render does not follow the nodes after a removal at offset 80976 (264551 bytes, want 264482)` on ark's done file among them; restore checksummed clean
 ## Test: SetDest rewrites the destination bytes alone
 **Purpose:** R462
 **Input:** the links fixture; `SetDest(0, "../x/a.md")`, then `SetDest(1, "<i m.png>")`; `SetDest(9, …)`

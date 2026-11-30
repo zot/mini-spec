@@ -35,9 +35,8 @@ The tool does NOT interpret intent—it only works with the formal structure.
 ### design.md Artifacts Section
 ```markdown
 ## Artifacts
-- crc-Store.md
-  - [x] src/store.ts
-  - [ ] src/store_test.ts
+- [x] crc-Store.md → src/store.ts, src/store_test.ts
+- [ ] seq-crud.md
 ```
 
 ### design.md Gaps Section

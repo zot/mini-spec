@@ -9,7 +9,7 @@
 - **R4:** Tool performs atomic updates to design files
 - **R5:** Tool parses requirements.md format (Rn items with Source specs)
 - **R6:** Tool parses CRC card format (Requirements field)
-- **R7:** Tool parses design.md Artifacts section (nested checkboxes)
+- **~~R7:~~** (Retired T39 — see R643) Tool parses design.md Artifacts section (nested checkboxes)
 - **R8:** Tool parses design.md Gaps section (typed IDs: S/R/D/C/O)
 - **~~R9:~~** (Retired T15 — see R513) Tool parses code traceability comments (// CRC: pattern)
 
@@ -963,6 +963,15 @@
 - **R632:** `OpenMap(step)` maps that step and every later sibling under its parent up by one, by number when the step has no letter and by letter when it has one; a letter past `z` is refused
 - **R633:** `Renumber(roots)` splices each moved step's new ID into the span the reader recorded and changes no other byte but padding: a widened ID takes columns from the spaces after it and its trailing dot when at least one space remains, otherwise, inside a fence only, from the spaces before it; a narrowed ID gives them back as spaces after it unless it ends its line
 - **R634:** After `Renumber` the render is parsed afresh and must hold every step at its new ID in the same line order with no malformed line the source lacked, or the write panics with a `ReadBackError`; it returns each line whose width the splice changed or traded, with its old and new text, whether the trade absorbed it, and whether it sits in a fence
+
+## Feature: design.md schema
+**Source:** specs/design-schema.md
+- **R641:** `ParseDesign` parses design.md once with the markdown base and owns its DOM; rendering the parse reproduces the file byte for byte, over the real design.md of this repository and ark as well as fixtures
+- **R642:** `Gaps()`, `Artifacts()` and `Documentation()` are views over the one parse, each read the first time it is asked for and again only after a write has changed the document; a view moves no node, so any order or subset of views leaves the same document and gives the same answers
+- **R643:** A manifest section is the region from its level-2 heading to the next heading of level 2 or higher; an entry is a column-0 checkbox bullet, its file the first token after the checkbox, its code files after an optional `→`, comma-separated and trimmed of spaces and backticks, and its group the `###` heading above it
+- **R644:** An entry's checkbox belongs to the entry, with or without code files after it
+- **R645:** Inside a manifest region, a non-blank line outside a code group that is neither an entry nor a `###` heading is unread with its line, the legacy nested form included; `Design.Unread()` gathers every view's unread and the open groups, by line, whichever views were asked for before
+- **R646:** `ParseGaps(src)` is `ParseDesign(src).Gaps()`; a write through the Gaps view changes the one document, and every view asked for afterwards reads it changed
 
 ## Feature: Step References
 **Source:** specs/queries.md

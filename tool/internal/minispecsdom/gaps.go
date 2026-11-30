@@ -34,10 +34,11 @@ var (
 
 // CRC: crc-Gaps.md | R429
 //
-// Gaps is the gaps schema: it embeds the markdown base, owns the document, and reads the
-// `## Gaps` region as typed entries.
+// Gaps is the gaps schema: a view over the one base parse a Design owns, shared through a
+// pointer, reading the `## Gaps` region as typed entries. R646
 type Gaps struct {
-	markdownDoc
+	*markdownDoc
+	seen int // the base generation this view last scanned (R642)
 
 	heading    *schema.Heading
 	sectionEnd int // one past the `## Gaps` section's last byte
@@ -86,11 +87,10 @@ func (gap *Gap) Deviations() []Deviation { return gap.deviations }
 
 func permanentType(letter string) bool { return letter == "A" || letter == "T" }
 
-// CRC: crc-Gaps.md | Seq: seq-gaps.md#1 | R429
+// CRC: crc-Gaps.md | Seq: seq-gaps.md#1 | R429, R646
+// ParseGaps is the Gaps view of the file's one parse.
 func ParseGaps(src string) *Gaps {
-	g := &Gaps{}
-	g.parse(src)
-	return g
+	return ParseDesign(src).Gaps()
 }
 
 // parse reads src with the markdown base and derives the view over the result.
@@ -123,16 +123,11 @@ func (g *Gaps) Gap(id string) *Gap {
 // scan finds the region and reads its bullets.
 func (g *Gaps) scan() {
 	g.heading, g.items, g.unread, g.regions = nil, nil, nil, nil
+	g.seen = g.gen
 	nodes := g.doc.Nodes()
-	start := -1
-	for i, n := range nodes {
-		h, ok := n.(*schema.Heading)
-		if ok && h.Level() == 2 && i+1 < len(nodes) && headingText(nodes[i+1]) == "Gaps" {
-			g.heading, start = h, i
-			break
-		}
-	}
+	start := g.section("Gaps")
 	if start >= 0 {
+		g.heading = nodes[start].(*schema.Heading)
 		stop := g.regionEnd(start) // a node index; the section's own end is a byte offset
 		g.sectionEnd = g.total
 		if stop < len(nodes) {

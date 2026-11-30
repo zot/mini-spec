@@ -20,6 +20,7 @@ type markdownDoc struct {
 	parser *schema.MarkdownParser
 	ctx    *sdom.BracketContext
 	total  int // the rendered length at parse time
+	gen    int // advanced by every parse, so a view knows the document changed since it read (R642)
 }
 
 // parseBase parses src, keeps the bracket context the code-group test reads, and measures
@@ -29,6 +30,7 @@ func (m *markdownDoc) parseBase(src string) {
 	m.doc = sdom.Parse(src, 0, m.parser)
 	m.ctx = m.parser.Indent().Brackets().Context()
 	m.total = docLength(m.doc.Nodes())
+	m.gen++
 }
 
 func (m *markdownDoc) Doc() *sdom.Doc          { return m.doc }
@@ -44,6 +46,19 @@ func (m *markdownDoc) regionEnd(start int) int {
 		}
 	}
 	return len(nodes)
+}
+
+// CRC: crc-DesignSdom.md | R643
+// section is the node index of the level-2 heading whose text is title, or -1 when none: where
+// a section view's region starts.
+func (m *markdownDoc) section(title string) int {
+	nodes := m.doc.Nodes()
+	for i, n := range nodes {
+		if h, ok := n.(*schema.Heading); ok && h.Level() == 2 && i+1 < len(nodes) && headingText(nodes[i+1]) == title {
+			return i
+		}
+	}
+	return -1
 }
 
 // CRC: crc-TestDoc.md | Seq: seq-testdoc.md#1.4 | R421
