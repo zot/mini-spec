@@ -184,3 +184,15 @@
 **Inject:** internal/minispecsdom/comment.go:CommentTexts
 @alarm-hash: 1ff19e9f441c81ca
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #135: with each comment citation offset from the opener, the bytes at the x.go:3 and x.go:6 citations' offsets were not their text; restore byte-clean
+
+## Test: a query reads design.md once per run
+**Purpose:** R649
+**Input:** a project whose design.md has one artifact and one gap; `Artifacts()` on a query, then design.md rewritten with a second gap, then `Gaps()` on the same query and on a new one
+**Expected:** the same query still answers one gap, from its one reading; the new query answers two
+**Refs:** crc-Query.md
+**Code:** internal/query/design_test.go
+**Alarm:** 16
+**Fire alarm:** read design.md afresh on every call. Red: the same query answers two gaps, so `validate` parses the file once per check again.
+**Inject:** internal/query/query.go:Query.Design
+@alarm-hash: 78e461ad1635e2e1
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #137: with design.md read afresh on every call, the same query answered 2 gaps after the rewrite, want 1; restore byte-clean

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -30,7 +31,7 @@ func TestReadersDisagreeOverASwallowedTail(t *testing.T) {
 		"design.md":       "# D\n\n## Gaps\n\n- [ ] O1: fine\n- [ ] O2: quotes a `span that never closes\n\n```\n- [ ] O3: a fenced example\n```\n\n## Other\n\n- [ ] O9: not in the section\n",
 		"requirements.md": "# R\n\n## Feature: A\n**Source:** specs/a.md\n\n- **R1:** one\n- **~~R2:~~** (Retired T1 — no replacement) two `\n\n```\n- **R3:** a fenced example\n```\n",
 		"test-Fixture.md": "# T\n\n## Test: a\n**Purpose:** `never closed\n\n```\n## Test: b\n```\n",
-	}))
+	}), nil)
 	joined := strings.Join(findings, "\n")
 	for _, want := range []string{
 		"design.md: the line scan read gap O3 that the document reader returned no entry for",
@@ -69,7 +70,7 @@ func TestReadersAgreeOverHealthyDocuments(t *testing.T) {
 		"design.md":       "# D\n\n## Gaps\n\n- [ ] O1: fine\n- A1: approved\n  - sub\n\n## Other\n",
 		"requirements.md": "# R\n\n## Feature: A\n**Source:** specs/a.md\n\n- **R1:** one\n\n### Notes\n\n- **R2:** two\n",
 		"test-Fixture.md": "# T\n\n## Test: a\n**Purpose:** p\n\n## Test: b\n**Fire alarm:** x\n",
-	}))
+	}), nil)
 	if len(findings) != 0 || len(unread) != 0 {
 		t.Errorf("healthy documents: findings %v unread %v; want none", findings, unread)
 	}
@@ -91,5 +92,22 @@ func TestUnreadNoteNamesLinesAndCaps(t *testing.T) {
 	}
 	if !strings.Contains(out, "… 3 more in 2 file(s); `--json` lists every one.") || strings.Contains(out, strings.Repeat("x", 101)) {
 		t.Errorf("the note must cap, count what is left, and shorten long lines:\n%s", out)
+	}
+}
+
+// CRC: crc-Validate.md | Test: test-Validate.md | R650
+// The manifests' unread lines are named under design.md, not only the gaps section's.
+func TestTheManifestsUnreadLinesAreNamed(t *testing.T) {
+	_, unread := readerAgreement(designDir(t, map[string]string{
+		"design.md": "# D\n\n## Artifacts\n\n- [x] crc-A.md → a.go\n- crc-Old.md\n\n## Documentation\n\nstray prose\n\n## Gaps\n\n- [ ] O1: one\n",
+	}), nil)
+	var named []string
+	for _, u := range unread {
+		named = append(named, fmt.Sprintf("%s:%d %s", filepath.Base(u.File), u.Line, u.Text))
+	}
+	for _, want := range []string{"design.md:6 - crc-Old.md", "design.md:10 stray prose"} {
+		if !slices.Contains(named, want) {
+			t.Errorf("unread %q lacks %q", named, want)
+		}
 	}
 }

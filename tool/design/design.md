@@ -86,10 +86,10 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] seq-requirements.md → `internal/minispecsdom/requirements.go`
 
 ### Test Designs
-- [x] test-Parser.md → `internal/parser/parser_test.go`, `internal/parser/testdoc_test.go`
+- [x] test-Parser.md → `internal/parser/parser_test.go`, `internal/parser/testdoc_test.go`, `internal/parser/design_test.go`
 - [x] test-Update.md → `internal/update/update_test.go`, `internal/update/alarmfields_test.go`, `internal/update/addreq_test.go`, `internal/update/adopt_test.go`
-- [x] test-Query.md → `internal/query/seqrefs_test.go`, `internal/query/gaps_test.go`, `internal/query/implementation_test.go`, `internal/query/coverage_test.go`, `internal/query/fingerprint_test.go`
-- [ ] test-CLI.md → `internal/cli/cli_minted_test.go`
+- [x] test-Query.md → `internal/query/seqrefs_test.go`, `internal/query/gaps_test.go`, `internal/query/implementation_test.go`, `internal/query/coverage_test.go`, `internal/query/fingerprint_test.go`, `internal/query/design_test.go`
+- [ ] test-CLI.md → `internal/cli/cli_minted_test.go`, `internal/cli/cli_artifacts_test.go`
 - [ ] test-Validate.md → `internal/validate/validate_test.go`, `internal/validate/agreement_test.go`, `internal/validate/scope_test.go`
 - [x] test-RepoRoot.md → `internal/project/reporoot_test.go`
 - [ ] test-Config.md → `internal/project/config_test.go`
@@ -235,3 +235,4 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - T37: R98 retired by R620 (contiguity now covers insertion letters and lettered runs)
 - T38: R99 retired by R620 (contiguity of the first segment is the same per-parent rule, letters included)
 - T39: R7 retired by R643 (the nested Artifacts form is no longer read; entries are the inline form, and a nested line is named unread (Bill, 2026-11-30))
+- [ ] O59: `--json` after a `query` subcommand is silently ignored or misread by the subcommands that do not parse their own flags, and only the leading form `minispec --json query <sub>` works for them. Measured 2026-11-30 (`#137`): `artifacts`, `uncovered`, `next-id gap`, `next-id req`, `requirements` and `comment-patterns` print text; `coverage` refuses `--json` as a requirement ref and `traceability` tries to open a file named `--json`; `gaps`, `implementation`, `alarms`, `carves`, `links`, `refs` and `seq-refs` honor it. A caller that asks for JSON and gets text parses nothing, and nothing says the flag was dropped.

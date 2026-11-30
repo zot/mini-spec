@@ -1,5 +1,5 @@
 # Validate
-**Requirements:** R3, R24-31, R40-43, R63-66, R68-70, R72, R76, R78, R84-86, R88, R90-93, R97, R100, R101, R179, R183, R184, R188, R327, R516, R557, R566, R573, R577, R578, R580, R620, R624, R625
+**Requirements:** R3, R24-31, R40-43, R63-66, R68-70, R72, R76, R78, R84-86, R88, R90-93, R97, R100, R101, R179, R183, R184, R188, R327, R516, R557, R566, R573, R577, R578, R580, R620, R624, R625, R649, R650
 
 Runs structural validations and reports findings.
 
@@ -30,7 +30,8 @@ Runs structural validations and reports findings.
 - ValidateSeqAnchors(): for each code file's Seq refs with a Fragment, read the referenced sequence file through `seqDoc` and verify the fragment resolves to a known step ID, lettered or not
 - ValidateSeqNumbering(): for each numbered sequence file, check contiguity per parent, numbers and letters alike, a lettered run standing for its bare number (R620), and intra-file ID uniqueness; unnumbered files are skipped for those checks. Every sequence file, numbered or not, has its malformed IDs reported, a doubled letter naming its two ways out (R624)
 - seqDoc(path): the run's one parse of a sequence file, shared by the anchor and numbering checks however many references cite it (R625)
-- checkReaderAgreement(): the second opinion over the gaps section, requirements.md and every
+- checkReaderAgreement(): reads design.md through the run's one reading (`Query.Design`), naming
+  every view's unread lines (R649, R650); the second opinion over the gaps section, requirements.md and every
   test design — an independent line scan against the reader's entries, IDs for the first two
   and entry counts for the third, findings listed first, consecutive IDs collapsed to ranges;
   the readers' unread lines as a coverage note naming each `file:line` with the reader's

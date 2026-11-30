@@ -463,14 +463,20 @@ func (c *CLI) runQuery(args []string) int {
 		if c.JSON {
 			c.output(artifacts)
 		} else {
+			// CRC: crc-CLI.md | R648 — an entry with no code files shows its own mark
+			box := func(checked bool) string {
+				if checked {
+					return "x"
+				}
+				return " "
+			}
 			for _, art := range artifacts {
 				fmt.Println(art.DesignFile)
+				if len(art.CodeFiles) == 0 {
+					fmt.Printf("  [%s] (no code files)\n", box(art.Checked))
+				}
 				for _, cf := range art.CodeFiles {
-					mark := " "
-					if cf.Checked {
-						mark = "x"
-					}
-					fmt.Printf("  [%s] %s\n", mark, cf.Path)
+					fmt.Printf("  [%s] %s\n", box(cf.Checked), cf.Path)
 				}
 			}
 		}

@@ -154,3 +154,15 @@ filter in `alarmOf` — and confirm the malformed sites appear. *Re-sited 2026-0
 **Inject:** internal/parser/seqdoc.go:ParseSeqDoc
 @alarm-hash: 4ed6ee650a6ce265
 **Pulled:** 2026-11-29 — rang, by hand after simplification at #133: with lettered steps skipped by the wrapper, the old reader view, 2.3.2a did not resolve, the false missing-anchor report ark had; restore byte-clean
+
+## Test: design.md is read once, and an artifact keeps its entry's mark
+**Purpose:** R647, R648
+**Input:** a design.md fixture: Artifacts with `- [x] crc-A.md → a.go`, the arrowless `- [x] seq-a.md` and `- [ ] seq-b.md`, a legacy nested line `- crc-Old.md`; a Gaps section with `- [ ] O1: one`
+**Expected:** `ReadDesign` gives three artifacts, `seq-a.md` checked and `seq-b.md` not, each with its line; `ParseArtifacts` and `ParseGaps` give the same artifacts and gaps; the unread lines include `- crc-Old.md` with its line
+**Refs:** crc-Parser.md
+**Code:** internal/parser/design_test.go
+**Alarm:** 8
+**Fire alarm:** take an artifact's mark from its code files, as the line scanner did. Red: `seq-a.md` reads unchecked.
+**Inject:** internal/parser/design.go:artifactsOf
+@alarm-hash: 65b309e8482d4cd6
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #137: with an artifact's mark taken from its code files, seq-a.md read unchecked; restore byte-clean

@@ -113,8 +113,8 @@ Pulled again after the simplification pass restructured the function — still r
 **Alarm:** 3
 **Fire alarm:** widen the gap line scan to any bullet — drop the `X<n>:` key from `gapLineRe` — and confirm the sub-bullet reads as a gap the reader did not return
 **Inject:** internal/validate/validate.go:readerAgreement
-@alarm-hash: 12c119e70f284520
-**Pulled:** 2026-10-30 — rang, by hand after `#106` changed `readerAgreement`, with the gap line scan widened to any bullet (`gapLineRe` keyed on the first word): `healthy documents: findings [design.md: the line scan read gap A1:, O1:, sub that the document reader returned no entry for …]`, the September signature; restore byte-clean. A delegated variant stayed green first: it widened the key to `[^\s:]+:`, which still demands a colon after the label and so never reaches the fixture's sub-bullet — the injection, not the test, was what could not fire *Earlier —* 2026-09-12 — rang again, the commit having landed five days after the pull, and once more the same day after the fixture moved to fenced samples on the dependency's `b9f4c70`; same injection and signature; restore byte-clean by copy. Previously 2026-09-07 — rang: `healthy documents: findings [design.md: the line scan read gap sub …]`; restore byte-clean by copy, and again after the simplification pass restructured `readerAgreement`, same signature
+@alarm-hash: 00972bd8b10ec5d6
+**Pulled:** 2026-11-30 — rang, by hand at #137, re-pulled because #137 changed readerAgreement: with gapLineRe widened to any bullet, the healthy documents produced findings, the sub-bullet among them; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#106` changed `readerAgreement`, with the gap line scan widened to any bullet (`gapLineRe` keyed on the first word): `healthy documents: findings [design.md: the line scan read gap A1:, O1:, sub that the document reader returned no entry for …]`, the September signature; restore byte-clean. A delegated variant stayed green first: it widened the key to `[^\s:]+:`, which still demands a colon after the label and so never reaches the fixture's sub-bullet — the injection, not the test, was what could not fire *Earlier —* 2026-09-12 — rang again, the commit having landed five days after the pull, and once more the same day after the fixture moved to fenced samples on the dependency's `b9f4c70`; same injection and signature; restore byte-clean by copy. Previously 2026-09-07 — rang: `healthy documents: findings [design.md: the line scan read gap sub …]`; restore byte-clean by copy, and again after the simplification pass restructured `readerAgreement`, same signature
 ## Test: validate reports the code files it could not read
 **Purpose:** R516 — coverage must never read clean over code nobody searched. Found by a probe
 past the alarm list, 2026-09-29: with the note dropped, every test stayed green
@@ -212,3 +212,15 @@ sees an empty list and no note
 **Inject:** internal/validate/validate.go:Validate.seqDoc
 @alarm-hash: 1646528a286f6b43
 **Pulled:** 2026-11-29 — rang, by hand after simplification at #133: with the cache skipped on every call, seq-a.md was parsed four times where once was wanted; restore byte-clean
+
+## Test: the manifests' unread lines are named
+**Purpose:** R650
+**Input:** a design directory whose design.md has a legacy nested line in Artifacts and a stray line in Documentation, run through the reader-agreement check
+**Expected:** both lines named as unread under design.md with their lines
+**Refs:** crc-Validate.md
+**Code:** internal/validate/agreement_test.go
+**Alarm:** 12
+**Fire alarm:** note only the gaps section's unread lines. Red: neither manifest line is named, and a nested entry is skipped without a word.
+**Inject:** internal/validate/validate.go:readerAgreement
+@alarm-hash: 00972bd8b10ec5d6
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #137: with only the gaps section's unread lines noted, neither design.md:6 nor design.md:10 was named; restore byte-clean

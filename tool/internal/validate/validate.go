@@ -918,28 +918,34 @@ var (
 // file it actually saw. Measured 2026-09-07 on this repository's test-Update.md: six
 // alarm entries by line, two by the reader, one unread line reported.
 func (v *Validate) checkReaderAgreement(result *ValidationResult) {
-	findings, unread := readerAgreement(v.Project.DesignDir)
+	design, _ := v.Query.Design() // the run's one reading; on an error the check reads for itself
+	findings, unread := readerAgreement(v.Project.DesignDir, design)
 	result.ReaderDisagreement = append(result.ReaderDisagreement, findings...)
 	result.Unread = append(result.Unread, unread...)
 }
 
+// CRC: crc-Validate.md | R649, R650
 // readerAgreement runs the three comparisons over a design directory and returns the
-// findings and every unread line, named under the design directory. Separate from the
-// Validate so a test can run it over a directory with no project.
-func readerAgreement(designDir string) (findings []string, unread []UnreadLine) {
+// findings and every unread line, named under the design directory: design.md's from every
+// view, the manifests' included. design is the run's one reading of design.md, or nil to read it
+// here. Separate from the Validate so a test can run it over a directory with no project.
+func readerAgreement(designDir string, design *parser.DesignDoc) (findings []string, unread []UnreadLine) {
 	note := func(name string, left []minispecsdom.Unread) {
 		unread = append(unread, unreadLines(filepath.Join(filepath.Base(designDir), name), left)...)
 	}
 	designPath := filepath.Join(designDir, "design.md")
 	if src, err := os.ReadFile(designPath); err == nil {
-		if gaps, left, gerr := parser.ParseGapsReport(designPath); gerr == nil {
+		if design == nil {
+			design, _ = parser.ReadDesign(designPath)
+		}
+		if design != nil {
 			byReader := map[string]bool{}
-			for _, g := range gaps {
+			for _, g := range design.Gaps {
 				byReader[g.ID] = true
 			}
 			byLine := scanIDs(gapsSection(string(src)), gapLineRe)
 			findings = append(findings, disagreements("design.md", "gap", byLine, byReader)...)
-			note("design.md", left)
+			note("design.md", design.Unread)
 		}
 	}
 	reqPath := filepath.Join(designDir, "requirements.md")

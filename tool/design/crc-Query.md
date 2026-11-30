@@ -1,5 +1,5 @@
 # Query
-**Requirements:** R10-17, R79, R102, R185-187, R189, R191-193, R198-204, R317-322, R326, R502-507, R518, R519, R531, R538, R539, R549, R600, R602, R627-629, R636
+**Requirements:** R10-17, R79, R102, R185-187, R189, R191-193, R198-204, R317-322, R326, R502-507, R518, R519, R531, R538, R539, R549, R600, R602, R627-629, R636, R648, R649
 
 Read-only operations that query parsed design data.
 
@@ -36,8 +36,9 @@ Read-only operations that query parsed design data.
   design files by base name; a selected ID no requirement carries is marked unknown (R538, R539)
 - Uncovered(): list Rn with no design references
 - OrphanDesigns(): list CRC cards with no/empty Requirements field
-- Artifacts(): list artifacts with checkbox states
-- Gaps(): list gap items, through the dependency's gaps reader (R326)
+- Design(): design.md's one reading for the run, `parser.ReadDesign` the first time and kept after (R649)
+- Artifacts(): list artifacts with checkbox states, the entry's own included, through `Design()` (R648, R649)
+- Gaps(): list gap items, through `Design()` (R326, R649)
 - ExpandGapRefs(args), SelectGaps(gaps, selection): the RANGE grammar — one type per range, a
   reversed range its low end — and the selection over it: nothing matched is an error naming
   the ask, partly unassigned is not, `--open`/`--closed` never claim a permanent gap, both

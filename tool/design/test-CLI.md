@@ -34,3 +34,15 @@
 **Inject:** internal/cli/cli.go:CLI.Run
 @alarm-hash: 2e736000f80483bf
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#113`: with the `liftFlag` call removed, `--timing after the subcommand wrote no timing lines`; restore byte-clean
+
+## Test: `query artifacts` shows an arrowless entry's mark
+**Purpose:** R648
+**Input:** a project whose design.md lists `- [x] crc-A.md → a.go` and the arrowless `- [ ] seq-a.md`
+**Expected:** `seq-a.md` is followed by `  [ ] (no code files)`; `crc-A.md` by `  [x] a.go`
+**Refs:** crc-CLI.md
+**Code:** internal/cli/cli_artifacts_test.go
+**Alarm:** 4
+**Fire alarm:** print nothing beneath an entry with no code files, as before. Red: `seq-a.md` stands alone and its unchecked mark is invisible.
+**Inject:** internal/cli/cli.go:CLI.runQuery
+@alarm-hash: f15ee77ecd14fcce
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #137: with nothing printed beneath an entry with no code files, seq-a.md stood alone and its unchecked mark was invisible; restore byte-clean

@@ -18,6 +18,8 @@ import (
 // Query provides read-only operations on design files
 type Query struct {
 	Project *project.Project
+
+	design *parser.DesignDoc // design.md's one reading for the run, once asked for (R649)
 }
 
 // New creates a new Query instance
@@ -108,14 +110,38 @@ func (q *Query) OrphanDesigns() ([]string, error) {
 	return orphans, nil
 }
 
-// Artifacts lists all artifacts with checkbox states
-func (q *Query) Artifacts() ([]parser.Artifact, error) {
-	return parser.ParseArtifacts(q.Project.DesignMdPath())
+// CRC: crc-Query.md | R649
+// Design is design.md's one reading for the run: read the first time anything in it is asked
+// for, and kept. A run that writes design.md and reads it again starts a new Query.
+func (q *Query) Design() (*parser.DesignDoc, error) {
+	if q.design == nil {
+		doc, err := parser.ReadDesign(q.Project.DesignMdPath())
+		if err != nil {
+			return nil, err
+		}
+		q.design = doc
+	}
+	return q.design, nil
 }
 
-// Gaps lists all gap items from design.md
+// CRC: crc-Query.md | R648, R649
+// Artifacts lists all artifacts with their checkbox states, each entry's own included.
+func (q *Query) Artifacts() ([]parser.Artifact, error) {
+	doc, err := q.Design()
+	if err != nil {
+		return nil, err
+	}
+	return doc.Artifacts, nil
+}
+
+// CRC: crc-Query.md | R326, R649
+// Gaps lists all gap items from design.md.
 func (q *Query) Gaps() ([]parser.Gap, error) {
-	return parser.ParseGaps(q.Project.DesignMdPath())
+	doc, err := q.Design()
+	if err != nil {
+		return nil, err
+	}
+	return doc.Gaps, nil
 }
 
 // Migrations lists in-flight migration spec files (specs/migrations/*.md, R79).

@@ -67,3 +67,20 @@ before.
 The Gaps view keeps the writes [gaps-schema.md](gaps-schema.md) describes. A write through any
 view changes the one document, and every view asked for afterwards reads the changed document.
 The manifests' own write — setting an entry's mark — is `carves/design-md.md` Item 3's.
+
+## Who reads it
+
+**The tool reads design.md through this one parse.** `parser.ReadDesign(path)` reads and parses the
+file once and gives the Artifacts and Documentation entries, the gaps, and every view's unread
+lines; the Artifacts list, the gaps list and the gaps report are readings of it. An artifact carries
+its entry's mark and line beside its code files, so an entry with no code file keeps its state.
+
+**One read per run.** A query reads design.md the first time it is asked for anything in it and
+keeps that reading for the rest of the run, so `validate` — its gap checks, its artifact checks and
+its reader-agreement check — parses the file once, where it parsed it three times before
+(`carves/design-md.md` Item 2). A run that writes design.md and then reads it again starts a new
+query.
+
+**`validate` names every unread line**, the manifests' as well as the gaps section's, under
+design.md: a nested legacy line is reported where it stands, never skipped.
+

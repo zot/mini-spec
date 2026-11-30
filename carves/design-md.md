@@ -30,7 +30,7 @@ order-independent re-granulation passes over one base parse**, with a fire alarm
 ## Status
 
 - [x] ~~**Item 1 — `minispecsdom.ParseDesign`: one parse, Gaps, Artifacts and Documentation as views.**~~ **LANDED (2026-11-30 — `#136`.)**
-- [ ] **Item 2 — the readers move onto it, one parse per run.** **OPEN (not queued.)**
+- [x] ~~**Item 2 — the readers move onto it, one parse per run.**~~ **LANDED (2026-11-30 — `#137`.)**
 - [ ] **Item 3 — `update check` and `uncheck` write through the views, design.md only.** **OPEN (not queued.)**
 
 ## Decisions

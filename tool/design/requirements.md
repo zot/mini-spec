@@ -972,6 +972,10 @@
 - **R644:** An entry's checkbox belongs to the entry, with or without code files after it
 - **R645:** Inside a manifest region, a non-blank line outside a code group that is neither an entry nor a `###` heading is unread with its line, the legacy nested form included; `Design.Unread()` gathers every view's unread and the open groups, by line, whichever views were asked for before
 - **R646:** `ParseGaps(src)` is `ParseDesign(src).Gaps()`; a write through the Gaps view changes the one document, and every view asked for afterwards reads it changed
+- **R647:** `parser.ReadDesign(path)` reads and parses design.md once through `ParseDesign`, giving its Artifacts and Documentation entries, its gaps, and every view's unread lines; `ParseArtifacts`, `ParseGaps` and `ParseGapsReport` are readings of it
+- **R648:** An artifact carries its entry's checkbox and line beside its code files, with or without code files; `query artifacts` prints an entry with no code files with its mark on a line of its own, `[x] (no code files)`
+- **R649:** A query reads design.md the first time it is asked for anything in it and keeps that reading for the run, so `validate`'s gap, artifact and reader-agreement checks parse the file once
+- **R650:** `validate` names every unread line of design.md's views, the manifests' as well as the gaps section's
 
 ## Feature: Step References
 **Source:** specs/queries.md

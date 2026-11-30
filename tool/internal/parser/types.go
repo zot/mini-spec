@@ -32,6 +32,8 @@ type CRCCard struct {
 // Artifact represents a design file with its associated code files
 type Artifact struct {
 	DesignFile string
+	Checked    bool // the entry's own mark, with or without code files (R648)
+	Line       int
 	CodeFiles  []CodeFile
 }
 

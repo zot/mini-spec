@@ -91,7 +91,12 @@ crc-Store.md
   [ ] src/store_test.ts
 crc-View.md
   [x] src/view.ts
+seq-crud.md
+  [ ] (no code files)
 ```
+
+An entry with no code files shows its own mark on a line of its own, so its state is never
+dropped; under `--json` each artifact carries `Checked` and `Line` beside its code files.
 
 ## minispec query gaps [RANGE...] [--open] [--closed]
 
