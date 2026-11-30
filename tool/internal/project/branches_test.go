@@ -75,3 +75,26 @@ func TestTrackedFilesSkipsADirectory(t *testing.T) {
 		t.Errorf("tracked files %v, want [real/a.go]: the symlinked directory is not a file", files)
 	}
 }
+
+// CRC: crc-Git.md | Test: test-Git.md | R629, R638
+// A branch that sorts before the checked-out one is named too: its line opens git's output, and
+// trimming the whole output once took its marking spaces, losing this repository's before-sdom.
+func TestTheFirstBranchInGitsOrderIsNamed(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not on PATH")
+	}
+	root := t.TempDir()
+	for _, args := range [][]string{
+		{"init", "-q", "-b", "main"}, {"commit", "-q", "--allow-empty", "-m", "a"}, {"branch", "alpha"},
+	} {
+		cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@t"}, args...)...)
+		cmd.Dir = root
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	branches, err := NewGit(root).OtherBranches()
+	if err != nil || !slices.Equal(branches, []string{"alpha"}) {
+		t.Errorf("other branches %v, %v; want [alpha]", branches, err)
+	}
+}

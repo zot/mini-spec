@@ -616,6 +616,9 @@ func (c *CLI) runUpdate(args []string) int {
 	if args[0] == "finished-carve" {
 		return c.runFinishedCarve(args[1:])
 	}
+	if args[0] == "renumber" {
+		return c.runRenumber(args[1:])
+	}
 
 	p, err := c.getProject()
 	if err != nil {
@@ -1206,6 +1209,111 @@ func (c *CLI) runPulled(u *update.Update, args []string) int {
 		fmt.Printf("  no fingerprint (%v): the census dates this record by day\n", why)
 	}
 	return 0
+}
+
+// CRC: crc-CLI.md | Seq: seq-renumber.md#1 | R635, R640
+// runRenumber: `update renumber <seq-file> (<map> | --open <step>) [--dry-run]`, answered at the
+// repository root, the file found in the design directory first. Exit 1 on any refusal.
+func (c *CLI) runRenumber(args []string) int {
+	fs := flag.NewFlagSet("renumber", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	asJSON := fs.Bool("json", false, "machine-readable output")
+	open := fs.String("open", "", "open a gap at this step: it and its later siblings move up by one")
+	dryRun := fs.Bool("dry-run", false, "print the plan and write nothing")
+	rest, err := parseFlagsAnywhere(fs, args)
+	if err != nil {
+		return 1
+	}
+	wantArgs := 2 // the file and the map
+	if *open != "" {
+		wantArgs = 1 // the file; --open makes the map
+	}
+	if len(rest) != wantArgs {
+		fmt.Fprintln(os.Stderr, "Usage: minispec update renumber <seq-file> (<from>=<to>[,...] | --open <step>) [--dry-run]")
+		return 1
+	}
+	c.JSON = c.JSON || *asJSON
+	p, err := c.getProject()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	repoRoot, err := project.RepoRoot()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	mapText := ""
+	if *open == "" {
+		mapText = rest[1]
+	}
+	rep, err := update.New(p).Renumber(repoRoot, rest[0], mapText, *open, *dryRun)
+	if rep != nil {
+		if c.JSON {
+			c.output(rep)
+		} else {
+			printRenumber(os.Stdout, rep)
+		}
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	return 0
+}
+
+// CRC: crc-CLI.md | Seq: seq-renumber.md#3 | R640
+// printRenumber is the plan as baby food: the moves, each reference, the width lists, what was
+// read, and what was or would be written.
+func printRenumber(w io.Writer, r *update.RenumberReport) {
+	verb := "written"
+	if r.DryRun {
+		verb = "would write (dry run)"
+	}
+	fmt.Fprintf(w, "%s — %d steps move\n", r.File, len(r.Moves))
+	for _, m := range r.Moves {
+		fmt.Fprintf(w, "  %s → %s\n", m.From, m.To)
+	}
+	fmt.Fprintf(w, "references rewritten: %d\n", len(r.Rewritten))
+	for _, m := range r.Rewritten {
+		fmt.Fprintf(w, "  %s:%d  %s → %s\n", m.File, m.Line, m.Old, m.New)
+	}
+	fmt.Fprintf(w, "kept as history: %d\n", len(r.Kept))
+	for _, m := range r.Kept {
+		fmt.Fprintf(w, "  %s:%d  %s\n", m.File, m.Line, m.Old)
+	}
+	fmt.Fprintf(w, "not found in the file, left: %d\n", len(r.NotFound))
+	for _, m := range r.NotFound {
+		fmt.Fprintf(w, "  %s:%d  %s\n", m.File, m.Line, m.Old)
+	}
+	for _, l := range []struct {
+		title string
+		lines []minispecsdom.WidthChange
+	}{
+		{"width changes not absorbed — judge each", r.Unabsorbed},
+		{"width changes absorbed in padding — the ID now sits a column off its neighbors'", r.Absorbed},
+		{fmt.Sprintf("lines now longer than %d characters", update.MaxLineWidth), r.Long},
+	} {
+		fmt.Fprintf(w, "%s: %d\n", l.title, len(l.lines))
+		for _, c := range l.lines {
+			where := "prose"
+			if c.InFence {
+				where = "fence"
+			}
+			fmt.Fprintf(w, "  %s:%d (%s)\n    - %s\n    + %s\n", r.File, c.Line, where, c.Old, c.New)
+		}
+	}
+	if len(r.Branches) > 0 {
+		fmt.Fprintf(w, "citations added on other branches or worktrees, which refuse the renumber: %d\n", len(r.Branches))
+		for _, b := range r.Branches {
+			fmt.Fprintf(w, "  %s: %s:%d  %s\n", b.Where, b.File, b.Line, b.Text)
+		}
+	}
+	fmt.Fprintf(w, "read: %d tracked code files a language table reads, %d markdown documents; other branches and worktrees checked for added citations\n", r.CodeFiles, r.Documents)
+	for _, u := range r.Unread {
+		fmt.Fprintf(w, "not read: %s\n", u)
+	}
+	fmt.Fprintf(w, "%s: %d files %s\n", verb, len(r.Written), strings.Join(r.Written, ", "))
 }
 
 // CRC: crc-CLI.md | Seq: seq-links.md#4.6 | R469, R475

@@ -47,6 +47,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] crc-Requirements.md → `internal/minispecsdom/requirements.go`
 - [x] crc-CRCSdom.md → `internal/minispecsdom/crc.go`
 - [x] crc-SeqSdom.md → `internal/minispecsdom/seq.go`
+- [x] crc-Renumber.md → `internal/update/renumber.go`
 - [x] crc-Markdown.md → `internal/minispecsdom/mdbase.go`
 - [x] crc-Delimiters.md → `internal/minispecsdom/delimiters.go`
 - [x] crc-Links.md → `internal/query/links.go`
@@ -69,6 +70,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [ ] seq-alarm-freshness.md
 - [x] seq-carve-status.md → `internal/parser/carve.go`, `internal/cli/cli.go`
 - [x] seq-backup.md → `internal/backup/backup.go`, `internal/project/git.go`
+- [x] seq-renumber.md → `internal/cli/cli.go`, `internal/update/renumber.go`, `internal/minispecsdom/seq.go`, `internal/query/seqrefs.go`, `internal/project/git.go`
 - [x] seq-links.md → `internal/minispecsdom/mdbase.go`, `internal/query/links.go`, `internal/update/links.go`, `internal/update/finish.go`, `internal/query/refs.go`
 - [x] seq-current.md → `internal/minispecsdom/current.go`
 - [x] seq-done.md → `internal/minispecsdom/done.go`
@@ -119,6 +121,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] test-Requirements.md → `internal/minispecsdom/requirements_test.go`
 - [x] test-CRCSdom.md → `internal/minispecsdom/crc_test.go`
 - [x] test-SeqSdom.md → `internal/minispecsdom/seq_test.go`
+- [x] test-Renumber.md → `internal/update/renumber_test.go`
 
 ## Documentation
 

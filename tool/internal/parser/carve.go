@@ -412,6 +412,13 @@ func EditFiles(edits ...FileEdit) error {
 	return nil
 }
 
+// CRC: crc-Renumber.md | R639
+// RenderFile reads path and renders it, writing nothing: a plan a verb can report before any
+// file is written, a ReadBackError recovered into a refusal as EditFiles recovers it.
+func RenderFile(path string, render func(src string) (string, error)) (src, out string, err error) {
+	return renderFile(path, render)
+}
+
 // renderFile reads path and renders it, writing nothing.
 func renderFile(path string, render func(src string) (string, error)) (src, out string, err error) {
 	b, err := os.ReadFile(path)

@@ -2,6 +2,7 @@ package minispecsdom
 
 import (
 	"cmp"
+	"fmt"
 	"regexp"
 	"slices"
 	"strconv"
@@ -15,6 +16,8 @@ var (
 	// seqTokenRe is a step ID read loosely — any letters on a segment — and the optional
 	// trailing dot, followed by whitespace or the line's end; parseStepID then decides.
 	seqTokenRe = regexp.MustCompile(`^(\d+[a-z]*(?:\.\d+[a-z]*)*)(\.?)(?:\s|$)`)
+	// stepIDRe is a step ID read strictly, as a map entry must be written: no dot after it.
+	stepIDRe = regexp.MustCompile(`^\d+[a-z]?(?:\.\d+[a-z]?)*$`)
 )
 
 // CRC: crc-SeqSdom.md | R616
@@ -258,4 +261,245 @@ func (s *Seq) Unread() []Unread {
 	u := unbalanced(s.ctx)
 	byLine(u)
 	return u
+}
+
+// CRC: crc-SeqSdom.md | R630
+// StepRename is one map entry: the subtree rooted at From moves to To.
+type StepRename struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// CRC: crc-SeqSdom.md | R630
+// ParseStepMap reads comma-separated `from=to` entries; the IDs themselves are Moves' to check.
+func ParseStepMap(text string) ([]StepRename, error) {
+	var out []StepRename
+	for _, e := range strings.Split(text, ",") {
+		from, to, ok := strings.Cut(e, "=")
+		from, to = strings.TrimSpace(from), strings.TrimSpace(to)
+		if !ok || from == "" || to == "" {
+			return nil, fmt.Errorf("map entry %q: want from=to, each a step ID", e)
+		}
+		out = append(out, StepRename{From: from, To: to})
+	}
+	return out, nil
+}
+
+// CRC: crc-SeqSdom.md | R630
+// MapStepID moves id by the root holding it, by segment: the root's segments are replaced with
+// its target's and the rest kept. An ID within no root, or one the grammar refuses, is unchanged.
+func MapStepID(id string, roots []StepRename) (string, bool) {
+	ids, ok := parseStepID(id)
+	if !ok {
+		return id, false
+	}
+	for _, r := range roots {
+		if StepWithin(id, r.From) {
+			from, _ := parseStepID(r.From)
+			to, _ := parseStepID(r.To)
+			return stepIDText(append(to, ids[len(from):]...)), true
+		}
+	}
+	return id, false
+}
+
+// hasWithin reports whether any step in the file is root or beneath it.
+func (s *Seq) hasWithin(root string) bool {
+	for _, st := range s.Steps() {
+		if StepWithin(st.ID, root) {
+			return true
+		}
+	}
+	return false
+}
+
+// CRC: crc-SeqSdom.md | R631
+// Moves checks the map against the file and lists every step it moves, descendants included,
+// old and new, in ID order. Every refusal names the entry.
+func (s *Seq) Moves(roots []StepRename) ([]StepRename, error) {
+	for i, r := range roots {
+		entry := r.From + "=" + r.To
+		if !stepIDRe.MatchString(r.To) {
+			return nil, fmt.Errorf("map entry %s: %s is not a step ID the grammar reads", entry, r.To)
+		}
+		if !stepIDRe.MatchString(r.From) || !s.hasWithin(r.From) {
+			return nil, fmt.Errorf("map entry %s: no step in the file is within %s", entry, r.From)
+		}
+		if strings.Count(r.From, ".") != strings.Count(r.To, ".") {
+			return nil, fmt.Errorf("map entry %s: a renumber changes numbers, not nesting; %s and %s differ in depth", entry, r.From, r.To)
+		}
+		for j, o := range roots {
+			if i != j && StepWithin(r.From, o.From) {
+				return nil, fmt.Errorf("map entry %s: %s is within %s; name only subtree roots", entry, r.From, o.From)
+			}
+		}
+	}
+	holder := map[string]string{} // each new ID and the old ID that ends there
+	moved := map[string]bool{}
+	var moves []StepRename
+	for _, st := range s.Steps() {
+		if _, done := moved[st.ID]; done {
+			continue // a duplicate line: its ID is already placed
+		}
+		n, moving := MapStepID(st.ID, roots)
+		moved[st.ID] = moving
+		if old, taken := holder[n]; taken {
+			switch {
+			case moving && moved[old]:
+				return nil, fmt.Errorf("the map moves %s and %s both onto %s", old, st.ID, n)
+			case moving:
+				return nil, fmt.Errorf("the map moves %s onto %s, a step that is not moving", st.ID, n)
+			default:
+				return nil, fmt.Errorf("the map moves %s onto %s, a step that is not moving", old, n)
+			}
+		}
+		holder[n] = st.ID
+		if moving {
+			moves = append(moves, StepRename{From: st.ID, To: n})
+		}
+	}
+	slices.SortFunc(moves, func(a, b StepRename) int { return CompareStepIDs(a.From, b.From) })
+	return moves, nil
+}
+
+// CRC: crc-SeqSdom.md | R632
+// OpenMap is the map that opens a gap at step: it and every later sibling under its parent move
+// up by one — by number when step has no letter, by letter when it has one.
+func (s *Seq) OpenMap(step string) ([]StepRename, error) {
+	segs, ok := parseStepID(step)
+	if !stepIDRe.MatchString(step) || !ok || !s.hasWithin(step) {
+		return nil, fmt.Errorf("--open %s: no step in the file is within %s", step, step)
+	}
+	depth := len(segs)
+	parent, at := segs[:depth-1], segs[depth-1]
+	seen := map[string]bool{}
+	var out []StepRename
+	for _, st := range s.Steps() {
+		ss, _ := parseStepID(st.ID)
+		if len(ss) < depth || !slices.Equal(ss[:depth-1], parent) {
+			continue
+		}
+		seg, to := ss[depth-1], ss[depth-1]
+		switch {
+		case at.letter == 0 && seg.n >= at.n:
+			to.n++
+		case at.letter != 0 && seg.n == at.n && seg.letter >= at.letter:
+			if seg.letter == 'z' {
+				return nil, fmt.Errorf("--open %s: %s cannot move past z; make the step a child, or renumber by number", step, stepIDText(ss[:depth]))
+			}
+			to.letter++
+		default:
+			continue
+		}
+		from := stepIDText(ss[:depth])
+		if !seen[from] {
+			seen[from] = true
+			out = append(out, StepRename{From: from, To: stepIDText(append(slices.Clone(parent), to))})
+		}
+	}
+	slices.SortFunc(out, func(a, b StepRename) int { return CompareStepIDs(a.From, b.From) })
+	return out, nil
+}
+
+// CRC: crc-SeqSdom.md | R633, R634
+// WidthChange is one line whose step ID changed width: the whole line before and after, and
+// whether the padding absorbed it, leaving the line its old width.
+type WidthChange struct {
+	Line     int    `json:"line"`
+	Old      string `json:"old"`
+	New      string `json:"new"`
+	InFence  bool   `json:"inFence"`
+	Absorbed bool   `json:"absorbed"`
+}
+
+// CRC: crc-SeqSdom.md | R633
+// splicePlan is the bytes one step's new ID replaces, and what replaces them. A widened ID takes
+// its extra columns from the spaces after it and its trailing dot while one would remain, else,
+// in a fence only, from the spaces before it; a narrowed ID pads after itself unless it ends
+// its line; anything else replaces the ID alone.
+func splicePlan(src string, st Step, id string) (start, end int, text string) {
+	delta := len(id) - (st.end - st.start)
+	tok, dot := st.end, ""
+	if tok < len(src) && src[tok] == '.' {
+		tok, dot = tok+1, "."
+	}
+	follow := 0
+	for tok+follow < len(src) && src[tok+follow] == ' ' {
+		follow++
+	}
+	lead := 0
+	for st.start-lead > 0 && src[st.start-lead-1] == ' ' {
+		lead++
+	}
+	atEOL := tok+follow == len(src) || src[tok+follow] == '\n' || src[tok+follow] == '\r'
+	switch {
+	case delta > 0 && follow > delta:
+		return st.start, tok + delta, id + dot
+	case delta > 0 && st.InFence && lead >= delta:
+		return st.start - delta, st.end, id
+	case delta < 0 && !atEOL:
+		return st.start, tok, id + dot + strings.Repeat(" ", -delta)
+	}
+	return st.start, st.end, id
+}
+
+// CRC: crc-SeqSdom.md | R633, R634
+// Renumber is the sequence file's one write: each step the map moves has its new ID spliced
+// into the span the reader recorded, by splicePlan. The render is parsed afresh and must hold
+// every step at its new ID, in line order, and no malformed line the source lacked, or the write
+// panics with a ReadBackError. On success the Seq is the fresh parse; it returns every line whose
+// ID changed width.
+func (s *Seq) Renumber(roots []StepRename) ([]WidthChange, error) {
+	if _, err := s.Moves(roots); err != nil {
+		return nil, err
+	}
+	type cut struct {
+		start, end int
+		text       string
+		st         Step
+		resized    bool
+	}
+	var cuts []cut
+	var want []string
+	for _, st := range s.Steps() {
+		id, moved := MapStepID(st.ID, roots)
+		want = append(want, id)
+		if moved {
+			start, end, text := splicePlan(s.src, st, id)
+			cuts = append(cuts, cut{start, end, text, st, len(id) != len(st.ID)})
+		}
+	}
+	err := s.doc.Mutate(func() error {
+		for _, c := range cuts {
+			if err := s.replaceSpan(c.start, c.end, c.text); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	out, err := s.Render()
+	if err != nil {
+		return nil, err
+	}
+	fresh := ParseSeq(out)
+	var got []string
+	for _, st := range fresh.Steps() {
+		got = append(got, st.ID)
+	}
+	ok := slices.Equal(got, want) && len(fresh.Malformed()) == len(s.Malformed())
+	mustReadBack("Seq", "Renumber", fmt.Sprint(roots), ok, strings.Join(want, " "), strings.Join(got, " "))
+	oldLines, newLines := strings.Split(s.src, "\n"), strings.Split(out, "\n")
+	var changes []WidthChange
+	for _, c := range cuts {
+		if c.resized {
+			i := c.st.line - 1
+			changes = append(changes, WidthChange{Line: c.st.line, Old: oldLines[i], New: newLines[i],
+				InFence: c.st.InFence, Absorbed: len(oldLines[i]) == len(newLines[i])})
+		}
+	}
+	*s = *fresh
+	return changes, nil
 }

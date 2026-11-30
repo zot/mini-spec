@@ -307,8 +307,19 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 17
 **Fire alarm:** keep the checked-out branch in the list. Red: `main` is named as a branch not searched, which is the one the query did search.
 **Inject:** internal/project/git.go:Git.OtherBranches
-@alarm-hash: af327680660cf189
-**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with the checked-out branch kept, main was named as a branch not searched; restore byte-clean
+@alarm-hash: 15f1af3c83e05dbb
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: re-pulled because OtherBranches' trim changed; with the checked-out branch kept, main was named as a branch not searched; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #134: with the checked-out branch kept, main was named as a branch not searched; restore byte-clean
+## Test: the first branch in git's order is named
+**Purpose:** R629, R638
+**Input:** a repository on `main` with one other branch, `alpha`, which sorts before it
+**Expected:** other branches `alpha`. Found 2026-11-30 by `update renumber`'s branch test: trimming git's whole output took the two spaces that mark the first line as another branch, so this repository's `before-sdom` was missing from every `query seq-refs` report since #134, and Alarm 17's fixture, whose first line was the checked-out branch, could not show it
+**Refs:** crc-Git.md
+**Code:** internal/project/branches_test.go
+**Alarm:** 19
+**Fire alarm:** trim git's output with `strings.TrimSpace` before splitting it. Red: `alpha` is not named.
+**Inject:** internal/project/git.go:Git.OtherBranches
+@alarm-hash: 15f1af3c83e05dbb
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: with git's whole output trimmed by TrimSpace, alpha was not named; restore byte-clean
 
 ## Test: a tracked directory is not a file
 **Purpose:** R628

@@ -1,5 +1,5 @@
 # SeqSdom
-**Requirements:** R616-623, R626
+**Requirements:** R616-623, R626, R630-634
 
 The sequence diagram schema: embeds the markdown base, owns one sequence file's document, and
 derives its numbered steps from that single parse when first asked for — fenced and prose lines
@@ -26,12 +26,26 @@ alike. The step grammar's one home, insertion letters included.
   (R621)
 - `StepWithin(id, root)`: root's segments begin id, letters included, so `2.3` holds `2.3.2a.1` and never `2.30` or `2.3a` (R626)
 - `Unread()`: groups the base parse left open (R623)
+- `ParseStepMap(text)` / `MapStepID(id, roots)`: the map's entries, and the one place an ID moves
+  — by the root holding it, its segments replaced and the rest kept (R630)
+- `Moves(roots)`: the map checked against the file — a source nothing is within, a source within
+  another, a target the grammar refuses or of another depth, two steps on one ID — and every step
+  it moves, in ID order (R631)
+- `OpenMap(step)`: that step and its later siblings, up one by number or by letter (R632)
+- `Renumber(roots)`: the one write — each moved ID spliced into its span, the padding traded by
+  the width rules, the render read back; returns the width changes (R633, R634)
 
 ## Constraints
 - **A view never mutates the document**: the steps read the one base render (R622)
+- **The one write reads itself back**: every step at its new ID, in line order, or a
+  `ReadBackError` and nothing written (R634)
 - **Prose and drawing are content**: nothing outside a step is reported but an unclosed group
   (R623)
 
 ## Collaborators
 - markdownDoc: the base parse, `inCode`, and the render every view reads
-- Parser: `parser.ParseSeqDoc` moves onto it in `carves/seq-diagrams.md` Item 2
+- Parser: `parser.ParseSeqDoc` is a file-path wrapper over it
+- Renumber: the `update renumber` verb writes through `Renumber`
+
+## Sequences
+- seq-renumber.md

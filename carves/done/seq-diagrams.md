@@ -1,6 +1,6 @@
 # Carve: sequence diagrams onto sdom
 
-The sub-carve for [sdom.md](sdom.md) Item 4.4: the sequence diagrams (`design/seq-*.md`) are read
+The sub-carve for [sdom.md](../sdom.md) Item 4.4: the sequence diagrams (`design/seq-*.md`) are read
 by `parser.ParseSeqDoc`, a 156-line line scanner with one regex, `seqItemRe`, that takes each
 line's leading dotted number as a step ID and ignores everything else in the file. It reads every
 line alike — fenced diagram, prose step list or paragraph — and nothing reads the file back as a
@@ -8,7 +8,7 @@ document. Every other converted kind now parses once into `minispecsdom` and rou
 byte.
 
 **Provenance.** Reached 2026-11-29 as the sdom carve's next open part, after 4.3 finished
-([crc-cards.md](done/crc-cards.md)). Measured that day:
+([crc-cards.md](crc-cards.md)). Measured that day:
 
 - **Callers.** Two, both in `internal/validate/validate.go`: the fragment check behind every
   `Seq: seq-x.md#n.m` comment, and `validateSeqNumbering` (contiguity gaps and duplicate IDs). No
@@ -46,7 +46,7 @@ byte.
 - [x] ~~**Item 1 — a `minispecsdom` sequence reader: one parse, the steps as a view.**~~ **LANDED (2026-11-29 — `#132`.)**
 - [x] ~~**Item 2 — `validate` moves onto it, one parse per file.**~~ **LANDED (2026-11-29 — `#133`.)**
 - [x] ~~**Item 3 — the tool finds every reference to a step and the steps beneath it.**~~ **LANDED (2026-11-30 — `#134`.)**
-- [ ] **Item 4 — `renumber`: the tool splices new step numbers in from a map, and moves every reference with them.** **OPEN (not queued.)**
+- [x] ~~**Item 4 — `renumber`: the tool splices new step numbers in from a map, and moves every reference with them.**~~ **LANDED (2026-11-30 — `#135`.)**
 
 ## Decisions
 
@@ -80,13 +80,39 @@ ID's own padding — "if there are leading or following spaces, an extra digit c
 likewise, losing a digit can replace it with a following space." That trade is local to the ID's
 bytes and needs no model of the art.
 
-*Edges proposed (Daneel, 2026-11-29), not yet Bill's:* a following space is taken only when at
+*Edges proposed (Daneel, 2026-11-29), accepted (Bill, 2026-11-30):* a following space is taken only when at
 least two follow, since the grammar needs whitespace after an ID (`2.3.9 text` would become
 `2.3.10text`); it is preferred, keeping both the number's start and the text's column. A leading
 space is taken only inside a fence, where indentation is drawing; outside one, in a prose step
 list, indentation decides markdown's nesting and is left alone. A narrowed ID is padded with one
 space after it, always. Letters remain
 the cheap way to insert; the renumber is the cleanup, and can turn letters back into numbers.
+
+**DECIDED (Bill, 2026-11-30): the branch check counts only what a branch added.** The carve first
+said the verb refuses when another branch or worktree cites a moving step at all. Measured that
+day, that fires on nearly every branch: a branch forked from main carries main's references
+unchanged — `new-sdom` 478, `before-sdom` 133, ark's `checkpoint-before-gemini` 45 — and merging it
+takes main's rewritten lines anyway. The danger is a reference the branch **added or changed since
+its merge base** with the current branch, which comes back meaning another step; only `old-sdom`
+has any (301 added lines citing a step). So the verb refuses on references to a moving step in
+the lines a branch added since that merge base, and in a worktree's uncommitted changes, and names
+each one.
+
+**DECIDED (Bill, 2026-11-30): history is `DONE.md` and every carve `done/` folder.** References
+there keep the ID they had and are listed as kept; every other owned document and all code move
+with the steps. A live carve is current intent, landed parts included.
+
+**DECIDED (Bill, 2026-11-30): no backup copy.** Proposed by Daneel the same day. Item 4 first said the file goes to
+`.minispec/backup/` before the write. `specs/backup.md` scopes the backup slot to the trajectory
+verbs' own transitions and says the `update` verbs do not retrofit onto it, so the verb does
+without: every file is rendered and read back before the first write, each write is a temp file
+and a rename, the sequence file goes first so an interrupted run shows in it, and `--dry-run`
+shows the plan. A crash between two renames is recovered from git for tracked files.
+
+**Found while building Item 4 (2026-11-30): `OtherBranches` lost the first branch.** It trimmed
+git's whole output, taking the two spaces that mark the first line as another branch, so every
+`query seq-refs` report since `#134` omitted this repository's `before-sdom`. The renumber's branch
+test found it; fixed and given an alarm of its own in the same item.
 
 **DECIDED (Bill, 2026-11-29): one letter per segment.** A step that would need a second —
 between two lettered steps, or past `z` — is a `validate` error naming the two ways out: make it a
@@ -142,7 +168,7 @@ yet.
 `validate`'s fragment check and its numbering check read sequence files through Item 1, and each
 file is parsed **once per run** however many references cite it. `parser.ParseSeqDoc` becomes a
 file-path wrapper over it, as the other converted kinds' parsers did; whether the wrappers retire
-is [sdom.md](sdom.md) Item 7's question. Measured before and after on both repositories: the
+is [sdom.md](../sdom.md) Item 7's question. Measured before and after on both repositories: the
 missing-anchor list, the numbering gaps and the duplicate IDs must be identical — ark's two
 report on `seq-add.md` included, which the reader keeps — except for the one difference decided:
 the missing-anchor report for `seq-reconcile.md#2.3.2a` is gone, ark's 17 lettered steps (that one
@@ -201,11 +227,13 @@ for each step ID and changes no other byte.
   references, both width lists — and writes nothing, so the judgment can come first.
 - **"Safe for the user" is the tool's call.** Item 3 cannot see other branches or worktrees, which
   is exactly where a renumber goes wrong without a trace: a branch made before it merges a
-  reference to a step that now means something else. So the verb searches every local branch and
-  worktree for references to a step it is moving and refuses when any cites one, naming them. An
-  agent never has to judge that for itself.
-- **History is not rewritten.** DONE entries, carves' landed lines and commit messages that quote
-  a step ID keep the ID they had: they record what it meant then.
+  reference to a step that now means something else. So the verb reads every other local branch's
+  lines added since its merge base with the current branch, and every other worktree's uncommitted
+  changes, and refuses when any cites a step it is moving, naming them (decided above). An agent
+  never has to judge that for itself.
+- **History is not rewritten.** `DONE.md` and every carve `done/` folder keep the ID they had,
+  and the references kept are listed; commit messages are never touched. They record what it
+  meant then.
 
 Measured as the others are: a renumber of a real diagram's copy in both repositories, with the
 references counted before and after by Item 3 and by an independent census, and fire alarms for the

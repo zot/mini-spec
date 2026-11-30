@@ -72,6 +72,12 @@
 - **R584:** `update inject` **removes the `@alarm-hash:` line** whether or not it voids the record: the fingerprint was taken over the old sites
 - **R586:** `update check` and `update uncheck` **write nothing when the box already carries the mark asked for**, and report that it was *already* checked or unchecked and that nothing was written; only a box whose mark changes is reported as `Checked` or `Unchecked`
 - **R593:** `update number-alarms` takes a test design by its **design-relative name**, as `update pulled` and `update inject` do, from wherever the command finds the design root; a path that already resolves is read too, and a name that resolves neither way is refused naming the design-relative form
+- **R635:** `update renumber <seq-file> (<map> | --open <step>)` moves the file's steps through `Moves` and `Renumber`, the file found in the design directory first and then as a path; a refused map leaves every file untouched
+- **R636:** `update renumber` rewrites, through `MapStepID`, every citation of a moving step of the file in the `query seq-refs` population, matched by base name: tracked markdown and sited documents whole, and the comments of tracked code files a language table reads; code outside comments is never touched
+- **R637:** `update renumber` keeps and lists as history every citation in the done file or a carve `done/` folder, and reports without rewriting a citation, within a moving step, of a step the file does not have
+- **R638:** `update renumber` refuses before any write, naming the branch or worktree, file, line and citation, when a moving step is cited in a line another local branch added since its merge base with the current branch, or in a line another worktree's files added since that merge base, its untracked files read whole
+- **R639:** `update renumber` renders and reads back every file before writing any, through `parser.EditFiles`, the sequence file first, and refuses a file that changed after it was read
+- **R640:** `update renumber` reports the steps moved, each reference rewritten with its `file:line` and old and new text, each kept as history, each not found, the absorbed and the unabsorbed width changes with their lines and fence, every line left longer than 150 characters, and what it read and could not; `--dry-run` reports the same, with the branch and worktree citations that would refuse, and writes nothing
 
 ## Feature: Validate
 **Source:** specs/validate.md
@@ -952,6 +958,11 @@
 - **R622:** `Steps()` is a lazy view over the one base parse, in line order; each step carries its ID as written without a trailing dot, its line, the span of its ID text, and whether it sits in a fence
 - **R623:** Unread is any group the base parse left open, with its line; prose, headings and drawing are content and never unread
 - **R626:** A step is within another when the other's segments begin it, segment for segment, letters included: `2.3.2a.1` is within `2.3`, while `2.30` and `2.3a` are not; a step is within itself; `StepWithin(id, root)` is that test
+- **R630:** `ParseStepMap` reads comma-separated `from=to` entries, each side a step ID; `MapStepID(id, roots)` moves an ID by the one root it is within, replacing that root's segments with its target's and keeping the rest, and leaves an ID within no root unchanged
+- **R631:** `Moves(roots)` refuses, naming the entry, a source no step in the file is within, a source within another source, a target the grammar does not read or with a different number of segments than its source, and two distinct steps ending on one ID; otherwise it lists every step that moves, descendants included, old and new, in ID order
+- **R632:** `OpenMap(step)` maps that step and every later sibling under its parent up by one, by number when the step has no letter and by letter when it has one; a letter past `z` is refused
+- **R633:** `Renumber(roots)` splices each moved step's new ID into the span the reader recorded and changes no other byte but padding: a widened ID takes columns from the spaces after it and its trailing dot when at least one space remains, otherwise, inside a fence only, from the spaces before it; a narrowed ID gives them back as spaces after it unless it ends its line
+- **R634:** After `Renumber` the render is parsed afresh and must hold every step at its new ID in the same line order with no malformed line the source lacked, or the write panics with a `ReadBackError`; it returns each line whose width the splice changed or traded, with its old and new text, whether the trade absorbed it, and whether it sits in a fence
 
 ## Feature: Step References
 **Source:** specs/queries.md

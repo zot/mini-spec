@@ -401,6 +401,81 @@ never stages, and git finds the rename at commit time.
 **It reports the move, each rewrite per file with old and new destination, each link left,
 and the counts**, zeros included. Resolves at the repository root; needs no design root.
 
+## minispec update renumber `<seq-file>` (`<map>` | --open `<step>`) [--dry-run]
+
+Renumbers steps in one sequence diagram and moves every reference with them, in one act
+(`carves/seq-diagrams.md` Item 4). Letters are the cheap way to insert a step; the renumber is
+the cleanup, run when an agent or the user wants the numbers tidy again. The tool does the
+splicing (Bill, 2026-11-29): the agent names a map and never rewrites the file, so no content
+change can ride in under a renumber.
+
+**The map names subtree roots**: `2.3.3=2.3.4,2.3.4=2.3.5`. An entry carries every step within
+its source, by segment (`2.3.3=2.3.4` moves `2.3.3.1` to `2.3.4.1`), so descendants are never
+listed, and a source within another source is refused. Turning a letter back into a number is an
+entry like any other (`2.3.2a=2.3.3`, beside the shift that makes room). `--open <step>` is the
+common case written for you: that step and every later sibling under its parent move up by one —
+by number when the step has no letter (`--open 2.3.3` moves `2.3.3`, `2.3.3a` and `2.3.4` to
+`2.3.4`, `2.3.4a` and `2.3.5`), by letter when it has one (`--open 2.3.3a` moves `2.3.3a` and
+`2.3.3b` to `2.3.3b` and `2.3.3c`).
+
+**The map is applied at once, not entry by entry**, since a shift is a chain. Checked before any
+byte moves, each a refusal naming the entry: every source is a step in the file; no source is
+within another; every target is a step ID the grammar reads, with as many segments as its source
+— a renumber changes numbers, not nesting; and no two distinct steps end on one ID, which covers
+both two sources onto one target and a target meeting a step that is not moving. Gaps are
+allowed: opening them is the point.
+
+**The steps are spliced, and nothing else in the file moves.** The new ID replaces the bytes the
+reader recorded for the old one; the rest of the line stays byte for byte, except the padding a
+width change trades (Bill, 2026-11-29 and 2026-11-30):
+
+- **A widened ID** (`2.3.9` to `2.3.10`) takes its extra columns from the spaces after it — after
+  its trailing dot, if it has one — when at least one space would remain, so the text keeps its
+  column and the ID its start. Failing that, inside a fenced diagram only, it takes them from the
+  spaces before it, where indentation is drawing; outside a fence indentation decides markdown's
+  nesting and is never touched.
+- **A narrowed ID** gives its columns back as spaces after it, unless it ends its line.
+- **Anything else is not absorbed**: the line grows, and is reported.
+
+The reader parses the result and must find every step at its new ID, in the same order, and no
+new malformed line, or nothing is written.
+
+**Every reference moves with its step.** The population is `query seq-refs`'s: every citation of
+the file in every tracked markdown file and sited document, fenced or not, and every citation in a
+comment of every tracked code file a language table reads — a comment the traceability grammar
+read only in part included, since its citation still names the step. A citation matches by the
+file's base name, as the query does; its fragment is mapped by segment through the same map. Code
+outside comments is not touched. **History keeps the ID it had** (Bill, 2026-11-30): a citation in
+the done file or in any carve `done/` folder records what the step meant then, and is listed as
+kept, not rewritten. A citation to a step the file does not have, within a step that is moving, is
+reported, not guessed at.
+
+**"Safe for the user" is the tool's call, and it refuses where a reference it cannot move would
+come back meaning another step** (Bill, 2026-11-30). For every other local branch, the lines that
+branch added since its merge base with the current branch; for every other worktree, its working
+files' lines added since that merge base, untracked files whole. A citation there of a step that is
+moving is a refusal naming each one — branch or worktree, file, line, citation. A branch that only
+carries the current branch's references, unchanged, is not: merging it takes the rewritten lines.
+Measured 2026-11-30: counting every reference would have refused on five of this repository's six
+other branches, none of which had changed one.
+
+**All or nothing.** Every file is rendered and read back in memory before any is written, through
+the one all-or-nothing write the update verbs share, and a file that changed after it was read is a
+refusal. Each file is replaced by temp file and rename, so none is ever half written. **There is no
+backup copy** (Bill, 2026-11-30 — the carve's first draft had one): the backup slot
+covers the trajectory verbs' own transitions only, so a crash between two renames is recovered from
+git for tracked files, and the sequence file is written first so that an interrupted run is visible
+in it; `--dry-run` shows the whole plan before anything is written.
+
+**It reports the plan, and `--dry-run` reports it and writes nothing**: the map as applied — every
+step moved, descendants included, old and new; each reference rewritten with its `file:line`, old
+and new; each kept as history; each not found in the file; the width changes in two lists, absorbed
+and not absorbed, each with its line's old and new text and whether it sits in a fenced diagram,
+absorbed lines included because their ID now sits a column off its neighbors'; any line the splice
+leaves longer than 150 characters; what was read and what could not be; and, under `--dry-run`, the
+branch and worktree citations that would refuse. Resolves at the repository root; the sequence file
+is found in the design directory first, then as a path.
+
 ## minispec update repair-links [file...]
 
 Repairs the links a carve's move broke, in both directions. When `trajectory-tool.md` moved

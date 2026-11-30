@@ -242,11 +242,12 @@ func descSep(text string) (int, int) {
 
 // CommentText is one comment's interior as written, at its opener's offset.
 type CommentText struct {
-	Offset int
+	Offset int // the opener's
+	Start  int // the interior's, where Text begins (R636)
 	Text   string
 }
 
-// CRC: crc-TraceabilityComment.md | R628
+// CRC: crc-TraceabilityComment.md | R628, R636
 // CommentTexts is every comment's interior as written, traceability comment or not, in document
 // order: what a reader of citations needs from the comments Parse turns away. Call it before
 // Comments, which re-granulates the comments it accepts.
@@ -275,7 +276,7 @@ func CommentTexts(d *sdom.Doc, ctx *sdom.BracketContext) []CommentText {
 			t, _ := in.Render()
 			sb.WriteString(t)
 		}
-		out = append(out, CommentText{Offset: o.Location().Offset(), Text: sb.String()})
+		out = append(out, CommentText{Offset: o.Location().Offset(), Start: o.Location().Offset() + len(s), Text: sb.String()})
 	}
 	return out
 }

@@ -678,13 +678,14 @@ func (g *Git) TrackedFiles() ([]string, error) {
 
 // CRC: crc-Git.md | R629
 // OtherBranches is every local branch but the one checked out, by short name, in git's order.
+// Only newlines are trimmed: each other branch's line begins with the two spaces that mark it.
 func (g *Git) OtherBranches() ([]string, error) {
 	out, err := g.run("for-each-ref", "--format=%(HEAD) %(refname:short)", "refs/heads")
 	if err != nil {
 		return nil, err
 	}
 	var names []string
-	for _, l := range strings.Split(strings.TrimSpace(out), "\n") {
+	for _, l := range strings.Split(strings.TrimRight(out, "\n"), "\n") {
 		if name, ok := strings.CutPrefix(l, "  "); ok {
 			names = append(names, name)
 		}
@@ -800,4 +801,107 @@ func (g *Git) HeadOnRemote() ([]string, error) {
 		return nil, nil // no commits yet
 	}
 	return strings.Fields(out), nil
+}
+
+// AddedLine is one line another branch or worktree added since its merge base with HEAD.
+type AddedLine struct {
+	Where string `json:"where"` // the branch name, or the worktree's path
+	File  string `json:"file"`
+	Line  int    `json:"line"`
+	Text  string `json:"text"`
+}
+
+// emptyTree is git's empty tree, the base for a branch that shares no history with HEAD.
+const emptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+// CRC: crc-Git.md | R638
+// AddedSince is every line another local branch added since its merge base with HEAD, and every
+// line another worktree's files added since that merge base — its commits and its uncommitted
+// changes in one diff, its untracked files whole. A branch that only carries HEAD's history adds
+// nothing, however much it holds.
+func (g *Git) AddedSince() ([]AddedLine, error) {
+	var out []AddedLine
+	branches, err := g.OtherBranches()
+	if err != nil {
+		return nil, err
+	}
+	for _, b := range branches {
+		diff, err := g.zeroContextDiff(g.mergeBase(b), "refs/heads/"+b)
+		if err != nil {
+			return nil, fmt.Errorf("diff of branch %s: %w", b, err)
+		}
+		out = append(out, addedLines(b, diff)...)
+	}
+	worktrees, err := g.OtherWorktrees()
+	if err != nil {
+		return nil, err
+	}
+	for _, wt := range worktrees {
+		w := NewGit(wt)
+		head, err := w.run("rev-parse", "HEAD")
+		if err != nil {
+			return nil, fmt.Errorf("worktree %s: %w", wt, err)
+		}
+		diff, err := w.zeroContextDiff(g.mergeBase(strings.TrimSpace(head)))
+		if err != nil {
+			return nil, fmt.Errorf("diff of worktree %s: %w", wt, err)
+		}
+		out = append(out, addedLines(wt, diff)...)
+		untracked, err := w.run("ls-files", "--others", "--exclude-standard", "-z")
+		if err != nil {
+			return nil, fmt.Errorf("worktree %s: %w", wt, err)
+		}
+		for _, f := range strings.Split(strings.TrimRight(untracked, "\x00"), "\x00") {
+			if f == "" {
+				continue
+			}
+			b, err := os.ReadFile(filepath.Join(wt, f))
+			if err != nil {
+				continue // vanished, or not a file: nothing added
+			}
+			for i, l := range strings.Split(string(b), "\n") {
+				out = append(out, AddedLine{Where: wt, File: f, Line: i + 1, Text: l})
+			}
+		}
+	}
+	return out, nil
+}
+
+// zeroContextDiff is git's diff of revs with no context lines, the paths prefixed a/ and b/
+// whatever the user's configuration, for addedLines to read.
+func (g *Git) zeroContextDiff(revs ...string) (string, error) {
+	args := []string{"diff", "-U0", "--no-color", "--no-ext-diff", "--no-renames", "--src-prefix=a/", "--dst-prefix=b/"}
+	return g.run(append(args, revs...)...)
+}
+
+// mergeBase is the merge base of HEAD and rev, or the empty tree when they share no history.
+func (g *Git) mergeBase(rev string) string {
+	mb, err := g.run("merge-base", "HEAD", rev)
+	if err != nil {
+		return emptyTree
+	}
+	return strings.TrimSpace(mb)
+}
+
+// addedLines reads a zero-context unified diff for its added lines, each at its new line number.
+func addedLines(where, diff string) []AddedLine {
+	var out []AddedLine
+	file, line := "", 0
+	for _, l := range strings.Split(diff, "\n") {
+		switch {
+		case strings.HasPrefix(l, "+++ "):
+			file = strings.TrimPrefix(strings.Trim(strings.TrimPrefix(l, "+++ "), `"`), "b/")
+		case strings.HasPrefix(l, "@@ "):
+			// @@ -a,b +c,d @@
+			if _, plus, ok := strings.Cut(l, " +"); ok {
+				num, _, _ := strings.Cut(plus, " ")
+				num, _, _ = strings.Cut(num, ",")
+				line, _ = strconv.Atoi(num)
+			}
+		case strings.HasPrefix(l, "+") && file != "/dev/null":
+			out = append(out, AddedLine{Where: where, File: file, Line: line, Text: l[1:]})
+			line++
+		}
+	}
+	return out
 }

@@ -16,11 +16,12 @@ import (
 // its fields. Refs are expanded — `R5-R8` is four entries — and spelled `Rn`, the way every
 // other check spells them.
 type HarvestComment struct {
-	Line int
-	Text string // the comment as written, on one line (R502)
-	CRC  []string
-	Seq  []string
-	Refs []string
+	Line   int
+	Offset int    // a Raw comment's interior, in bytes from the file's start (R636)
+	Text   string // the comment as written, on one line (R502)
+	CRC    []string
+	Seq    []string
+	Refs   []string
 }
 
 // FileHarvest is one code file's traceability comments, in document order.
@@ -115,9 +116,10 @@ func HarvestFile(root, path string, configured minispecsdom.Configured) (FileHar
 	bp := sdom.NewBracketParser(lang)
 	doc := sdom.Parse(src, 0, bp)
 	ctx := bp.Context()
-	// Every comment as written, read before Comments re-granulates the ones it accepts. R628
+	// Every comment as written, read before Comments re-granulates the ones it accepts, each
+	// with where its interior starts so a citation in it can be rewritten in place. R628, R636
 	for _, ct := range minispecsdom.CommentTexts(doc, ctx) {
-		fh.Raw = append(fh.Raw, HarvestComment{Line: lineAt(src, ct.Offset), Text: ct.Text})
+		fh.Raw = append(fh.Raw, HarvestComment{Line: lineAt(src, ct.Offset), Offset: ct.Start, Text: ct.Text})
 	}
 	// step 2.3
 	comments, err := minispecsdom.Comments(doc, ctx)

@@ -2,8 +2,8 @@
 
 The reader over a mini-spec sequence diagram, `design/seq-*.md`: it embeds the markdown base,
 **owns the file's DOM**, and adds what a sequence file has that markdown does not — its numbered
-steps. Nothing calls it yet; `validate`'s anchor and numbering checks move onto it next
-(`carves/seq-diagrams.md`).
+steps. `validate`'s anchor and numbering checks read it, `query seq-refs` matches through its
+grammar, and `update renumber` writes through it (`carves/seq-diagrams.md`).
 
 ```go
 type Seq struct { /* the document, its context, the views */ }
@@ -28,6 +28,19 @@ func (st Step) Span() (start, end int) // the ID's bytes at parse time, trailing
 
 func CompareStepIDs(a, b string) int
 func StepWithin(id, root string) bool  // id is root or beneath it, by segment
+
+type StepRename struct{ From, To string }
+func ParseStepMap(text string) ([]StepRename, error)            // `2.3.3=2.3.4,2.3.4=2.3.5`
+func MapStepID(id string, roots []StepRename) (string, bool)     // id moved by the root holding it
+func (s *Seq) OpenMap(step string) ([]StepRename, error)         // step and its later siblings, up one
+func (s *Seq) Moves(roots []StepRename) ([]StepRename, error)    // checked; every step moved, in ID order
+func (s *Seq) Renumber(roots []StepRename) ([]WidthChange, error) // the one write
+
+type WidthChange struct {
+    Line             int
+    Old, New         string // the whole line before and after
+    InFence, Absorbed bool
+}
 ```
 
 ## What it reads
@@ -65,3 +78,20 @@ real sequence files of this repository and ark as well as fixtures.
 
 **Unread** is any group the base parse left open, with its line. Prose, headings and drawing are
 content, never unread.
+
+## The one write: renumbering
+
+**`Renumber` splices each moved step's new ID into the span the reader recorded for it**, and
+changes no other byte but the padding a width change trades — the rules, the map's checks and the
+verb around it are `update renumber`'s, in [updates.md](updates.md). A map entry names a subtree
+root and carries every step within it by segment, so `MapStepID` is the one place a step ID is
+moved, for steps and references alike: the root holding the ID — at most one does, since no source
+is within another — has its segments replaced, the rest kept.
+
+**`Moves` checks the map against the file before anything is spliced** and lists every step that
+moves, descendants included, in ID order: what the verb reports as the map applied. **The write
+reads itself back**: the render is parsed afresh and must hold every step at its new ID in the same
+line order and no malformed line the source did not have, or the write panics with a read-back
+error and nothing reaches the file. It returns each line whose width the splice changed or traded,
+with whether the trade absorbed it and whether it sits in a fence.
+

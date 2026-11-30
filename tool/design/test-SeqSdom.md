@@ -72,3 +72,63 @@
 **Inject:** internal/minispecsdom/seq.go:StepWithin
 @alarm-hash: a3dee999d219fbfc
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with StepWithin comparing IDs as strings, 2.30 and 2.3a were within 2.3 and 2a.1 within 2; restore byte-clean
+
+## Test: a map root carries its subtree, by segment
+**Purpose:** R630
+**Input:** `ParseStepMap("2.3.3=2.3.4,2.3.2a=2.3.3")`, and `MapStepID` over `2.3.3`, `2.3.3.1`, `2.3.3a`, `2.3.2a.1`, `2.30`, `2.3.2`; and the malformed maps `2.3.3`, `2.3.3=`, `=2.3.4`, `2.3.3=2.3.4,`
+**Expected:** two entries in order; `2.3.4`, `2.3.4.1`, `2.3.3a` unchanged, `2.3.3.1`, `2.30` unchanged, `2.3.2` unchanged; each malformed map refused naming its entry
+**Refs:** crc-SeqSdom.md
+**Code:** internal/minispecsdom/seq_test.go
+**Alarm:** 7
+**Fire alarm:** move only an ID equal to a source. Red: `2.3.3.1` stays where it was while its parent moves, the subtree rule the carve asks an alarm for.
+**Inject:** internal/minispecsdom/seq.go:MapStepID
+@alarm-hash: f6df52f33420b914
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: with only an ID equal to a source moved, 2.3.3.1 and 2.3.2a.1 stayed where they were; restore byte-clean
+
+## Test: the map is checked against the file before anything moves
+**Purpose:** R631
+**Input:** a file with steps `2.3.1`, `2.3.2`, `2.3.2a`, `2.3.3`, `2.3.3.1`, `2.3.4`; maps: `2.3.3=2.3.4,2.3.4=2.3.5`; `2.3.9=2.3.10`; `2.3=2.4,2.3.3=2.3.5`; `2.3.3=2.3.4a.1`; `2.3.3=2.3.3aa`; `2.3.2=2.3.5,2.3.3=2.3.5`; `2.3.3=2.3.4`
+**Expected:** the shift lists `2.3.3`→`2.3.4`, `2.3.3.1`→`2.3.4.1`, `2.3.4`→`2.3.5` in ID order; then refusals naming, in turn, a source nothing is within, a source within another, a target of another depth, a target the grammar refuses, two sources onto one target, and a target meeting `2.3.4`, which is not moving
+**Refs:** crc-SeqSdom.md
+**Code:** internal/minispecsdom/seq_test.go
+**Alarm:** 8
+**Fire alarm:** drop the check that no two distinct steps end on one ID. Red: `2.3.2=2.3.5,2.3.3=2.3.5` is accepted, the map check the carve asks an alarm for.
+**Inject:** internal/minispecsdom/seq.go:Seq.Moves
+@alarm-hash: b7e0064a35a932d6
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: with the collision check dropped, 2.3.2=2.3.5,2.3.3=2.3.5 and 2.3.3=2.3.4 onto a step not moving were both accepted; restore byte-clean
+
+## Test: opening a gap moves the later siblings, by number or by letter
+**Purpose:** R632
+**Input:** a file with `2.3.2`, `2.3.3`, `2.3.3a`, `2.3.3a.1`, `2.3.4`, `2.4`; `OpenMap("2.3.3")`, `OpenMap("2.3.3a")`, `OpenMap("2.3.9")`; and a file with `1.1z`, `OpenMap("1.1z")`
+**Expected:** `2.3.3=2.3.4`, `2.3.3a=2.3.4a`, `2.3.4=2.3.5`, nothing under `2.4` or `2.3.2`; `2.3.3a=2.3.3b`; a refusal naming `2.3.9`; a refusal for the letter past `z`
+**Refs:** crc-SeqSdom.md
+**Code:** internal/minispecsdom/seq_test.go
+**Alarm:** 9
+**Fire alarm:** shift by number whatever the step. Red: `--open 2.3.3a` moves `2.3.3a` to `2.3.4a` and collides nothing it should, renumbering past the step asked.
+**Inject:** internal/minispecsdom/seq.go:Seq.OpenMap
+@alarm-hash: bb193e9afdf8f113
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: with every step shifted by number, --open 2.3.3a moved 2.3.3, 2.3.3a and 2.3.4, and 1.1z was not refused; restore byte-clean
+
+## Test: a splice trades padding by the width rules and nothing else moves
+**Purpose:** R633
+**Input:** a fixture with a fenced diagram and a prose step list: `│  2.9   text` (two spaces after), `│  2.9 text` (one, spaces before), `2.9. text` in prose with one space after its dot and indentation before, `   2.9.  text` in prose, `2.10   text` narrowed, `2.10` ending its line; renumbered `2.9=2.10` or `2.10=2.9` as each needs
+**Expected:** the following spaces taken where two or more follow, the text's column kept; the leading space taken inside the fence; nothing taken in prose with one space, the line one longer and reported unabsorbed; a narrowed ID padded with a space after it, and not at a line's end; every other byte of the fixture as it was
+**Refs:** crc-SeqSdom.md
+**Code:** internal/minispecsdom/seq_test.go
+**Alarm:** 10
+**Fire alarm:** take a leading space outside a fence too. Red: the prose step's indentation shrinks, changing markdown's nesting, and the line is reported absorbed.
+**Inject:** internal/minispecsdom/seq.go:splicePlan
+@alarm-hash: fac612ad73042d00
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #135, on the second pull: the first fixture had no indented prose line short of following spaces, so its prose line was indented; with a leading space taken outside a fence too, the splice failed with `sdom: Split is defined for *Text, got *sdom.Indent` — red by a crash on markdown's indentation node rather than by the shrunken indentation the record predicts; restore byte-clean
+
+## Test: every real sequence file renumbers and reads itself back
+**Purpose:** R633, R634
+**Input:** every `seq-*.md` in this repository's `tool/design/`, and ark's when `~/work/ark/design` exists: each file's first top-level step opened with `OpenMap`, then the map reversed
+**Expected:** each write reads back with every step at its new ID in line order; reversed, each file is byte for byte as it was, except where a width trade could not be undone, which the test names
+**Refs:** crc-SeqSdom.md
+**Code:** internal/minispecsdom/seq_test.go
+**Alarm:** 11
+**Fire alarm:** skip the last moved step's splice. Red: the read-back finds it at its old ID and the write panics with a `ReadBackError`, which the test reports instead of a silent half-renumbered file.
+**Inject:** internal/minispecsdom/seq.go:Seq.Renumber
+@alarm-hash: 552c380a26648e1b
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: with the last moved step's splice skipped, the read-back panicked with a ReadBackError naming the wanted and the found IDs; restore byte-clean

@@ -24,6 +24,8 @@ type SeqRef struct {
 	Line int    `json:"line"`
 	Form string `json:"form"` // "code" or "markdown"
 	Text string `json:"text"`
+
+	Offset int `json:"-"` // the citation's first byte in its file, where SeqCitations knows it (R636)
 }
 
 // SeqRefsAsked is one step asked about and every reference within it.
@@ -112,18 +114,20 @@ func unreadWithin(asked []string, cites []SeqRef) []string {
 	return out
 }
 
-// CRC: crc-Query.md | R628
+// CRC: crc-Query.md | R628, R636
 // docSeqRefs is every citation of a sequence file in one document, fenced or not, a sentence's
-// closing dot left off the fragment.
+// closing dot left off the fragment, each with its byte offset in text.
 func docSeqRefs(doc, text string) []SeqRef {
 	var refs []SeqRef
+	off := 0
 	for i, line := range strings.Split(text, "\n") {
 		for _, m := range seqCitationRe.FindAllStringSubmatchIndex(line, -1) {
 			if end := m[3]; end < len(line) && isWordByte(line[end]) {
 				continue // seq-x.mdx is not seq-x.md
 			}
-			refs = append(refs, SeqRef{File: doc, Line: i + 1, Form: "markdown", Text: strings.TrimSuffix(line[m[2]:m[3]], ".")})
+			refs = append(refs, SeqRef{File: doc, Line: i + 1, Form: "markdown", Text: strings.TrimSuffix(line[m[2]:m[3]], "."), Offset: off + m[2]})
 		}
+		off += len(line) + 1
 	}
 	return refs
 }
@@ -132,41 +136,47 @@ func isWordByte(b byte) bool {
 	return b == '_' || b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
 }
 
-// CRC: crc-Query.md | R627, R628, R629
-// SeqRefs answers `query seq-refs`: it gathers every reference in the code files git tracks
-// under repoRoot that a language table reads, and in every owned document, selects those
-// within each asked step, and names what it could not read and what it did not search.
-func (q *Query) SeqRefs(repoRoot string, asked []string) (*SeqRefsReport, error) {
-	rep := &SeqRefsReport{}
+// seqPopulation is what `query seq-refs` reads: every code file git tracks under repoRoot that a
+// language table reads, harvested, and every owned document's text; and what it could not read.
+type seqPopulation struct {
+	code   []parser.FileHarvest
+	docs   []seqDoc // in the order read
+	unread []string
+}
+
+// seqDoc is one owned document and its text.
+type seqDoc struct {
+	path, text string
+}
+
+// CRC: crc-Query.md | R628, R636
+func (q *Query) readSeqPopulation(repoRoot string) (*seqPopulation, error) {
+	pop := &seqPopulation{}
 	configured, err := q.Project.Languages()
 	if err != nil {
 		return nil, err
 	}
-	git := project.NewGit(repoRoot)
-	tracked, err := git.TrackedFiles()
+	tracked, err := project.NewGit(repoRoot).TrackedFiles()
 	if err != nil {
 		return nil, err
 	}
-	var files []parser.FileHarvest
 	for _, f := range tracked {
-		fh, unread, err := parser.HarvestFile(repoRoot, f, configured)
-		if err != nil {
-			rep.Unread = append(rep.Unread, f+": "+err.Error()) // named, never an abort
-			continue
-		}
 		if strings.HasSuffix(f, ".md") {
 			continue // a document, read whole below
+		}
+		fh, unread, err := parser.HarvestFile(repoRoot, f, configured)
+		if err != nil {
+			pop.unread = append(pop.unread, f+": "+err.Error()) // named, never an abort
+			continue
 		}
 		if unread != nil {
 			if unread.Line == 0 {
 				continue // no language reads it: not code
 			}
-			rep.Unread = append(rep.Unread, unread.Where()+": "+unread.Reason)
+			pop.unread = append(pop.unread, unread.Where()+": "+unread.Reason)
 		}
-		files = append(files, fh)
+		pop.code = append(pop.code, fh)
 	}
-	rep.CodeFiles = len(files)
-	refs, unreadCites := codeSeqRefs(files)
 	docs, err := OwnedDocuments(repoRoot)
 	if err != nil {
 		return nil, err
@@ -174,14 +184,31 @@ func (q *Query) SeqRefs(repoRoot string, asked []string) (*SeqRefsReport, error)
 	for _, doc := range docs {
 		b, err := os.ReadFile(filepath.Join(repoRoot, filepath.FromSlash(doc)))
 		if err != nil {
-			rep.Unread = append(rep.Unread, doc+": "+err.Error())
+			pop.unread = append(pop.unread, doc+": "+err.Error())
 			continue
 		}
-		rep.Documents++
-		refs = append(refs, docSeqRefs(doc, string(b))...)
+		pop.docs = append(pop.docs, seqDoc{path: doc, text: string(b)})
+	}
+	return pop, nil
+}
+
+// CRC: crc-Query.md | R627, R628, R629
+// SeqRefs answers `query seq-refs`: it gathers every reference in the code files git tracks
+// under repoRoot that a language table reads, and in every owned document, selects those
+// within each asked step, and names what it could not read and what it did not search.
+func (q *Query) SeqRefs(repoRoot string, asked []string) (*SeqRefsReport, error) {
+	pop, err := q.readSeqPopulation(repoRoot)
+	if err != nil {
+		return nil, err
+	}
+	rep := &SeqRefsReport{CodeFiles: len(pop.code), Documents: len(pop.docs), Unread: pop.unread}
+	refs, unreadCites := codeSeqRefs(pop.code)
+	for _, d := range pop.docs {
+		refs = append(refs, docSeqRefs(d.path, d.text)...)
 	}
 	rep.Asked = selectSeqRefs(asked, refs)
 	rep.Unread = append(rep.Unread, unreadWithin(asked, unreadCites)...)
+	git := project.NewGit(repoRoot)
 	if rep.OtherBranches, err = git.OtherBranches(); err != nil {
 		return nil, err
 	}
@@ -190,6 +217,45 @@ func (q *Query) SeqRefs(repoRoot string, asked []string) (*SeqRefsReport, error)
 	}
 	return rep, nil
 }
+
+// SeqCitationSet is every citation in the population `query seq-refs` reads, each where it
+// stands, and the population's counts.
+type SeqCitationSet struct {
+	Refs      []SeqRef
+	CodeFiles int
+	Documents int
+	Unread    []string
+}
+
+// CRC: crc-Query.md | R636
+// SeqCitations is every citation of a sequence file in the population SeqRefs reads, with its
+// byte offset: in code, every citation in a comment's interior, read by the traceability grammar
+// or not; in each owned document, every citation, fenced or not. A verb that rewrites
+// references rewrites exactly these.
+func (q *Query) SeqCitations(repoRoot string) (*SeqCitationSet, error) {
+	pop, err := q.readSeqPopulation(repoRoot)
+	if err != nil {
+		return nil, err
+	}
+	set := &SeqCitationSet{CodeFiles: len(pop.code), Documents: len(pop.docs), Unread: pop.unread}
+	for _, fh := range pop.code {
+		for _, raw := range fh.Raw {
+			for _, r := range docSeqRefs(fh.Path, raw.Text) {
+				r.Line, r.Offset, r.Form = raw.Line+r.Line-1, raw.Offset+r.Offset, "code"
+				set.Refs = append(set.Refs, r)
+			}
+		}
+	}
+	for _, d := range pop.docs {
+		set.Refs = append(set.Refs, docSeqRefs(d.path, d.text)...)
+	}
+	return set, nil
+}
+
+// CRC: crc-Query.md | R636
+// SeqCitationsIn is every citation of a sequence file in text, as a document is read: what a
+// renumber reads its writes back with, and what it scans another branch's added lines for.
+func SeqCitationsIn(file, text string) []SeqRef { return docSeqRefs(file, text) }
 
 // CRC: crc-Query.md | R627, R628, R629
 // FormatSeqRefs is the report as baby food: each asked step and its references, then what was

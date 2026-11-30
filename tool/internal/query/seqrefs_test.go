@@ -1,11 +1,15 @@
-// CRC: crc-Query.md | Test: test-Query.md | R627, R628
+// CRC: crc-Query.md | Test: test-Query.md | R627, R628, R636
 package query
 
 import (
+	"os"
+	"os/exec"
+	"path/filepath"
 	"slices"
 	"testing"
 
 	"github.com/zot/minispec/internal/parser"
+	"github.com/zot/minispec/internal/project"
 )
 
 func seqRefTexts(refs []SeqRef) []string {
@@ -95,5 +99,44 @@ func TestUnreadWithinNamesOnlyTheStepsAsked(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("unread %q, want %q", got, want)
+	}
+}
+
+// CRC: crc-Query.md | Test: test-Query.md | R636
+// Every citation SeqCitations lists stands at its offset: the file's bytes there are its text,
+// in a code comment after code, in a block comment's second line, and in a document's fence
+// and prose.
+func TestEveryCitationCarriesTheOffsetWhereItStands(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not on PATH")
+	}
+	root := t.TempDir()
+	files := map[string]string{
+		"x.go":       "package x\n\nvar v = 1 // CRC: crc-A.md | Seq: seq-x.md#1.2\n\n/* a block\n   citing seq-x.md#1.3 */\n",
+		"specs/a.md": "# A\n\n```\nseq-x.md#1.4\n```\n\nand in prose, seq-x.md#1.4.\n",
+	}
+	for name, body := range files {
+		os.MkdirAll(filepath.Join(root, filepath.Dir(name)), 0o755)
+		os.WriteFile(filepath.Join(root, name), []byte(body), 0o644)
+	}
+	for _, args := range [][]string{{"init", "-q"}, {"add", "."}} {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = root
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	set, err := New(&project.Project{RootPath: root, DesignDir: root}).SeqCitations(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(set.Refs) != 4 {
+		t.Fatalf("citations %v, want 4", set.Refs)
+	}
+	for _, r := range set.Refs {
+		src := files[r.File]
+		if r.Offset+len(r.Text) > len(src) || src[r.Offset:r.Offset+len(r.Text)] != r.Text {
+			t.Errorf("%s:%d %s: the bytes at offset %d are not its text", r.File, r.Line, r.Text, r.Offset)
+		}
 	}
 }

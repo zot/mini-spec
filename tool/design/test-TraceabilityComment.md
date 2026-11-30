@@ -96,5 +96,5 @@ alone (whose `.` sits inside a file name)
 **Alarm:** 8
 **Fire alarm:** keep only the comments `Parse` accepts. Red: the turned-away comment is missing, which is how ark's `monitoring.go:3` went unnamed.
 **Inject:** internal/minispecsdom/comment.go:CommentTexts
-@alarm-hash: ca0f88cf9e5729bd
-**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with only the comments Parse accepts kept, the turned-away comment was missing, the way monitoring.go:3 in ark went unnamed; restore byte-clean
+@alarm-hash: 1ff19e9f441c81ca
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: re-pulled because CommentTexts now records the interior's offset; with only the comments the grammar's walk accepts kept, the turned-away comment was missing (a first injection filtering on CRC: stayed green, since the turned-away comment holds CRC: too); restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #134: with only the comments Parse accepts kept, the turned-away comment was missing, the way monitoring.go:3 in ark went unnamed; restore byte-clean

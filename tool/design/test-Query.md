@@ -135,9 +135,8 @@
 **Alarm:** 11
 **Fire alarm:** drop the check of the byte after a citation. Red: `seq-x.mdx` reads as `seq-x.md`. Found by the test itself on its first run, before any injection.
 **Inject:** internal/query/seqrefs.go:docSeqRefs
-@alarm-hash: d9ec6e12951ee1bb
-**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with the byte after a citation unchecked, seq-x.mdx read as seq-x.md; restore byte-clean
-
+@alarm-hash: e5bea860d88e3e8d
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: re-pulled because docSeqRefs now records offsets; with the byte after a citation unchecked, seq-x.mdx read as seq-x.md; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #134: with the byte after a citation unchecked, seq-x.mdx read as seq-x.md; restore byte-clean
 ## Test: selection goes by segment
 **Purpose:** R627
 **Input:** references to `seq-a.md` at `2.3`, `2.3.3`, `2.3.2a.1` under a path, `2.30`, `2.3a`, the bare file, and `seq-b.md#2.3`; asked for `#2.3`, `#2.3a`, and the bare file
@@ -173,3 +172,15 @@
 **Inject:** internal/query/seqrefs.go:unreadWithin
 @alarm-hash: 0be4b632e8a2d1de
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with every unread citation named, seq-other.md#1 was named in an answer about other files; restore byte-clean
+
+## Test: every citation carries the byte offset where it stands
+**Purpose:** R636
+**Input:** a fixture repository: a Go file with `// CRC: crc-A.md | Seq: seq-x.md#1.2` after code on its line and a block comment citing `seq-x.md#1.3` on its second line; a markdown document citing `seq-x.md#1.4` in a fence and in prose
+**Expected:** `SeqCitations` lists all four, and for each the file's bytes at its offset are its text
+**Refs:** crc-Query.md
+**Code:** internal/query/seqrefs_test.go
+**Alarm:** 15
+**Fire alarm:** offset a comment's citations from the comment's opener instead of its interior. Red: the bytes at each code citation's offset begin two characters early, and a rewrite would land beside the citation.
+**Inject:** internal/minispecsdom/comment.go:CommentTexts
+@alarm-hash: 1ff19e9f441c81ca
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: with each comment citation offset from the opener, the bytes at the x.go:3 and x.go:6 citations' offsets were not their text; restore byte-clean
