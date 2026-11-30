@@ -545,11 +545,14 @@ func (c *CLI) runQuery(args []string) int {
 				c.output(h)
 			} else {
 				for _, fh := range h.Files {
-					crc, seq := traceFields(fh)
+					crc, seq, ui := traceFields(fh)
 					if len(crc) > 0 {
 						fmt.Printf("%s: CRC=%s", fh.Path, strings.Join(crc, ","))
 						if len(seq) > 0 {
 							fmt.Printf(" Seq=%s", strings.Join(seq, ","))
+						}
+						if len(ui) > 0 {
+							fmt.Printf(" UI=%s", strings.Join(ui, ","))
 						}
 						fmt.Println()
 					} else {
@@ -569,16 +572,19 @@ func (c *CLI) runQuery(args []string) int {
 			if c.JSON {
 				c.output(map[string]any{"file": fh, "unread": unread})
 			} else {
-				crc, seq := traceFields(fh)
+				crc, seq, ui := traceFields(fh)
 				if len(crc) > 0 {
 					fmt.Printf("CRC: %s\n", strings.Join(crc, ", "))
 				}
 				if len(seq) > 0 {
 					fmt.Printf("Seq: %s\n", strings.Join(seq, ", "))
 				}
+				if len(ui) > 0 {
+					fmt.Printf("UI: %s\n", strings.Join(ui, ", "))
+				}
 				if unread != nil {
 					fmt.Printf("(not read: %s)\n", unread.Reason)
-				} else if len(crc) == 0 && len(seq) == 0 {
+				} else if len(crc) == 0 && len(seq) == 0 && len(ui) == 0 {
 					fmt.Println("(no traceability comments found)")
 				}
 			}
@@ -2150,13 +2156,14 @@ func (c *CLI) runAddReq(u *update.Update, args []string) int {
 	return 0
 }
 
-// traceFields gathers a file's CRC and Seq items across its comments, in order.
-func traceFields(fh parser.FileHarvest) (crc, seq []string) {
+// traceFields gathers a file's CRC, Seq and UI items across its comments, in order.
+func traceFields(fh parser.FileHarvest) (crc, seq, ui []string) {
 	for _, cm := range fh.Comments {
 		crc = append(crc, cm.CRC...)
 		seq = append(seq, cm.Seq...)
+		ui = append(ui, cm.UI...) // R661
 	}
-	return crc, seq
+	return crc, seq, ui
 }
 
 // CRC: crc-CLI.md | R518

@@ -449,12 +449,13 @@ The third `| Rn, Rn` section is optional but recommended — it links specific c
 **What counts as an inline `Rn` ref.** `minispec validate` reads every
 code file in the Artifacts manifest through its **language table** and counts the refs of
 every **traceability comment**: a comment whose whole interior is `|`-separated fields —
-`CRC:`, `Seq:`, `Test:` and a requirement list, each at most once, in any order — then an
+`CRC:`, `Seq:`, `UI:`, `Test:` and a requirement list, each at most once, in any order — then an
 optional description after `--`, `—`, `:`, or a `.` directly after the requirement list.
 So all of these count:
 
 - `// CRC: crc-Store.md | Seq: seq-crud.md#1.4 | R4, R5` — the governing header
 - `// Seq: seq-crud.md#2.2 | R6` — a step pin with its refs
+- `// CRC: crc-ChipBar.md | UI: ui-search.md#2.4 | R12` — a UI element pin: a numbered layout element (see "Numbered UI layouts"), checked by `validate` like a step
 - `// R7: why this line exists` and `// R8. Why this line exists` — a bare annotation
 - `foo() // R9` — trailing, after code
 

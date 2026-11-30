@@ -333,3 +333,30 @@ func TestCommentTextsKeepsTheCommentsTheGrammarTurnsAway(t *testing.T) {
 		t.Fatalf("Comments read %d, want 1: only the second is a traceability comment", len(cs))
 	}
 }
+
+// CRC: crc-TraceabilityComment.md | Test: test-TraceabilityComment.md | R659, R660
+// A UI: field is read in any order and written in its place.
+func TestAUIFieldIsReadInAnyOrderAndWrittenInItsPlace(t *testing.T) {
+	src := "package x\n\n" + goc(" CRC: crc-A.md | UI: ui-x.md#2.4, manifest-ui.md | R5") + goc(" UI: ui-x.md | Seq: seq-y.md#1")
+	d, ctx := parse(src, &sdom.LangGo)
+	cs, err := Comments(d, ctx)
+	if err != nil || len(cs) != 2 {
+		t.Fatalf("Comments = %d, %v", len(cs), err)
+	}
+	if cs[0].UI() == nil || !slices.Equal(cs[0].UI().Items(), []string{"ui-x.md#2.4", "manifest-ui.md"}) || cs[0].CRC() == nil || cs[0].Refs() == nil {
+		t.Errorf("first comment: UI %v", cs[0].UI())
+	}
+	if cs[1].UI() == nil || !slices.Equal(cs[1].UI().Items(), []string{"ui-x.md"}) || cs[1].Seq() == nil {
+		t.Errorf("second comment: UI %v, Seq %v", cs[1].UI(), cs[1].Seq())
+	}
+	c := New(&sdom.LangGo, Fields{CRC: []string{"crc-A.md"}, Seq: []string{"seq-a.md#1"}, UI: []string{"ui-a.md#2.1"}, Test: []string{"test-A.md"}, Refs: []int{5}})
+	out, _ := c.Render()
+	if want := "// CRC: crc-A.md | Seq: seq-a.md#1 | UI: ui-a.md#2.1 | Test: test-A.md | R5"; !strings.HasPrefix(out, want) {
+		t.Errorf("New rendered %q, want %q", out, want)
+	}
+	d2, ctx2 := parse("package x\n\n"+out+"\n", &sdom.LangGo)
+	cs2, err := Comments(d2, ctx2)
+	if err != nil || len(cs2) != 1 || cs2[0].UI() == nil || !slices.Equal(cs2[0].UI().Items(), []string{"ui-a.md#2.1"}) {
+		t.Errorf("the written comment does not read back its UI item: %v", err)
+	}
+}

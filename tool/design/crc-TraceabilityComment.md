@@ -1,5 +1,5 @@
 # TraceabilityComment
-**Requirements:** R337-345, R347, R348, R508, R579, R628, R636
+**Requirements:** R337-345, R347, R348, R508, R579, R628, R636, R659, R660
 
 Mini-spec's anchor comment as **one node over the whole comment**, opener through
 closer, one kind for every language. The first code that knows what a CRC card is,
@@ -12,6 +12,7 @@ in package `minispecsdom`, a sibling of `sdom`.
   (`*RequirementList`), `Description` (`*Text`) — nil when absent
 
 ## Does
+- the `UI:` field: read as a plain list like `CRC:`, `Seq:` and `Test:`, its typed view `UI()`, and written by `New` after `Seq` and before `Test` (R659, R660)
 - `Parse(cmt, ctx)`: reads the comment through the context — closer, inner text —
   and fills itself **off to the side**; false when the interior is not one text node
   or the walk does not consume it

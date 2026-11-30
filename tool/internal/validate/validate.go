@@ -35,6 +35,7 @@ type ValidationResult struct {
 	SuspiciousSourceLines []string            // lines that look like Source markers but don't match the canonical pattern (R91)
 	MissingCRCSequences   map[string][]string // crc filename -> []seq-ref
 	MissingSeqFragments   map[string][]string // code path -> []ref with unresolved #fragment (R97)
+	MissingUIFragments    map[string][]string // code path -> []UI ref with an unresolved #fragment (R662)
 	SeqNumberingGaps      map[string][]string // seq filename -> []missing dotted id (R98, R99)
 	SeqDuplicateIDs       map[string][]string // seq filename -> []duplicated dotted id (R100)
 	SeqMalformedIDs       map[string][]string // seq filename -> []step id with a doubled letter (R624)
@@ -74,13 +75,14 @@ type Validate struct {
 	Timing io.Writer
 
 	seqDocs map[string]*seqParse // each sequence file's one parse this run, by path (R625)
+	uiDocs  map[string]*uiParse  // each UI file's one parse this run, by path (R662)
 }
 
 // harvestCategories are the result categories computed from the harvest of traceability
 // comments in code; the harvest runs only when one of them is wanted. A category computed
 // from the harvest and missing here would read empty under a phase, which reads as clean —
 // the guard test runs every category alone to catch exactly that. R577, R578
-var harvestCategories = []string{"MissingDesignRefs", "MissingSeqFragments", "MissingTraceability", "UnreadCode", "MissingImplCoverage"}
+var harvestCategories = []string{"MissingDesignRefs", "MissingSeqFragments", "MissingUIFragments", "MissingTraceability", "UnreadCode", "MissingImplCoverage"}
 
 // CRC: crc-Validate.md | R580
 // stageClock writes one line per stage of Run as it finishes, then the run's total. A nil
@@ -153,6 +155,7 @@ func (v *Validate) Run() (*ValidationResult, error) {
 		MissingDesignRefs:   make(map[string][]string),
 		MissingCRCSequences: make(map[string][]string),
 		MissingSeqFragments: make(map[string][]string),
+		MissingUIFragments:  make(map[string][]string),
 		SeqNumberingGaps:    make(map[string][]string),
 		SeqDuplicateIDs:     make(map[string][]string),
 		SeqMalformedIDs:     make(map[string][]string),
@@ -303,6 +306,21 @@ func (v *Validate) Run() (*ValidationResult, error) {
 						result.MissingSeqFragments[fh.Path] = append(result.MissingSeqFragments[fh.Path], ref)
 					}
 				}
+				// R662 — a UI item names a layout file, and its fragment a step of that file's UI reader.
+				for _, ref := range c.UI {
+					file, fragment := parser.SplitSeqRef(ref)
+					path := v.Project.DesignPath(file)
+					if _, err := os.Stat(path); os.IsNotExist(err) {
+						result.MissingDesignRefs[fh.Path] = append(result.MissingDesignRefs[fh.Path], ref)
+						continue
+					}
+					if fragment == "" {
+						continue
+					}
+					if u, err := v.uiDoc(path); err != nil || !u.Has(fragment) {
+						result.MissingUIFragments[fh.Path] = append(result.MissingUIFragments[fh.Path], ref)
+					}
+				}
 				for _, ref := range c.Refs {
 					if !validReqs[ref] && !retired[ref] {
 						result.MissingDesignRefs[fh.Path] = append(result.MissingDesignRefs[fh.Path], ref)
@@ -384,7 +402,7 @@ func (v *Validate) validateUINumbering(result *ValidationResult) {
 		paths = append(paths, m...)
 	}
 	for _, path := range paths {
-		u, err := parser.ParseUIDoc(path)
+		u, err := v.uiDoc(path)
 		if err != nil {
 			continue
 		}
@@ -414,6 +432,27 @@ func stepIDs(steps []minispecsdom.Step) []string {
 		out = append(out, st.ID)
 	}
 	return out
+}
+
+// uiParse is one UI file's parse, or the error reading it.
+type uiParse struct {
+	ui  *minispecsdom.UI
+	err error
+}
+
+// CRC: crc-Validate.md | R662
+// uiDoc is a UI file's one parse this run, shared by the anchor check and the numbering check.
+func (v *Validate) uiDoc(path string) (*minispecsdom.UI, error) {
+	if v.uiDocs == nil {
+		v.uiDocs = map[string]*uiParse{}
+	}
+	p, ok := v.uiDocs[path]
+	if !ok {
+		u, err := parser.ParseUIDoc(path)
+		p = &uiParse{u, err}
+		v.uiDocs[path] = p
+	}
+	return p.ui, p.err
 }
 
 // parseSeqDoc is how the run parses a sequence file; a test counts parses through it.
@@ -610,6 +649,9 @@ func dedupAndSortAll(r *ValidationResult) {
 	for k, v := range r.MissingSeqFragments {
 		r.MissingSeqFragments[k] = dedupStrings(v)
 	}
+	for k, v := range r.MissingUIFragments {
+		r.MissingUIFragments[k] = dedupStrings(v)
+	}
 	for k, v := range r.SeqNumberingGaps {
 		r.SeqNumberingGaps[k] = dedupStrings(v)
 	}
@@ -709,6 +751,7 @@ func (r *ValidationResult) HasIssues() bool {
 		len(r.SuspiciousSourceLines) > 0 ||
 		len(r.MissingCRCSequences) > 0 ||
 		len(r.MissingSeqFragments) > 0 ||
+		len(r.MissingUIFragments) > 0 ||
 		len(r.SeqNumberingGaps) > 0 ||
 		len(r.SeqDuplicateIDs) > 0 ||
 		len(r.SeqMalformedIDs) > 0 ||
@@ -781,6 +824,9 @@ func (r *ValidationResult) FormatText() string {
 	}
 	if len(r.MissingSeqFragments) > 0 {
 		fmt.Fprintf(&sb, "  missing seq anchors: %s\n", formatFileMap(r.MissingSeqFragments, joinComma))
+	}
+	if len(r.MissingUIFragments) > 0 { // R662
+		fmt.Fprintf(&sb, "  missing ui anchors: %s\n", formatFileMap(r.MissingUIFragments, joinComma))
 	}
 	if len(r.SeqNumberingGaps) > 0 {
 		fmt.Fprintf(&sb, "  seq numbering gaps: %s\n", formatFileMap(r.SeqNumberingGaps, joinComma))

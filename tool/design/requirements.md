@@ -574,6 +574,9 @@
 - **R553:** An interpreter line is read only for a file no pattern or extension gave a table: its first line begins `#!`; the interpreter is the base name of the first word, or of the first non-option word after `env`, a trailing version stripped; `sh`, `bash`, `zsh`, `dash` and `ksh` read as shell, `python` as python, `lua` and `luajit` as lua, `node` and `nodejs` as javascript; any other interpreter leaves the file unread, and no language is guessed from content
 - **R554:** A file no rule gives a table is listed unread naming its path when it has no extension, and its extension otherwise
 - **R579:** `Comments(d, ctx)` is the second pass: every opener whose group kind equals the language's `Comment.Kind` is a candidate, each is parsed first, and **every success replaces its run from opener to closer inside one mutation window for the whole pass** — one document rebuild, not one per comment; nothing else is touched
+- **R659:** The traceability comment reads a `UI:` field, a plain list like `CRC:`, `Seq:` and `Test:`, at most one per comment in any order; a `:` right after `UI` is a field key, and `UI()` is its typed view; an item names a UI layout file and may carry `#n` or `#n.m`
+- **R660:** `New` writes `UI` in the canonical interior after `Seq` and before `Test`, from `Fields.UI`
+- **R661:** The harvest keeps each comment's `UI` items beside its `CRC` and `Seq` items
 
 ## Feature: part line
 **Source:** specs/part-line.md
@@ -972,6 +975,7 @@
 - **R656:** A UI file's layouts and elements read through the sequence grammar for duplicates, per-parent contiguity, insertion letters and malformed IDs; an element whose first segment no layout heading carries is unheaded
 - **R657:** A callout is `←`, `◁` or `◀` followed by a step ID on a fenced line of a UI file; it names that step and is never a step itself, and one naming no step in the file is dangling
 - **R658:** `validate` reports, for every UI file, its numbering gaps, duplicates, malformed IDs, unheaded elements and dangling callouts on one line per file, reading each file once
+- **R662:** `validate` reports a `UI:` reference to a file not in `design/` as a missing design ref, and a fragment the file's UI reader does not hold as a missing UI anchor per code file, reading each UI file once per run, the same parse the UI numbering check reads
 
 ## Feature: design.md schema
 **Source:** specs/design-schema.md

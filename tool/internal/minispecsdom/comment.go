@@ -16,7 +16,7 @@ import (
 // segRe classifies ONE |-segment by which group participates. Anchored at both
 // ends: a segment with prose before its keyword does not match, which is what
 // makes recognition a matter of consumption rather than of leading with a field.
-var segRe = regexp.MustCompile(`(?s)^\s*(?:CRC:(?P<crc>.*)|Seq:(?P<seq>.*)|Test:(?P<test>.*)|(?P<refs>R.*))$`)
+var segRe = regexp.MustCompile(`(?s)^\s*(?:CRC:(?P<crc>.*)|Seq:(?P<seq>.*)|UI:(?P<ui>.*)|Test:(?P<test>.*)|(?P<refs>R.*))$`)
 
 // CRC: crc-TraceabilityComment.md | R337, R348
 //
@@ -30,9 +30,9 @@ type TraceabilityComment struct {
 	closer *sdom.Closer
 	inner  *sdom.Text // the interior node Parse read, for the pass to remove
 
-	crc, seq, test *sdom.List
-	refs           *sdom.RequirementList
-	desc           *sdom.Text
+	crc, seq, ui, test *sdom.List
+	refs               *sdom.RequirementList
+	desc               *sdom.Text
 }
 
 // CRC: crc-TraceabilityComment.md | R348
@@ -40,6 +40,9 @@ func (c *TraceabilityComment) CRC() *sdom.List { return c.crc }
 
 // CRC: crc-TraceabilityComment.md | R348
 func (c *TraceabilityComment) Seq() *sdom.List { return c.seq }
+
+// CRC: crc-TraceabilityComment.md | R659
+func (c *TraceabilityComment) UI() *sdom.List { return c.ui }
 
 // CRC: crc-TraceabilityComment.md | R348
 func (c *TraceabilityComment) Test() *sdom.List { return c.test }
@@ -115,7 +118,7 @@ func (c *TraceabilityComment) assemble(interior []sdom.Node) {
 
 // fieldNames are the segment groups, in the order they are consulted. A segment
 // matches at most one of them, since segRe's branches are alternatives.
-var fieldNames = []string{"crc", "seq", "test", "refs"}
+var fieldNames = []string{"crc", "seq", "ui", "test", "refs"}
 
 // CRC: crc-TraceabilityComment.md | R338, R345
 //
@@ -133,6 +136,8 @@ func (c *TraceabilityComment) parseField(name, str string, loc sdom.Loc) (sdom.N
 		c.crc = l
 	case "seq":
 		c.seq = l
+	case "ui":
+		c.ui = l
 	case "test":
 		c.test = l
 	}
@@ -228,7 +233,7 @@ func descSep(text string) (int, int) {
 			return i, len("—")
 		case text[i] == ':':
 			before := text[:i]
-			if strings.HasSuffix(before, "CRC") || strings.HasSuffix(before, "Seq") || strings.HasSuffix(before, "Test") {
+			if strings.HasSuffix(before, "CRC") || strings.HasSuffix(before, "Seq") || strings.HasSuffix(before, "UI") || strings.HasSuffix(before, "Test") {
 				continue
 			}
 			return i, 1
@@ -342,9 +347,9 @@ func Comments(d *sdom.Doc, ctx *sdom.BracketContext) ([]*TraceabilityComment, er
 // Fields is what a constructed comment carries. Nil slices and an empty
 // Description are absent fields.
 type Fields struct {
-	CRC, Seq, Test []string
-	Refs           []int
-	Description    string
+	CRC, Seq, UI, Test []string
+	Refs               []int
+	Description        string
 }
 
 // CRC: crc-TraceabilityComment.md | R347
@@ -361,6 +366,9 @@ func New(lang *sdom.BracketLang, f Fields) *TraceabilityComment {
 	}
 	if len(f.Seq) > 0 {
 		parts = append(parts, "Seq: "+strings.Join(f.Seq, ", "))
+	}
+	if len(f.UI) > 0 { // R660
+		parts = append(parts, "UI: "+strings.Join(f.UI, ", "))
 	}
 	if len(f.Test) > 0 {
 		parts = append(parts, "Test: "+strings.Join(f.Test, ", "))

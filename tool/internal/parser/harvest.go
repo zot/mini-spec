@@ -21,6 +21,7 @@ type HarvestComment struct {
 	Text   string // the comment as written, on one line (R502)
 	CRC    []string
 	Seq    []string
+	UI     []string // R661
 	Refs   []string
 }
 
@@ -135,6 +136,9 @@ func HarvestFile(root, path string, configured minispecsdom.Configured) (FileHar
 		}
 		if c.Seq() != nil {
 			hc.Seq = c.Seq().Items()
+		}
+		if c.UI() != nil { // R661
+			hc.UI = c.UI().Items()
 		}
 		if c.Refs() != nil {
 			for _, n := range c.Refs().Items() {

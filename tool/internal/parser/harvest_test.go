@@ -179,3 +179,16 @@ func TestAnExtensionlessScriptCountsByItsInterpreterLine(t *testing.T) {
 		t.Errorf("odd: %+v, want unread naming its path", unread)
 	}
 }
+
+// CRC: crc-Harvest.md | Test: test-Harvest.md | R661
+// A comment's UI items are harvested beside its CRC items and refs.
+func TestACommentsUIItemsAreHarvested(t *testing.T) {
+	fh, _ := harvestOne(t, "a.go", "package a\n\n// CRC: crc-A.md | UI: ui-x.md#2.4 | R5\nfunc F() {}\n", minispecsdom.Configured{})
+	if len(fh.Comments) != 1 {
+		t.Fatalf("comments %v", fh.Comments)
+	}
+	c := fh.Comments[0]
+	if !slices.Equal(c.UI, []string{"ui-x.md#2.4"}) || !slices.Equal(c.CRC, []string{"crc-A.md"}) || !slices.Equal(c.Refs, []string{"R5"}) {
+		t.Errorf("harvested %+v", c)
+	}
+}

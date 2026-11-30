@@ -29,8 +29,8 @@ comment, `see R14`, `(R15)`, and prose quoting a comment leader followed by R16
 **Fire alarm:** drop the full-stop candidate from `descSep`, so `R13. Prose` is prose again, and
 confirm the refs come back as R11 and R12 only
 **Inject:** internal/minispecsdom/comment.go:descSep
-@alarm-hash: 5deb669fe6febdde
-**Pulled:** 2026-09-29 — rang: refs [R11 R12]; restore byte-clean
+@alarm-hash: e3c95bab2ed1b994
+**Pulled:** 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed descSep (UI joins the field-key colons): with the full-stop candidate dropped, R13. Prose was prose again and the refs were R11 and R12 alone; restore byte-clean *Earlier —* 2026-09-29 — rang: refs [R11 R12]; restore byte-clean
 **Refs:** seq-harvest.md#2.4 — R508, R514
 
 ## Test: an extension with no table is unread, with its reason
@@ -50,8 +50,8 @@ line 3
 **Fire alarm:** skip step 2.5, so a file whose string runs to end of input returns no unread
 entry, and confirm the test sees nil where line 3 was expected
 **Inject:** internal/parser/harvest.go:HarvestFile
-@alarm-hash: 40224d28a30187fd
-**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: re-pulled because HarvestFile now records each raw comment's interior offset; with step 2.5 skipped, a string running to end of input returned no unread; restore byte-clean *Earlier —* 2026-11-30 — re-pulled after #134 added the Raw loop to HarvestFile: with step 2.5 skipped, a file whose string runs to end of input returned unread nil where line 3 was wanted; restore byte-clean *Earlier —* 2026-10-08 — rang, by hand at `#104`'s commit after `HarvestFile` reads the file before choosing its table: skipping step 2.5 gives `unread <nil>, want line 3` in `TestHarvestOfAnUnclosedStringKeepsWhatWasRead`; parser and minispecsdom run unfiltered with `-count=1`; restore byte-clean *Earlier —* 2026-09-29 — rang: "unread <nil>, want line 3"; restore byte-clean
+@alarm-hash: d4bea4d62860dac5
+**Pulled:** 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed HarvestFile (it copies UI items): with step 2.5 skipped, a string running to end of input returned no unread; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #135: re-pulled because HarvestFile now records each raw comment's interior offset; with step 2.5 skipped, a string running to end of input returned no unread; restore byte-clean *Earlier —* 2026-11-30 — re-pulled after #134 added the Raw loop to HarvestFile: with step 2.5 skipped, a file whose string runs to end of input returned unread nil where line 3 was wanted; restore byte-clean *Earlier —* 2026-10-08 — rang, by hand at `#104`'s commit after `HarvestFile` reads the file before choosing its table: skipping step 2.5 gives `unread <nil>, want line 3` in `TestHarvestOfAnUnclosedStringKeepsWhatWasRead`; parser and minispecsdom run unfiltered with `-count=1`; restore byte-clean *Earlier —* 2026-09-29 — rang: "unread <nil>, want line 3"; restore byte-clean
 **Refs:** seq-harvest.md#2.5 — R515
 
 ## Test: stray closers and open code brackets are not reported
@@ -64,8 +64,8 @@ inside an unclosed `{` with a traceability comment inside it
 **Fire alarm:** report the first unclosed group whatever its kind, dropping the restricted test,
 and confirm the Go file ending inside `{` is reported unread
 **Inject:** internal/parser/harvest.go:HarvestFile
-@alarm-hash: 40224d28a30187fd
-**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: re-pulled because HarvestFile now records each raw comment's interior offset; with the restricted test dropped, an open code bracket was reported unread; restore byte-clean *Earlier —* 2026-11-30 — re-pulled after #134 added the Raw loop to HarvestFile: with the restricted test dropped, an open code bracket was reported unread; restore byte-clean *Earlier —* 2026-10-08 — rang, by hand at `#104`'s commit: reporting every unclosed group gives `an open code bracket reported unread` in `TestHarvestIgnoresStrayClosersAndOpenCodeBrackets`; restore byte-clean *Earlier —* 2026-09-29 — rang: the open `{` reported unread at line 2; restore byte-clean
+@alarm-hash: d4bea4d62860dac5
+**Pulled:** 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed HarvestFile: with the restricted test dropped, an open code bracket was reported unread; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #135: re-pulled because HarvestFile now records each raw comment's interior offset; with the restricted test dropped, an open code bracket was reported unread; restore byte-clean *Earlier —* 2026-11-30 — re-pulled after #134 added the Raw loop to HarvestFile: with the restricted test dropped, an open code bracket was reported unread; restore byte-clean *Earlier —* 2026-10-08 — rang, by hand at `#104`'s commit: reporting every unclosed group gives `an open code bracket reported unread` in `TestHarvestIgnoresStrayClosersAndOpenCodeBrackets`; restore byte-clean *Earlier —* 2026-09-29 — rang: the open `{` reported unread at line 2; restore byte-clean
 **Refs:** seq-harvest.md#2.5 — R515
 
 ## Test: a configured language overrides the built-in table
@@ -110,5 +110,17 @@ decides the form
 **Alarm:** 6
 **Fire alarm:** choose by extension alone in `HarvestFile`, as before this item. Red: linkapp is unread, `no language for ` (ark, frictionless, 2026-10-07)
 **Inject:** internal/parser/harvest.go:HarvestFile
-@alarm-hash: 40224d28a30187fd
-**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: re-pulled because HarvestFile now records each raw comment's interior offset; with the language chosen without the interpreter line, linkapp was unread, no language for install/linkapp; restore byte-clean *Earlier —* 2026-11-30 — re-pulled after #134 added the Raw loop to HarvestFile: with the language chosen by extension alone, linkapp was unread, no language for install/linkapp; restore byte-clean *Earlier —* 2026-10-08 — rang, by hand after simplification: choosing by extension alone leaves linkapp unread — `no language for install/linkapp` — in `TestAnExtensionlessScriptCountsByItsInterpreterLine`, ark's frictionless report reproduced; restore byte-clean
+@alarm-hash: d4bea4d62860dac5
+**Pulled:** 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed HarvestFile: with the language chosen without the interpreter line, linkapp was unread, no language for install/linkapp; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #135: re-pulled because HarvestFile now records each raw comment's interior offset; with the language chosen without the interpreter line, linkapp was unread, no language for install/linkapp; restore byte-clean *Earlier —* 2026-11-30 — re-pulled after #134 added the Raw loop to HarvestFile: with the language chosen by extension alone, linkapp was unread, no language for install/linkapp; restore byte-clean *Earlier —* 2026-10-08 — rang, by hand after simplification: choosing by extension alone leaves linkapp unread — `no language for install/linkapp` — in `TestAnExtensionlessScriptCountsByItsInterpreterLine`, ark's frictionless report reproduced; restore byte-clean
+
+## Test: a comment's UI items are harvested
+**Purpose:** R661
+**Input:** a Go file whose comment is `// CRC: crc-A.md | UI: ui-x.md#2.4 | R5`
+**Expected:** the harvested comment carries UI `ui-x.md#2.4` beside CRC `crc-A.md` and ref R5
+**Refs:** crc-Harvest.md
+**Code:** internal/parser/harvest_test.go
+**Alarm:** 7
+**Fire alarm:** leave the UI items out of the harvested comment. Red: the comment carries no UI item, and `validate` would check nothing.
+**Inject:** internal/parser/harvest.go:HarvestFile
+@alarm-hash: d4bea4d62860dac5
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #140: with the UI items left out of the harvested comment, it carried CRC and R5 and no UI item; restore byte-clean

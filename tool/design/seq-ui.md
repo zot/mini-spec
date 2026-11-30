@@ -1,5 +1,5 @@
 # Sequence: reading a UI layout's numbers
-**Requirements:** R653, R654, R655, R656, R657, R658
+**Requirements:** R653, R654, R655, R656, R657, R658, R662
 
 1. `ParseUI(src)`: the sequence reader in UI mode
    1.1. Parse with the markdown base
@@ -15,3 +15,6 @@
    4.1. `Dangling()`: a callout whose ID `Has` not
 5. `validate`, every `ui-*.md` and `manifest-ui*.md` once: gaps, duplicates, malformed, unheaded and
    dangling, one line per file
+6. `validate`, every harvested comment's `UI:` item
+   6.1. The file is not in `design/` → a missing design ref
+   6.2. A fragment the file's UI reader (5's parse) does not hold → a missing UI anchor

@@ -46,3 +46,12 @@ as they do for a sequence diagram. An element whose layout number no heading car
 **unheaded**; a callout naming no step in the file is **dangling**. `validate` reports all of them
 for every UI file, one line per file. The parse round-trips, and whatever the base cannot place is
 unread.
+
+## Who cites it
+
+Code cites a layout or an element with the traceability comment's `UI:` field —
+`// CRC: crc-ChipBar.md | UI: ui-ark-search.md#2.4 | R42` ([traceability-comment.md](traceability-comment.md)).
+`validate` checks that every cited file exists in `design/` and that every fragment is a step this
+reader holds, reading each UI file once per run, the same parse its numbering check reads
+([validate.md](validate.md)).
+

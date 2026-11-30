@@ -81,6 +81,14 @@ Run all validations and report issues.
 - Missing fragments are reported per code file alongside other missing design refs.
 - Each sequence file is read once per run, however many `Seq:` references cite it, and the anchor check and the numbering check read the same parse.
 
+### UI Anchor Validation
+- A `UI:` reference names a UI layout file in `design/` and may carry a `#n` or `#n.m`
+  fragment pointing at a numbered layout or element ([ui-schema.md](ui-schema.md)).
+- A file that does not exist is a missing design ref; a fragment the file's UI reader does not
+  hold is reported per code file as a missing UI anchor.
+- Each UI file is read once per run, however many `UI:` references cite it, and the anchor check
+  and the UI numbering check read the same parse.
+
 ### Sequence Numbering Validation
 - A sequence file is "numbered" if it contains any line whose first non-whitespace, non-lane content is a step ID (`1.`, `1.1`, `1.1.1.`, `2.3.2a`, etc.), read by the sequence reader ([seq-schema.md](seq-schema.md)): dot-separated segments, each a number with at most one lowercase letter. Lane characters allowed before the number: `│ ├ └ ─ |` and ASCII tree connectors.
 - For each numbered sequence file, the tool:

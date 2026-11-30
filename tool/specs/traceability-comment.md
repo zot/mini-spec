@@ -16,21 +16,25 @@ The interior is the bytes between the comment's opener and closer.
 
 ```
 interior ::= WS? field ( WS? "|" WS? field )* ( WS? descsep description )?
-field    ::= "CRC:"  WS? list  |  "Seq:" WS? list  |  "Test:" WS? list  |  reqlist
+field    ::= "CRC:"  WS? list  |  "Seq:" WS? list  |  "UI:" WS? list  |  "Test:" WS? list  |  reqlist
 descsep  ::= "--" | "—" | ":"      accepted on read;  "--" written
            | "."                  accepted on read, directly after a requirement list only
 ```
 
-- Four field kinds, **at most one of each, in any order**; a reader classifies each
-  `|`-segment by its lead. `CRC:`, `Seq:` and `Test:` carry a plain list
+- Five field kinds, **at most one of each, in any order**; a reader classifies each
+  `|`-segment by its lead. `CRC:`, `Seq:`, `UI:` and `Test:` carry a plain list
   (simple-dom’s `lists.md`); the keyword-less segment is the requirement list.
-- A `:` is a field-key colon only immediately after `CRC`, `Seq` or `Test`;
+- A `:` is a field-key colon only immediately after `CRC`, `Seq`, `UI` or `Test`;
   anywhere else it is the description separator, so `R5: desc` reads `R5` then a
   description.
 - A `.` directly after the requirement list is also a description separator, so
   `R271. A gap is a source` reads `R271` then a description. Anywhere else a `.` is
-  ordinary text: file names in `CRC:`, `Seq:` and `Test:` lists are full of them.
-- A `Seq` item may carry `#step`; the typed view splits path from step.
+  ordinary text: file names in `CRC:`, `Seq:`, `UI:` and `Test:` lists are full of them.
+- A `Seq` item may carry `#step`; the typed view splits path from step. **A `UI` item is
+  the same shape**, `ui-ark-search.md#2.4`, pointing at a layout's numbered element or, with
+  `#2`, at the layout ([ui-schema.md](ui-schema.md)); with no step it names the whole file,
+  as `example/styles.css`'s `/* UI: manifest-ui.md, ui-layout.md */` did before the field
+  existed (`carves/ui-layouts.md` Item 2).
 - **Whitespace is glue everywhere.** `//CRC:x|R7` and `// CRC:  x  |  R7` both parse
   and both render back byte-exact. The keywords, `|` and the separator are computed
   glue, so the pattern cannot silently eat bytes.
@@ -51,6 +55,7 @@ type TraceabilityComment struct {
 
 func (c *TraceabilityComment) CRC()  *sdom.List
 func (c *TraceabilityComment) Seq()  *sdom.List
+func (c *TraceabilityComment) UI()   *sdom.List
 func (c *TraceabilityComment) Test() *sdom.List
 func (c *TraceabilityComment) Refs() *sdom.RequirementList
 func (c *TraceabilityComment) Description() *sdom.Text   // nil when absent
@@ -179,7 +184,7 @@ no script rules.
 The harvest is the one reader of code files' traceability, and `validate`, `query
 traceability` and `query implementation` all consume it. For every code file the
 `design.md` Artifacts manifest lists, it parses the file through its table, runs the pass,
-and keeps each comment with its file and line: its `CRC` and `Seq` items, and its
+and keeps each comment with its file and line: its `CRC`, `Seq` and `UI` items, and its
 requirement list **expanded**, so `R5-R8` yields R5, R6, R7 and R8.
 
 - **Every traceability comment counts, whatever fields it carries.** A comment led by
@@ -198,15 +203,15 @@ requirement list **expanded**, so `R5-R8` yields R5, R6, R7 and R8.
 
 ```go
 type Fields struct {
-    CRC, Seq, Test []string
-    Refs           []int
+    CRC, Seq, UI, Test []string
+    Refs               []int
     Description    string
 }
 
 func New(lang *sdom.BracketLang, f Fields) *TraceabilityComment
 ```
 
-`New` assembles the canonical interior — `CRC`, `Seq`, `Test`, refs, in that order,
+`New` assembles the canonical interior — `CRC`, `Seq`, `UI`, `Test`, refs, in that order,
 single spaces, `--` before a description — and runs **the same interior walk** over it
 that `Parse` runs, at a synthetic location, wrapped in a synthetic opener and closer
 from `lang.Comment`. There is no hand-built child list, so nothing can construct a

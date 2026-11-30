@@ -44,5 +44,5 @@
 **Alarm:** 4
 **Fire alarm:** print nothing beneath an entry with no code files, as before. Red: `seq-a.md` stands alone and its unchecked mark is invisible.
 **Inject:** internal/cli/cli.go:CLI.runQuery
-@alarm-hash: f15ee77ecd14fcce
-**Pulled:** 2026-11-30 — rang, by hand after simplification at #137: with nothing printed beneath an entry with no code files, seq-a.md stood alone and its unchecked mark was invisible; restore byte-clean
+@alarm-hash: 0289b57069ded18d
+**Pulled:** 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed runQuery (query traceability prints UI): with nothing printed beneath an entry with no code files, seq-a.md stood alone; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #137: with nothing printed beneath an entry with no code files, seq-a.md stood alone and its unchecked mark was invisible; restore byte-clean

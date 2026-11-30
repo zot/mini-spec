@@ -43,8 +43,8 @@
 **Alarm:** 4
 **Fire alarm:** write refs before `Seq` in `New` — the render changes, and the parse-back still `Equals`, which is why the render is asserted literally.
 **Inject:** internal/minispecsdom/comment.go:New
-@alarm-hash: 35866794024486e9
-**Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: the render with refs before `Seq` failed the literal assertion in all six languages; restore clean. *Earlier —* 2026-09-03 — rang in all six languages on the literal render, `CRC … | R4-6, R9 | Seq …`, while the parse-back stayed `Equals` — exactly why the render is asserted literally.
+@alarm-hash: d0d77ae3347f7f55
+**Pulled:** 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed New (it writes UI after Seq): with refs written before Seq, New rendered CRC, refs, Seq in every language, Go, shell and Pascal among them; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: the render with refs before `Seq` failed the literal assertion in all six languages; restore clean. *Earlier —* 2026-09-03 — rang in all six languages on the literal render, `CRC … | R4-6, R9 | Seq …`, while the parse-back stayed `Equals` — exactly why the render is asserted literally.
 ## Test: a field write through the node
 **Purpose:** R341 (with simple-dom’s R201, R203) — the write reaches one literal and the descsep is preserved
 **Input:** parse `// R5: desc` and `// CRC: a.md — note`; `Refs().SetItems([5 6 7])` on the first
@@ -98,3 +98,15 @@ alone (whose `.` sits inside a file name)
 **Inject:** internal/minispecsdom/comment.go:CommentTexts
 @alarm-hash: 1ff19e9f441c81ca
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #135: re-pulled because CommentTexts now records the interior's offset; with only the comments the grammar's walk accepts kept, the turned-away comment was missing (a first injection filtering on CRC: stayed green, since the turned-away comment holds CRC: too); restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #134: with only the comments Parse accepts kept, the turned-away comment was missing, the way monitoring.go:3 in ark went unnamed; restore byte-clean
+
+## Test: a UI: field is read in any order and written in its place
+**Purpose:** R659, R660
+**Input:** `// CRC: crc-A.md | UI: ui-x.md#2.4, manifest-ui.md | R5`, `// UI: ui-x.md | Seq: seq-y.md#1`, and `New` with every field set
+**Expected:** the first reads UI items `ui-x.md#2.4` and `manifest-ui.md` with its CRC and refs; the second reads its UI item before its Seq item; `New` writes `CRC: … | Seq: … | UI: … | Test: … | R…`, and the written comment reads back to the same fields
+**Refs:** crc-TraceabilityComment.md
+**Code:** internal/minispecsdom/comment_test.go
+**Alarm:** 9
+**Fire alarm:** let `parseField` drop the `ui` group's list. Red: the comments still parse, but `UI()` is nil, so every `UI:` item is lost.
+**Inject:** internal/minispecsdom/comment.go:TraceabilityComment.parseField
+@alarm-hash: 1b165f7993e2d694
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #140: with parseField dropping the ui group's list, both comments still parsed but UI() was nil, and the written comment did not read its UI item back; restore byte-clean

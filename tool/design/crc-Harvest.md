@@ -1,5 +1,5 @@
 # Harvest
-**Requirements:** R502, R513-515, R554, R628, R636
+**Requirements:** R502, R513-515, R554, R628, R636, R661
 
 The one reader of code files' traceability. `validate`, `query traceability` and `query
 implementation` all consume it, so a ref counts in one exactly where it counts in the
@@ -16,6 +16,7 @@ others. It lives in `parser`, the path-taking layer over `minispecsdom`, which b
 - UnreadFile: {Path, Line, Reason} — Line is 0 when the whole file went unread
 
 ## Does
+- each comment's `UI` items beside its `CRC` and `Seq` items (R661)
 - Raw: every comment's interior as written, traceability comment or not, kept beside the parsed ones so a citation the grammar turned away can still be found (R628)
   each with the byte offset where its interior starts, so a citation in it can be rewritten in place (R636)
 - HarvestFile(root, path, configured): read the file, pick its table by extension —

@@ -37,9 +37,10 @@ func TestEveryCategoryAloneMatchesTheFullRun(t *testing.T) {
 	write("design/crc-A.md", "# A\n**Requirements:** R1, R2, R3\n")
 	write("design/test-A.md", "# Test Design: A\n**Source:** crc-A.md\n\n## Test: a site that names nothing\n**Purpose:** R1\n**Code:** a.go\n**Fire alarm:** break it\n**Inject:** a.go:Missing\n**Pulled:** 2026-01-01 — rang\n")
 	write("design/seq-a.md", "# Sequence: a\n**Requirements:** R1\n\n```\n1. one step\n1.1. its child\n```\n")
-	write("design/design.md", "# Design\n\n## Artifacts\n\n- [x] crc-A.md → `a.go`, `b.go`, `x.zig`\n- [x] test-A.md\n- [x] seq-a.md\n\n## Gaps\n")
+	write("design/design.md", "# Design\n\n## Artifacts\n\n- [x] crc-A.md → `a.go`, `b.go`, `x.zig`\n- [x] test-A.md\n- [x] seq-a.md\n- [x] ui-a.md\n\n## Gaps\n")
 	// a.go: a ref to a card that does not exist, and to a step its sequence does not have.
-	write("a.go", "// CRC: crc-Nope.md | Seq: seq-a.md#9 | R1\npackage a\n\nfunc Present() {}\n")
+	write("a.go", "// CRC: crc-Nope.md | Seq: seq-a.md#9 | UI: ui-a.md#9.1 | R1\npackage a\n\nfunc Present() {}\n")
+	write("design/ui-a.md", "# UI: a\n\n### 1. A\n\n1.1 one element\n")
 	// b.go: no CRC field at all; x.zig: no language for it.
 	write("b.go", "// R2: annotated, never governed\npackage a\n")
 	write("x.zig", "const x = 1;\n")

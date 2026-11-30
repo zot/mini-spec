@@ -46,7 +46,7 @@ Measured that day:
 ## Status
 
 - [x] ~~**Item 1 — the numbered UI layout: format, skill text and reader.**~~ **LANDED (2026-11-30 — `#139`.)**
-- [ ] **Item 2 — the `UI:` traceability field, and `validate` checks it resolves.** **OPEN (not queued.)**
+- [x] ~~**Item 2 — the `UI:` traceability field, and `validate` checks it resolves.**~~ **LANDED (2026-11-30 — `#140`.)**
 - [ ] **Item 3 — `query seq-refs` and `update renumber` reach UI layouts.** **OPEN (not queued.)**
 - [ ] **Item 4 — ark's request: its search layouts move into a numbered `design/ui-*` file.** **OPEN (not queued.)**
 
