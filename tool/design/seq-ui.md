@@ -1,0 +1,17 @@
+# Sequence: reading a UI layout's numbers
+**Requirements:** R653, R654, R655, R656, R657, R658
+
+1. `ParseUI(src)`: the sequence reader in UI mode
+   1.1. Parse with the markdown base
+2. `Steps()`: scan every line once
+   2.1. A line inside a fence → never a step
+   2.2. A heading line: strip its `#` marks; text beginning with a single-segment ID and its dot →
+        a layout step
+   2.3. Any other line: after whitespace and the lane and bullet characters, an ID of two segments
+        or more followed by whitespace or the line's end → an element step; a single segment → prose
+   2.4. A doubled letter → malformed, as in a sequence diagram
+3. `Unheaded()`: each element whose first segment is no layout step's ID
+4. `Callouts()`: each fenced line's `←`, `◁` or `◀` followed by an ID
+   4.1. `Dangling()`: a callout whose ID `Has` not
+5. `validate`, every `ui-*.md` and `manifest-ui*.md` once: gaps, duplicates, malformed, unheaded and
+   dangling, one line per file

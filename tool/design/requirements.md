@@ -964,6 +964,15 @@
 - **R633:** `Renumber(roots)` splices each moved step's new ID into the span the reader recorded and changes no other byte but padding: a widened ID takes columns from the spaces after it and its trailing dot when at least one space remains, otherwise, inside a fence only, from the spaces before it; a narrowed ID gives them back as spaces after it unless it ends its line
 - **R634:** After `Renumber` the render is parsed afresh and must hold every step at its new ID in the same line order with no malformed line the source lacked, or the write panics with a `ReadBackError`; it returns each line whose width the splice changed or traded, with its old and new text, whether the trade absorbed it, and whether it sits in a fence
 
+## Feature: UI layout schema
+**Source:** specs/ui-schema.md
+- **R653:** `ParseUI` parses a UI file (`ui-*.md`, `manifest-ui*.md`) with the markdown base and owns its DOM; rendering the parse reproduces the file byte for byte over the real UI files under `~/work` and fixtures, and whatever the base cannot place is unread
+- **R654:** In a UI file a layout is a heading whose text begins with a single-segment step ID and its dot, `### 2. Chip Bar`; its step is that ID
+- **R655:** In a UI file an element is a line outside any fence whose first content, after whitespace and the lane and bullet characters, is a step ID of two segments or more followed by whitespace or the line's end; a single-segment numbered line is prose, and no number inside a fence is a step
+- **R656:** A UI file's layouts and elements read through the sequence grammar for duplicates, per-parent contiguity, insertion letters and malformed IDs; an element whose first segment no layout heading carries is unheaded
+- **R657:** A callout is `←`, `◁` or `◀` followed by a step ID on a fenced line of a UI file; it names that step and is never a step itself, and one naming no step in the file is dangling
+- **R658:** `validate` reports, for every UI file, its numbering gaps, duplicates, malformed IDs, unheaded elements and dangling callouts on one line per file, reading each file once
+
 ## Feature: design.md schema
 **Source:** specs/design-schema.md
 - **R641:** `ParseDesign` parses design.md once with the markdown base and owns its DOM; rendering the parse reproduces the file byte for byte, over the real design.md of this repository and ark as well as fixtures

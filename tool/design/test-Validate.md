@@ -127,8 +127,8 @@ output carries the "2 code file(s) were not read" note
 **Fire alarm:** stop appending the harvest's unread entries to `UnreadCode`, and confirm the test
 sees an empty list and no note
 **Inject:** internal/validate/validate.go:Validate.Run
-@alarm-hash: 847c7cf815028308
-**Pulled:** 2026-11-29 — rang, by hand after #133 changed Validate.Run, whose anchor check now reads sequence files through seqDoc: with the harvest unread entries no longer appended, UnreadCode was empty where x.zig and a.go:2 were wanted, and the scoped-run test failed beside it; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#113` added stage timing to `Run` the same afternoon as the last pull, a change the census cannot date: with the unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#111` wrapped the harvest block it sits in, a same-day change the census cannot date: with the unread entries no longer appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore byte-clean *Earlier —* 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.Run`: with the harvest's unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore clean *Earlier —* 2026-09-29 — rang on all three assertions; restore byte-clean
+@alarm-hash: 3c5a272ae33d4f8d
+**Pulled:** 2026-11-30 — rang, by hand at #139, re-pulled because #139 changed Validate.Run (it calls validateUINumbering): with the harvest's unread entries not appended, UnreadCode lacked x.zig and a.go:2; restore byte-clean *Earlier —* 2026-11-29 — rang, by hand after #133 changed Validate.Run, whose anchor check now reads sequence files through seqDoc: with the harvest unread entries no longer appended, UnreadCode was empty where x.zig and a.go:2 were wanted, and the scoped-run test failed beside it; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#113` added stage timing to `Run` the same afternoon as the last pull, a change the census cannot date: with the unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#111` wrapped the harvest block it sits in, a same-day change the census cannot date: with the unread entries no longer appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore byte-clean *Earlier —* 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.Run`: with the harvest's unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore clean *Earlier —* 2026-09-29 — rang on all three assertions; restore byte-clean
 **Refs:** seq-validate.md — R516
 
 ## Test: a refused delimiter in specs/ is an issue, listed first
@@ -175,8 +175,8 @@ sees an empty list and no note
 **Alarm:** 8
 **Fire alarm:** drop the census's `skipped` line — the stage then says nothing when a phase skips it. Red: `census is not reported skipped under a scoped run`.
 **Inject:** internal/validate/validate.go:Validate.Run
-@alarm-hash: 847c7cf815028308
-**Pulled:** 2026-11-29 — rang, by hand after #133 changed Validate.Run, whose anchor check now reads sequence files through seqDoc: with the census skipped line dropped, census is not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#113`: with the census's `skipped` line dropped, `census is not reported skipped under a scoped run`; restore byte-clean
+@alarm-hash: 3c5a272ae33d4f8d
+**Pulled:** 2026-11-30 — rang, by hand at #139, re-pulled because #139 changed Validate.Run: with the census's skipped line dropped, census is not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-11-29 — rang, by hand after #133 changed Validate.Run, whose anchor check now reads sequence files through seqDoc: with the census skipped line dropped, census is not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#113`: with the census's `skipped` line dropped, `census is not reported skipped under a scoped run`; restore byte-clean
 ## Test: lettered steps count for contiguity
 **Purpose:** R620
 **Input:** a sequence file of alternatives `1.1`, `1.2a`, `1.2b`, `1.2b.1`; one of insertions `1.1`, `1.1a`, `1.1c`, `1.2`
@@ -224,3 +224,15 @@ sees an empty list and no note
 **Inject:** internal/validate/validate.go:readerAgreement
 @alarm-hash: 00972bd8b10ec5d6
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #137: with only the gaps section's unread lines noted, neither design.md:6 nor design.md:10 was named; restore byte-clean
+
+## Test: every UI file's numbering findings are reported
+**Purpose:** R658
+**Input:** a design directory with `ui-a.md` holding a gap, a duplicate and an unheaded element, and `manifest-ui.md` holding a dangling callout
+**Expected:** one line per file naming each finding — `ui-a.md`'s unheaded `4.1` also implies layouts `2` and `3` missing, which contiguity reports as gaps; a UI file with none is not named
+**Refs:** crc-Validate.md
+**Code:** internal/validate/ui_test.go
+**Alarm:** 13
+**Fire alarm:** read `ui-*.md` alone and skip `manifest-ui*.md`. Red: the manifest's dangling callout is not reported.
+**Inject:** internal/validate/validate.go:Validate.validateUINumbering
+@alarm-hash: 3e56830e2f9ccbdf
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #139: with manifest-ui files left out, manifest-ui.md's dangling callout 1.7 was not reported; restore byte-clean

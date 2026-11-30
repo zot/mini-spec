@@ -1,5 +1,5 @@
 # Parser
-**Requirements:** R5, R6, R8, R51-53, R61, R66, R71, R73-75, R77, R90, R91, R94, R96, R178, R310, R312, R316, R326, R532, R536, R607, R613, R617, R618, R647, R648
+**Requirements:** R5, R6, R8, R51-53, R61, R66, R71, R73-75, R77, R90, R91, R94, R96, R178, R310, R312, R316, R326, R532, R536, R607, R613, R617, R618, R647, R648, R653
 
 Parses mini-spec design file formats into structured data.
 
@@ -32,6 +32,7 @@ Parses mini-spec design file formats into structured data.
   Artifacts and Documentation entries, the gaps, every view's unread lines (R647, R648)
 - ParseArtifacts(path), ParseGaps(path), ParseGapsReport(path): readings of `ReadDesign`; the gap
   types are S/R/D/C/I/O/A/T, Tn and An without a checkbox (R647)
+- ParseUIDoc(path): reads a UI file and parses it through `minispecsdom.ParseUI` (R653)
 - ParseSeqDoc(path): a file-path wrapper over `minispecsdom.ParseSeq` -> SeqDoc: each step ID's first line, the duplicates, the first-segment numbers, the malformed IDs, and the reader's own gaps (R96, R617, R618)
 
 ## Collaborators

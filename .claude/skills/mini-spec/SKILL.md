@@ -353,7 +353,7 @@ Create in `design/`:
 - `design.md`: Intent + Artifacts (design files → code file checkboxes)
 - `crc-*`: CRC cards (see format below)
 - `seq-*`: sequence diagrams (≤150 chars wide; number their steps — see "Numbered Sequence Anchors" below)
-- `ui-*`: ASCII layouts, reference CRC cards
+- `ui-*`: ASCII layouts, reference CRC cards; number the layouts and their elements (see "Numbered UI layouts" below)
 - `test-*`: test designs (see format below)
 - `manifest-ui.md`: routes, theme, global components
 
@@ -428,6 +428,15 @@ For this to work, the number must be uniquely findable in the diagram source (av
 **Insert a step with a letter.** A step that belongs between two others takes the earlier one's number and a lowercase letter — `2.3.2a` between `2.3.2` and `2.3.3` — so nothing is renumbered and the step is not forced under a parent it does not belong to. Any segment may carry its letter (`2.3a.2` is the second step beneath an inserted `2.3a`), one letter at most. A lettered run may stand without its bare number, which is also how to write alternative branches (`4.1a` healthy path, `4.1b` crash path). Where one letter is not enough — between two lettered steps, or past `z` — make the step a child, or renumber.
 
 **Renumber with the tool, never by hand.** `~/.claude/bin/minispec update renumber seq-x.md --open 2.3.3 --dry-run` opens a gap at `2.3.3` (it and every later sibling move up one); a map names subtree roots, `2.3.2a=2.3.3,2.3.3=2.3.4`, which is also how letters go back to numbers. The tool splices the new IDs into the file and rewrites every citation `query seq-refs` finds, in code comments and in markdown, leaving the done file and carve `done/` folders as history. It refuses when another branch or worktree added a citation of a moving step. Read the dry run's width lists first: a line whose ID could not absorb its new width is yours to judge, especially inside an ASCII diagram.
+
+**Numbered UI layouts.** A UI file numbers its layouts in their headings and their elements in the
+prose beneath the drawing, never inside it: `### 2. Chip Bar`, then `2.1 [+ save] prompts for a name`,
+`2.2 each chip loads its filters`, as a list or a bulleted list (`- 2.3 x removes the chip`). Only IDs
+of two segments or more are elements, so an ordinary `1.` list stays prose. A number inside a drawing
+is a label, not a step; to tie the drawing to the list, put the element's number in a callout beside
+it (`← 2.3`). The grammar is the sequence steps' — contiguity per layout, insertion letters, one
+letter per segment — and `validate` also reports an element under no numbered heading and a callout
+naming no element.
 
 The validator checks per-K tree contiguity (under K.x, children must be K.x.1, K.x.2, … with no gaps, and the letters after a number a, b, c, … with none), K-sequence contiguity within the file (Ks are 1, 2, 3, …), and intra-file ID uniqueness; a lettered step counts its bare number as present. Unnumbered seq files are silently skipped — numbering is opt-in per file.
 

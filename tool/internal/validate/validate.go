@@ -38,6 +38,7 @@ type ValidationResult struct {
 	SeqNumberingGaps      map[string][]string // seq filename -> []missing dotted id (R98, R99)
 	SeqDuplicateIDs       map[string][]string // seq filename -> []duplicated dotted id (R100)
 	SeqMalformedIDs       map[string][]string // seq filename -> []step id with a doubled letter (R624)
+	UINumbering           map[string][]string // UI filename -> [] finding, by kind (R658)
 	CheckboxedPermanent   []string            // gap IDs
 	DuplicateGapIDs       []string            // gap IDs
 	OrphanCRCNoReqField   []string            // crc filenames
@@ -155,6 +156,7 @@ func (v *Validate) Run() (*ValidationResult, error) {
 		SeqNumberingGaps:    make(map[string][]string),
 		SeqDuplicateIDs:     make(map[string][]string),
 		SeqMalformedIDs:     make(map[string][]string),
+		UINumbering:         make(map[string][]string),
 	}
 
 	clock := newStageClock(v.Timing)
@@ -324,6 +326,7 @@ func (v *Validate) Run() (*ValidationResult, error) {
 		clock.skipped("harvest")
 	}
 	v.validateSeqNumbering(result)
+	v.validateUINumbering(result)
 	clock.done("sequence numbering")
 
 	if v.wants("VoidedAlarms") { // R577 — no phase reports the census
@@ -369,6 +372,48 @@ func (v *Validate) validateSeqNumbering(result *ValidationResult) {
 			result.SeqDuplicateIDs[name] = append(result.SeqDuplicateIDs[name], doc.Dupes...)
 		}
 	}
+}
+
+// CRC: crc-Validate.md | Seq: seq-ui.md#5 | R658
+// validateUINumbering reads every UI file once and records its findings by kind: numbering gaps,
+// duplicates, malformed IDs, elements under no numbered heading, and callouts naming no step.
+func (v *Validate) validateUINumbering(result *ValidationResult) {
+	var paths []string
+	for _, pat := range []string{"ui-*.md", "manifest-ui*.md"} {
+		m, _ := filepath.Glob(v.Project.DesignPath(pat))
+		paths = append(paths, m...)
+	}
+	for _, path := range paths {
+		u, err := parser.ParseUIDoc(path)
+		if err != nil {
+			continue
+		}
+		var found []string
+		add := func(kind string, ids []string) {
+			for _, id := range ids {
+				found = append(found, kind+" "+id)
+			}
+		}
+		add("gap", u.NumberingGaps())
+		add("duplicate", u.Duplicates())
+		add("malformed", stepIDs(u.Malformed()))
+		add("unheaded", stepIDs(u.Unheaded()))
+		for _, c := range u.Dangling() {
+			found = append(found, fmt.Sprintf("dangling callout %s at line %d", c.ID, c.Line()))
+		}
+		if len(found) > 0 {
+			result.UINumbering[filepath.Base(path)] = found
+		}
+	}
+}
+
+// stepIDs is each step's ID, in order.
+func stepIDs(steps []minispecsdom.Step) []string {
+	var out []string
+	for _, st := range steps {
+		out = append(out, st.ID)
+	}
+	return out
 }
 
 // parseSeqDoc is how the run parses a sequence file; a test counts parses through it.
@@ -667,6 +712,7 @@ func (r *ValidationResult) HasIssues() bool {
 		len(r.SeqNumberingGaps) > 0 ||
 		len(r.SeqDuplicateIDs) > 0 ||
 		len(r.SeqMalformedIDs) > 0 ||
+		len(r.UINumbering) > 0 ||
 		len(r.CheckboxedPermanent) > 0 ||
 		len(r.DuplicateGapIDs) > 0 ||
 		len(r.OrphanCRCNoReqField) > 0 ||
@@ -744,6 +790,9 @@ func (r *ValidationResult) FormatText() string {
 	}
 	if len(r.SeqMalformedIDs) > 0 { // R624
 		fmt.Fprintf(&sb, "  seq malformed IDs (one letter per segment; make the step a child, or renumber): %s\n", formatFileMap(r.SeqMalformedIDs, joinComma))
+	}
+	if len(r.UINumbering) > 0 { // R658
+		fmt.Fprintf(&sb, "  ui layout numbering: %s\n", formatFileMap(r.UINumbering, joinComma))
 	}
 	if len(r.VoidedAlarms) > 0 {
 		// One line each rather than a joined list: every entry names a different

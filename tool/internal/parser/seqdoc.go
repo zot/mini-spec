@@ -78,3 +78,13 @@ func stepK(id string) int {
 	k, _ := strconv.Atoi(strings.TrimRight(first, "abcdefghijklmnopqrstuvwxyz"))
 	return k
 }
+
+// CRC: crc-Parser.md | R653
+// ParseUIDoc reads a UI layout file and parses it through the sdom UI reader.
+func ParseUIDoc(path string) (*minispecsdom.UI, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return minispecsdom.ParseUI(string(b)), nil
+}

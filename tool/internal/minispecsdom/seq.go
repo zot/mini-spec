@@ -16,6 +16,9 @@ var (
 	// seqTokenRe is a step ID read loosely — any letters on a segment — and the optional
 	// trailing dot, followed by whitespace or the line's end; parseStepID then decides.
 	seqTokenRe = regexp.MustCompile(`^(\d+[a-z]*(?:\.\d+[a-z]*)*)(\.?)(?:\s|$)`)
+	// uiHeadingRe is a UI layout's heading: its `#` marks, then a single-segment ID read loosely
+	// and its dot. R654
+	uiHeadingRe = regexp.MustCompile(`^#{1,6}[ \t]+(\d+[a-z]*)\.(?:\s|$)`)
 	// stepIDRe is a step ID read strictly, as a map entry must be written: no dot after it.
 	stepIDRe = regexp.MustCompile(`^\d+[a-z]?(?:\.\d+[a-z]?)*$`)
 )
@@ -27,6 +30,7 @@ var (
 type Seq struct {
 	markdownDoc
 	src string
+	ui  bool // UI mode: layout headings and multi-segment prose only, never a fenced line (R654, R655)
 
 	steps     *[]Step
 	malformed []Step
@@ -54,8 +58,11 @@ type stepSeg struct {
 }
 
 // CRC: crc-SeqSdom.md | R616
-func ParseSeq(src string) *Seq {
-	s := &Seq{src: src}
+func ParseSeq(src string) *Seq { return parseSteps(src, false) }
+
+// parseSteps parses src with the markdown base, in sequence or UI mode.
+func parseSteps(src string, ui bool) *Seq {
+	s := &Seq{src: src, ui: ui}
 	s.parseBase(src)
 	return s
 }
@@ -72,11 +79,13 @@ func (s *Seq) Malformed() []Step {
 	return s.malformed
 }
 
-// CRC: crc-SeqSdom.md | R617, R618, R622
+// CRC: crc-SeqSdom.md | R617, R618, R622, R654, R655
 //
-// scan reads every line of the render once, fenced or not: a line whose first content after
-// the lane and tree characters is a step ID is a step; one whose ID has a doubled letter is
-// malformed and kept apart.
+// scan reads every line of the render once: a line whose first content after the lane and tree
+// characters is a step ID is a step; one whose ID has a doubled letter is malformed and kept
+// apart. In a sequence diagram a fenced line and a prose line alike are read. In UI mode a fenced
+// line is never a step, a layout's number is read from its heading, and a prose ID must have two
+// segments or more, so an ordinary `1.` list stays prose.
 func (s *Seq) scan() {
 	if s.steps != nil {
 		return
@@ -85,26 +94,53 @@ func (s *Seq) scan() {
 	off := 0
 	for _, l := range strings.SplitAfter(s.src, "\n") {
 		text := strings.TrimRight(l, "\n")
-		lead := len(seqLeadRe.FindString(text))
-		if m := seqTokenRe.FindStringSubmatchIndex(text[lead:]); m != nil {
-			id := text[lead+m[2] : lead+m[3]]
-			dotted := m[5] > m[4]
-			segs, ok := parseStepID(id)
-			isStep := ok && (len(segs) > 1 || dotted)
-			isMalformed := !ok && (strings.Contains(id, ".") || dotted)
-			if isStep || isMalformed {
-				start := off + lead + m[2]
-				st := Step{ID: id, InFence: s.inCode(start), line: s.doc.Line(start), start: start, end: start + len(id)}
-				if isStep {
-					steps = append(steps, st)
-				} else {
-					s.malformed = append(s.malformed, st)
-				}
+		if st, malformed, ok := s.readLine(text, off); ok {
+			if malformed {
+				s.malformed = append(s.malformed, st)
+			} else {
+				steps = append(steps, st)
 			}
 		}
 		off += len(l)
 	}
 	s.steps = &steps
+}
+
+// readLine reads one line at offset off as a step, a malformed ID, or neither.
+func (s *Seq) readLine(text string, off int) (st Step, malformed, ok bool) {
+	at := func(rel int, id string) Step {
+		start := off + rel
+		return Step{ID: id, InFence: s.inCode(start), line: s.doc.Line(start), start: start, end: start + len(id)}
+	}
+	if s.ui {
+		if m := uiHeadingRe.FindStringSubmatchIndex(text); m != nil {
+			id := text[m[2]:m[3]]
+			if s.inCode(off + m[2]) {
+				return Step{}, false, false
+			}
+			_, good := parseStepID(id)
+			return at(m[2], id), !good, true
+		}
+	}
+	lead := len(seqLeadRe.FindString(text))
+	m := seqTokenRe.FindStringSubmatchIndex(text[lead:])
+	if m == nil {
+		return Step{}, false, false
+	}
+	rel := lead + m[2]
+	id := text[rel : lead+m[3]]
+	// A trailing dot makes a single-segment ID count only in a sequence diagram.
+	dotCounts := m[5] > m[4] && !s.ui
+	segs, good := parseStepID(id)
+	isStep := good && (len(segs) > 1 || dotCounts)
+	isMalformed := !good && (strings.Contains(id, ".") || dotCounts)
+	if !isStep && !isMalformed {
+		return Step{}, false, false
+	}
+	if s.ui && s.inCode(off+rel) {
+		return Step{}, false, false
+	}
+	return at(rel, id), isMalformed, true
 }
 
 // CRC: crc-SeqSdom.md | R618
@@ -484,7 +520,7 @@ func (s *Seq) Renumber(roots []StepRename) ([]WidthChange, error) {
 	if err != nil {
 		return nil, err
 	}
-	fresh := ParseSeq(out)
+	fresh := parseSteps(out, s.ui)
 	var got []string
 	for _, st := range fresh.Steps() {
 		got = append(got, st.ID)

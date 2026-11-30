@@ -1,5 +1,5 @@
 # SeqSdom
-**Requirements:** R616-623, R626, R630-634
+**Requirements:** R616-623, R626, R630-634, R654, R655
 
 The sequence diagram schema: embeds the markdown base, owns one sequence file's document, and
 derives its numbered steps from that single parse when first asked for — fenced and prose lines
@@ -34,6 +34,9 @@ alike. The step grammar's one home, insertion letters included.
 - `OpenMap(step)`: that step and its later siblings, up one by number or by letter (R632)
 - `Renumber(roots)`: the one write — each moved ID spliced into its span, the padding traded by
   the width rules, the render read back; returns the width changes (R633, R634)
+
+- the `ui` switch: in UI mode the scan reads layout headings and multi-segment prose IDs, never a
+  fenced line, and the renumber read-back parses in the same mode (R654, R655)
 
 ## Constraints
 - **A view never mutates the document**: the steps read the one base render (R622)

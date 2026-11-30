@@ -9,9 +9,10 @@
 **Code:** internal/minispecsdom/seq_test.go
 **Alarm:** 1
 **Fire alarm:** skip lines inside a code group, as the CRC reader does. Red: every fenced step is lost, 253 here and 979 in ark.
-**Inject:** internal/minispecsdom/seq.go:Seq.scan
-@alarm-hash: 7491d08af2c99f24
-**Pulled:** 2026-11-29 — rang, by hand after simplification at #132: with lines inside a code group skipped, every fenced step was lost against the old reader, starting old 1.4 new nothing in seq-alarm-freshness.md; restore byte-clean
+**Inject:** internal/minispecsdom/seq.go:Seq.readLine
+@alarm-hash: 684ce577bc0b708e
+**Pulled:** 2026-11-30 — rang, by hand at #139, re-sited from Seq.scan to Seq.readLine, where the line logic moved: with lines inside a code group skipped in sequence mode too, seq-alarm-freshness.md's fenced steps were lost against the old reader; restore byte-clean
+*Pulled at `internal/minispecsdom/seq.go:Seq.scan` — 2026-11-29 — rang, by hand after simplification at #132: with lines inside a code group skipped, every fenced step was lost against the old reader, starting old 1.4 new nothing in seq-alarm-freshness.md; restore byte-clean — and the site has since moved, so this is history rather than a record.*
 
 ## Test: the step grammar reads what it says and names what it refuses
 **Purpose:** R617, R618
@@ -57,9 +58,10 @@
 **Code:** internal/minispecsdom/seq_test.go
 **Alarm:** 5
 **Fire alarm:** end the span after the trailing dot. Red: `1.1.1.` where `1.1.1` was wanted, and Item 4's splice would eat the dot.
-**Inject:** internal/minispecsdom/seq.go:Seq.scan
-@alarm-hash: 7491d08af2c99f24
-**Pulled:** 2026-11-29 — rang, by hand after simplification at #132: with the span ending after the trailing dot, 1.1.1. was read where 1.1.1 was wanted, on every dotted step of the fixture; restore byte-clean
+**Inject:** internal/minispecsdom/seq.go:Seq.readLine
+@alarm-hash: 684ce577bc0b708e
+**Pulled:** 2026-11-30 — rang, by hand at #139, re-sited from Seq.scan to Seq.readLine: with the span ended one byte late, 1. read where 1 was wanted, and 1.1 with its space; restore byte-clean
+*Pulled at `internal/minispecsdom/seq.go:Seq.scan` — 2026-11-29 — rang, by hand after simplification at #132: with the span ending after the trailing dot, 1.1.1. was read where 1.1.1 was wanted, on every dotted step of the fixture; restore byte-clean — and the site has since moved, so this is history rather than a record.*
 
 ## Test: a step is within another by segment
 **Purpose:** R626
@@ -130,5 +132,5 @@
 **Alarm:** 11
 **Fire alarm:** skip the last moved step's splice. Red: the read-back finds it at its old ID and the write panics with a `ReadBackError`, which the test reports instead of a silent half-renumbered file.
 **Inject:** internal/minispecsdom/seq.go:Seq.Renumber
-@alarm-hash: 552c380a26648e1b
-**Pulled:** 2026-11-30 — rang, by hand after simplification at #135: with the last moved step's splice skipped, the read-back panicked with a ReadBackError naming the wanted and the found IDs; restore byte-clean
+@alarm-hash: 922f7e6704a11f0a
+**Pulled:** 2026-11-30 — rang, by hand at #139, re-pulled because #139 changed Seq.Renumber's read-back to parse in its own mode: with the last moved step's splice skipped, the read-back panicked naming the wanted and the found IDs; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #135: with the last moved step's splice skipped, the read-back panicked with a ReadBackError naming the wanted and the found IDs; restore byte-clean

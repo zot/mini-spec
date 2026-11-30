@@ -48,6 +48,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] crc-CRCSdom.md → `internal/minispecsdom/crc.go`
 - [x] crc-SeqSdom.md → `internal/minispecsdom/seq.go`
 - [x] crc-DesignSdom.md → `internal/minispecsdom/design.go`
+- [x] crc-UISdom.md → `internal/minispecsdom/ui.go`
 - [x] crc-Renumber.md → `internal/update/renumber.go`
 - [x] crc-Markdown.md → `internal/minispecsdom/mdbase.go`
 - [x] crc-Delimiters.md → `internal/minispecsdom/delimiters.go`
@@ -72,6 +73,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] seq-carve-status.md → `internal/parser/carve.go`, `internal/cli/cli.go`
 - [x] seq-backup.md → `internal/backup/backup.go`, `internal/project/git.go`
 - [x] seq-design.md → `internal/minispecsdom/design.go`, `internal/minispecsdom/gaps.go`
+- [x] seq-ui.md → `internal/minispecsdom/ui.go`, `internal/minispecsdom/seq.go`, `internal/validate/validate.go`
 - [x] seq-renumber.md → `internal/cli/cli.go`, `internal/update/renumber.go`, `internal/minispecsdom/seq.go`, `internal/query/seqrefs.go`, `internal/project/git.go`
 - [x] seq-links.md → `internal/minispecsdom/mdbase.go`, `internal/query/links.go`, `internal/update/links.go`, `internal/update/finish.go`, `internal/query/refs.go`
 - [x] seq-current.md → `internal/minispecsdom/current.go`
@@ -90,7 +92,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] test-Update.md → `internal/update/update_test.go`, `internal/update/alarmfields_test.go`, `internal/update/addreq_test.go`, `internal/update/adopt_test.go`
 - [x] test-Query.md → `internal/query/seqrefs_test.go`, `internal/query/gaps_test.go`, `internal/query/implementation_test.go`, `internal/query/coverage_test.go`, `internal/query/fingerprint_test.go`, `internal/query/design_test.go`
 - [ ] test-CLI.md → `internal/cli/cli_minted_test.go`, `internal/cli/cli_artifacts_test.go`
-- [ ] test-Validate.md → `internal/validate/validate_test.go`, `internal/validate/agreement_test.go`, `internal/validate/scope_test.go`
+- [ ] test-Validate.md → `internal/validate/validate_test.go`, `internal/validate/agreement_test.go`, `internal/validate/scope_test.go`, `internal/validate/ui_test.go`
 - [x] test-RepoRoot.md → `internal/project/reporoot_test.go`
 - [ ] test-Config.md → `internal/project/config_test.go`
 - [x] test-Git.md → `internal/project/branches_test.go`, `internal/project/git_test.go`, `internal/project/history_test.go`
@@ -124,6 +126,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] test-CRCSdom.md → `internal/minispecsdom/crc_test.go`
 - [x] test-SeqSdom.md → `internal/minispecsdom/seq_test.go`
 - [x] test-DesignSdom.md → `internal/minispecsdom/design_test.go`
+- [x] test-UISdom.md → `internal/minispecsdom/ui_test.go`
 - [x] test-Renumber.md → `internal/update/renumber_test.go`
 
 ## Documentation
