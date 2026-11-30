@@ -18,6 +18,7 @@ func (d *Design) Gaps() *Gaps                // the `## Gaps` view, its writes i
 func (d *Design) Artifacts() *Manifest       // the `## Artifacts` view
 func (d *Design) Documentation() *Manifest   // the `## Documentation` view
 func (d *Design) Unread() []Unread           // every view's unread and every group never closed, by line
+func (d *Design) SetMark(file string, checked bool) (changed bool, err error)
 
 type Manifest struct { /* one section's entries */ }
 func (m *Manifest) HasSection() bool
@@ -66,7 +67,11 @@ before.
 
 The Gaps view keeps the writes [gaps-schema.md](gaps-schema.md) describes. A write through any
 view changes the one document, and every view asked for afterwards reads the changed document.
-The manifests' own write — setting an entry's mark — is `carves/design-md.md` Item 3's.
+**`SetMark(file, checked)`** is the manifests' write: it finds the entry in the Artifacts or
+Documentation view and changes only the byte between its brackets. A file neither view holds is
+`ErrNoManifestEntry`, one they hold twice is `ErrAmbiguousManifestEntry`; a mark already so writes nothing and
+reports no change. The render is parsed afresh and every entry must read as before but the one
+written, which must hold the mark asked for, or the write panics with a `ReadBackError`.
 
 ## Who reads it
 

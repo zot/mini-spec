@@ -1,20 +1,22 @@
 # Sequence: Update Check
 
 ```
-User -> CLI: minispec update check design.md D1
+User -> CLI: minispec update check design.md crc-Store.md
 CLI -> Project: Detect()
-CLI -> Update: Check(project, "design.md", "D1")
+CLI -> Update: Check("design.md", "crc-Store.md")
 
-Update -> Project: DesignPath("design.md")
-Update -> Parser: ParseGaps(path)
-Parser --> Update: []Gap, find D1 at line 47
+Update -> Project: DesignMdPath(); the file argument must name it, or refuse naming the file
+Update -> parser: EditFile(path, render)
+parser -> DesignSdom: ParseDesign(src)
+Update -> DesignSdom: SetMark("crc-Store.md", true)
+DesignSdom -> DesignSdom: the entry in Artifacts() or Documentation(); none -> ErrNoManifestEntry (a gap ID: point at resolve-gap), two -> ErrAmbiguousManifestEntry
+DesignSdom -> DesignSdom: already checked -> no change, nothing written
+DesignSdom -> DesignSdom: replace the byte between the brackets; parse afresh; every entry as before but this one, now checked, or panic ReadBackError
+parser -> parser: render; a ReadBackError is a refusal, an unchanged render is not written
+parser -> os: temp file and rename
+Update --> CLI: changed
 
-Update -> Update: read file lines
-Update -> Update: replace "- [ ] D1:" with "- [x] D1:" at line 47
-Update -> os: WriteFile(path, modified)
-Update --> CLI: success
-
-CLI --> User: "Checked D1 in design.md"
+CLI --> User: "Checked crc-Store.md in design.md"
 ```
 
 # Sequence: Update Add-Ref

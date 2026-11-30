@@ -2,19 +2,28 @@
 
 Atomic modifications to structured parts of design files.
 
-## minispec update check [file] [item]
+## minispec update check design.md [entry]
 
-Check a checkbox in the specified file.
+Check an entry of design.md's Artifacts or Documentation manifest.
 
-Examples:
 ```
-minispec update check design.md D1      # Check gap item D1
-minispec update check design.md src/store.ts  # Check artifact checkbox
+minispec update check design.md crc-Store.md        # an Artifacts entry
+minispec update check design.md docs/user-manual.md # a Documentation entry
 ```
 
-## minispec update uncheck [file] [item]
+## minispec update uncheck design.md [entry]
 
-Uncheck a checkbox in the specified file.
+Uncheck one.
+
+**They write design.md's manifests and nothing else** (Bill, 2026-11-30, `carves/design-md.md`
+Item 3). The entry is found as an entry of the Artifacts or Documentation view of the design
+root's design.md ([design-schema.md](design-schema.md)) — never by a pattern over the file, so a
+line in a fence, in another section or in another file is never the one changed. The file
+argument must name that design.md; any other file is refused by name. An entry neither manifest
+holds is refused naming it, a gap ID with the pointer to `update resolve-gap`, and a file the
+manifests hold twice is refused as ambiguous. The mark is set through the model: the file is
+replaced by temp file and rename, and the render is read back — the entry must hold the mark
+asked for, and every other entry its own — or nothing is written.
 
 **Both report what they did, and a box already so is left alone.** When the box already carries
 the mark asked for, nothing is written — the file's bytes and its modification time are left as

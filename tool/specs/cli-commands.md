@@ -62,12 +62,12 @@
 
 | Subcommand | Owning spec | Summary |
 |---|---|---|
-| `update check [file] [item]` | [updates.md](updates.md) | Check a checkbox in the specified file. |
-| `update uncheck [file] [item]` | [updates.md](updates.md) | Uncheck a checkbox. |
+| `update check design.md <entry>` | [updates.md](updates.md), [design-schema.md](design-schema.md) | Check an Artifacts or Documentation entry of design.md, found through the manifest views; any other file, an unknown or duplicated entry, or a gap ID (pointed at `resolve-gap`) refused; temp-file write with read-back; a mark already set is not written. |
+| `update uncheck design.md <entry>` | [updates.md](updates.md), [design-schema.md](design-schema.md) | Uncheck one, under the same rules. |
 | `update add-ref [crc-file] [Rn]` | [updates.md](updates.md) | Add a requirement reference to a CRC card, rewriting the field sorted and minimal (`R1, R5-8`); a card with no Requirements line gets one. |
 | `update remove-ref [crc-file] [Rn]` | [updates.md](updates.md) | Remove a requirement reference, rewriting the field minimal (a range splits); the last ref removes the line; a ref the card lacks is an error. |
 | `update add-gap [type] [description]` | [updates.md](updates.md), [migrations/complete/001](migrations/complete/001-migration-and-retirement.md) | Add a new gap with auto-numbered ID. Migration spec amends: `A` and `T` gaps are written without checkboxes. |
-| `update resolve-gap [id]` | [updates.md](updates.md) | Mark a gap as resolved. Alias for `update check design.md [id]`. |
+| `update resolve-gap [id]` | [updates.md](updates.md) | Mark a gap as resolved, through the gaps view. |
 | `update approve-gap [id]` | [updates.md](updates.md), [migrations/complete/001](migrations/complete/001-migration-and-retirement.md) | Convert an existing gap to approved (A) type. Migration spec amends: A entries have no checkbox. |
 | `update retire R<old> <R<new>\|-> "<reason>"` | [updates.md](updates.md), [migrations/complete/001](migrations/complete/001-migration-and-retirement.md) | Retire a requirement: strikethrough the Rn line, append a Tn gap, and print a supersede-at-source reconcile reminder (naming the retired requirement's **Source:** spec) to stderr. Reports the minted value as a sentence on stdout, hidden by `--quiet`, carried by `--json` (R331). |
 | `update add-req --section <heading> (--req <text>... \| --req-file <path>...)` | [updates.md](updates.md) | Mints the next free `Rn` for each text and appends it to the named section of `requirements.md` in one act, before the section's first sub-heading; unknown or ambiguous heading refused; a body writing its own `**Rn:**` refused. Reports the minted value as a sentence on stdout, hidden by `--quiet`, carried by `--json` (R331). |

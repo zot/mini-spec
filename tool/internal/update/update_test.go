@@ -1,4 +1,4 @@
-// CRC: crc-Update.md | Test: test-Update.md | R20, R21, R533, R534, R535, R536, R537
+// CRC: crc-Update.md | Test: test-Update.md | R20, R21, R533, R534, R535, R536, R537, R586, R651
 package update
 
 import (
@@ -173,5 +173,43 @@ func TestCheckboxAlreadySoIsNotWritten(t *testing.T) {
 	}
 	if got, _ := os.ReadFile(path); !strings.Contains(string(got), "- [ ] crc-A.md") {
 		t.Errorf("the box did not change:\n%s", got)
+	}
+}
+
+// CRC: crc-Update.md | Test: test-Update.md | R651, R586
+// check and uncheck reach design.md's manifest entries only: never a fenced look-alike, another
+// file, or a gap; every refusal writes nothing.
+func TestCheckReachesDesignMdManifestEntriesOnly(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "design.md")
+	src := "# D\n\n## Intent\n\n```\n- [ ] crc-A.md → a.go\n```\n\n## Artifacts\n\n- [ ] crc-A.md → a.go\n\n## Gaps\n\n- [ ] O5: x\n"
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	u := &Update{Project: &project.Project{RootPath: dir, DesignDir: dir}}
+	if changed, err := u.Check("design.md", "crc-A.md"); err != nil || !changed {
+		t.Fatalf("Check = %v, %v", changed, err)
+	}
+	if want := strings.Replace(src, "## Artifacts\n\n- [ ]", "## Artifacts\n\n- [x]", 1); read(t, path) != want {
+		t.Errorf("after check:\n%s", read(t, path))
+	}
+	checked := read(t, path)
+	if changed, err := u.Check("design.md", "crc-A.md"); err != nil || changed {
+		t.Errorf("second Check = %v, %v", changed, err)
+	}
+	for _, c := range []struct{ file, entry, says string }{
+		{"other.md", "crc-A.md", "other.md"},
+		{"design.md", "O5", "update resolve-gap O5"},
+		{"design.md", "nothing.md", "nothing.md"},
+	} {
+		if _, err := u.Check(c.file, c.entry); err == nil || !strings.Contains(err.Error(), c.says) {
+			t.Errorf("Check(%s, %s) = %v, want a refusal naming %q", c.file, c.entry, err, c.says)
+		}
+		if read(t, path) != checked {
+			t.Errorf("Check(%s, %s) wrote", c.file, c.entry)
+		}
+	}
+	if changed, err := u.Uncheck("design.md", "crc-A.md"); err != nil || !changed || read(t, path) != src {
+		t.Errorf("Uncheck = %v, %v; file restored %v", changed, err, read(t, path) == src)
 	}
 }

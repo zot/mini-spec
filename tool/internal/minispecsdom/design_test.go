@@ -1,6 +1,7 @@
 package minispecsdom
 
 import (
+	"errors"
 	"fmt"
 	"regexp"
 	"slices"
@@ -172,5 +173,44 @@ func TestAWriteThroughTheGapsViewIsOneEveryViewReads(t *testing.T) {
 	}
 	if a, b := gapIDs(ParseGaps(src)), gapIDs(ParseDesign(src).Gaps()); a != b || a == "" {
 		t.Errorf("ParseGaps %s, ParseDesign().Gaps() %s", a, b)
+	}
+}
+
+// CRC: crc-DesignSdom.md | Test: test-DesignSdom.md | R652
+// Setting a mark changes the one byte between the entry's brackets and reads itself back; a
+// fenced look-alike is never the one changed.
+func TestSettingAMarkChangesOneByteAndReadsItselfBack(t *testing.T) {
+	src := "# D\n\n## Intent\n\n```\n- [ ] crc-A.md → a.go\n```\n\n## Artifacts\n\n- [ ] crc-A.md → a.go\n- [x] seq-a.md\n\n## Documentation\n\n- [ ] docs/a.md\n"
+	for _, file := range []string{"crc-A.md", "docs/a.md"} {
+		d := ParseDesign(src)
+		changed, err := d.SetMark(file, true)
+		out, _ := d.Render()
+		if err != nil || !changed || len(out) != len(src) {
+			t.Fatalf("SetMark(%s) = %v, %v", file, changed, err)
+		}
+		var diffs []int
+		for i := range src {
+			if src[i] != out[i] {
+				diffs = append(diffs, i)
+			}
+		}
+		at := strings.LastIndex(src, "- [ ] "+file) + 3
+		if len(diffs) != 1 || diffs[0] != at || out[at] != 'x' {
+			t.Errorf("SetMark(%s) changed bytes %v, want only %d", file, diffs, at)
+		}
+	}
+	d := ParseDesign(src)
+	if changed, err := d.SetMark("seq-a.md", true); err != nil || changed {
+		t.Errorf("an already-checked mark: %v, %v", changed, err)
+	}
+	if out, _ := d.Render(); out != src {
+		t.Error("an unchanged mark changed the document")
+	}
+	if _, err := d.SetMark("nothing.md", true); !errors.Is(err, ErrNoManifestEntry) {
+		t.Errorf("nothing.md: %v", err)
+	}
+	twice := ParseDesign("# D\n\n## Artifacts\n\n- [ ] crc-B.md\n- [ ] crc-B.md → b.go\n")
+	if _, err := twice.SetMark("crc-B.md", true); !errors.Is(err, ErrAmbiguousManifestEntry) {
+		t.Errorf("crc-B.md twice: %v", err)
 	}
 }

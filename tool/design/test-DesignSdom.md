@@ -48,3 +48,15 @@
 **Inject:** internal/minispecsdom/design.go:Design.manifestView
 @alarm-hash: e803ccf563c8d681
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #136: with a manifest's cached scan returned whatever the generation, crc-A.md stayed at line 9 after the gap write, want 10; restore byte-clean
+
+## Test: setting a mark changes one byte and reads itself back
+**Purpose:** R652
+**Input:** a fixture with an Intent section holding a fenced `- [ ] crc-A.md → a.go`, an Artifacts section with `- [ ] crc-A.md → a.go` and `- [x] seq-a.md`, and a Documentation section with `- [ ] docs/a.md`; `SetMark("crc-A.md", true)`, `SetMark("seq-a.md", true)`, `SetMark("docs/a.md", true)`, `SetMark("nothing.md", true)`; and a second fixture listing `crc-B.md` twice
+**Expected:** the first and third each change exactly one byte, the one between that entry's brackets, the fenced line untouched; the second reports no change and the render is the source; `nothing.md` is `ErrNoManifestEntry`; `crc-B.md` is `ErrAmbiguousManifestEntry`, and nothing changes
+**Refs:** crc-DesignSdom.md
+**Code:** internal/minispecsdom/design_test.go
+**Alarm:** 5
+**Fire alarm:** write the mark onto the manifests' first entry, whichever was asked for. Red: setting `docs/a.md` checks `crc-A.md` instead, and the read-back finds the wrong entry changed and panics with a `ReadBackError`. (A mark written one byte late never reaches the read-back: the base refuses to split its Checkbox node.)
+**Inject:** internal/minispecsdom/design.go:Design.SetMark
+@alarm-hash: cae67ed03084eea1
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #138: on the second injection: with the mark written onto the manifests' first entry, setting docs/a.md checked crc-A.md and the read-back panicked naming both; the first injection, a mark one byte late, failed earlier on the base's refusal to split a Checkbox node and never reached the read-back; restore byte-clean

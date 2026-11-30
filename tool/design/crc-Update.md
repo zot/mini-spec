@@ -1,5 +1,5 @@
 # Update
-**Requirements:** R4, R18-23, R62, R80-83, R103, R310, R311, R313-316, R324-326, R533-537, R547-549, R614, R615, R582, R584, R586, R589, R593, R597, R598, R599
+**Requirements:** R4, R20-23, R62, R80-83, R103, R310, R311, R313-316, R324-326, R533-537, R547-549, R582, R584, R586, R589, R593, R597-599, R614, R615, R651
 
 Atomic modifications to structured parts of design files.
 
@@ -7,7 +7,7 @@ Atomic modifications to structured parts of design files.
 - project: loaded Project instance
 
 ## Does
-- Check(file, item): check a checkbox in file; reports whether the mark changed, writing nothing when it was already checked (R586)
+- Check(file, entry): check a design.md manifest entry through `Design.SetMark`, rendered back through `parser.EditFile`; the file must be the design root's design.md, a gap ID is refused pointing at `resolve-gap`; reports whether the mark changed, writing nothing when it was already checked (R586, R651)
 - NumberAlarms(paths): number every unnumbered alarm in the named test designs, all by
   default, through the reader's append-only `NumberAlarms`; reports what each document was
   assigned and refuses a document whose entry deviates, before any byte moves (R311, R313)
@@ -34,7 +34,7 @@ Atomic modifications to structured parts of design files.
   readers' (R82, R83, R80, R326)
 - resolveAlarm(key): `<doc>#<n>` to a design-directory path and a number; anything else is
   refused by name (R310)
-- Uncheck(file, item): uncheck a checkbox in file; reports whether the mark changed, writing nothing when it was already unchecked (R586)
+- Uncheck(file, entry): the same, unchecking (R586, R651)
 - AddRef(crcFile, reqID): read the `Rn` argument and add it through the CRC card's own write,
   `minispecsdom.CRC.AddRef`, rendered back through `parser.EditFile`, so a refusal or a failed
   read-back writes nothing and an unchanged card is not written (R20, R533, R534, R614, R615)

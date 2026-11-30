@@ -47,8 +47,8 @@
 ## Feature: Updates
 **Source:** specs/updates.md
 
-- **R18:** `update check [file] [item]` checks a checkbox
-- **R19:** `update uncheck [file] [item]` unchecks a checkbox
+- **~~R18:~~** (Retired T40 — see R651) `update check [file] [item]` checks a checkbox
+- **~~R19:~~** (Retired T41 — see R651) `update uncheck [file] [item]` unchecks a checkbox
 - **R20:** `update add-ref [crc-file] [Rn]` adds requirement to CRC card
 - **R21:** `update remove-ref [crc-file] [Rn]` removes requirement from CRC card
 - **R22:** `update add-gap [type] [desc]` adds new gap with auto-numbered ID
@@ -976,6 +976,8 @@
 - **R648:** An artifact carries its entry's checkbox and line beside its code files, with or without code files; `query artifacts` prints an entry with no code files with its mark on a line of its own, `[x] (no code files)`
 - **R649:** A query reads design.md the first time it is asked for anything in it and keeps that reading for the run, so `validate`'s gap, artifact and reader-agreement checks parse the file once
 - **R650:** `validate` names every unread line of design.md's views, the manifests' as well as the gaps section's
+- **R651:** `update check design.md <entry>` and `update uncheck design.md <entry>` find the entry in the Artifacts or Documentation view of the design root's design.md; any other file is refused by name, an entry neither manifest holds is refused naming it — a gap ID with the pointer to `update resolve-gap` — and a file the manifests hold twice is refused as ambiguous
+- **R652:** `Design.SetMark(file, checked)` changes only the byte between the entry's brackets, and the file is replaced by temp file and rename; the render is parsed afresh and every entry must read as before but the one written, which holds the mark asked for, or the write panics with a `ReadBackError` and nothing is written
 
 ## Feature: Step References
 **Source:** specs/queries.md

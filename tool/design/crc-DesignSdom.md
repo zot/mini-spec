@@ -1,5 +1,5 @@
 # DesignSdom
-**Requirements:** R641-646
+**Requirements:** R641-646, R652
 
 The design.md schema: parses the file once with the markdown base and owns that parse; its
 sections are typed views over it — Gaps, Artifacts and Documentation — each read lazily from its
@@ -23,6 +23,10 @@ own `##` region, so the views never contend for nodes and can be asked for in an
   entry, its checkbox its own with or without an arrow, a `###` heading names the group, and any
   other non-blank line is unread (R642-R645)
 - `Manifest.Entries`, `Entry(file)`, `HasSection`, `Unread`; `Entry.Line` (R643)
+- `SetMark(file, checked)`: the manifests' one write — the entry in Artifacts or Documentation, none
+  `ErrNoManifestEntry`, two `ErrAmbiguousManifestEntry`, an unchanged mark not written; the byte between the
+  brackets replaced, the render parsed afresh, every entry as before but the one written, or a
+  `ReadBackError` (R652)
 - `Unread()`: every view's unread, each view read if it was not yet, and the base's open groups,
   by line (R645)
 

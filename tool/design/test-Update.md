@@ -238,10 +238,11 @@
 **Refs:** crc-Update.md
 **Code:** internal/update/update_test.go
 **Alarm:** 16
-**Fire alarm:** drop the already-so comparison in `setCheckbox`, so every match writes and reports a change. Red: `unchecking an unchecked box reported changed=true`, the phantom write this guards.
-**Inject:** internal/update/update.go:Update.setCheckbox
-@alarm-hash: ca9ba8f7234e64fb
-**Pulled:** 2026-10-30 — rang, by hand after simplification at `#115`: with the already-so comparison dropped from `setCheckbox`, `unchecking an unchecked box reported changed=true (<nil>), want no change`, and the bytes and mtime were rewritten; restore byte-clean
+**Fire alarm:** drop the already-so comparison, so every match writes and reports a change. It lived in `setCheckbox` until `#138` moved the write onto `Design.SetMark`. Red: `unchecking an unchecked box reported changed=true`, the phantom write this guards.
+**Inject:** internal/minispecsdom/design.go:Design.SetMark
+@alarm-hash: cae67ed03084eea1
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #138: re-sited from setCheckbox to Design.SetMark, where the comparison now lives: with the already-so case dropped, unchecking an unchecked box and checking a checked one both reported changed=true; restore byte-clean
+*Pulled at `internal/update/update.go:Update.setCheckbox` — 2026-10-30 — rang, by hand after simplification at `#115`: with the already-so comparison dropped from `setCheckbox`, `unchecking an unchecked box reported changed=true (<nil>), want no change`, and the bytes and mtime were rewritten; restore byte-clean — and the site has since moved, so this is history rather than a record.*
 
 ## Test: number-alarms takes the design-relative name
 **Purpose:** R593
@@ -266,3 +267,15 @@
 **Inject:** internal/update/adopt.go:judge
 @alarm-hash: ac258ee26ddeb7a5
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#122`: with the commit-order check taken as always true, `adopted [1 2], want [1]` — the same-day change adopted as proved; restore byte-clean
+
+## Test: check and uncheck reach design.md's manifest entries only
+**Purpose:** R651, R586
+**Input:** a design root whose design.md holds a fenced `- [ ] crc-A.md → a.go` in its Intent section, then `- [ ] crc-A.md → a.go` in Artifacts and a gap `- [ ] O5: x`; `Check("design.md", "crc-A.md")`, then again; `Check("other.md", "crc-A.md")`; `Check("design.md", "O5")`; `Check("design.md", "nothing.md")`; `Uncheck("design.md", "crc-A.md")`
+**Expected:** the first checks the Artifacts line and leaves the fenced one as it was; the second reports no change and writes nothing; `other.md` is refused naming it; `O5` is refused naming `update resolve-gap`; `nothing.md` is refused naming it; each refusal leaves the file byte for byte; the uncheck restores the source exactly
+**Refs:** crc-Update.md
+**Code:** internal/update/update_test.go
+**Alarm:** 19
+**Fire alarm:** set the mark by the old first-match pattern over the file. Red: the fenced line in Intent, the first match, is the one checked, and the Artifacts entry stays unchecked.
+**Inject:** internal/update/update.go:Update.setMark
+@alarm-hash: 52f25c424112ec1f
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #138: with the mark set by the old first-match pattern over the file, the fenced line in Intent was the one checked and other.md wrote; restore byte-clean

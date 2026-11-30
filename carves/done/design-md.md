@@ -1,6 +1,6 @@
 # Carve: design.md onto sdom — one parse, Gaps, Artifacts and Documentation as views
 
-The sub-carve for [sdom.md](sdom.md) Item 4.5: design.md is read twice and written by a regex.
+The sub-carve for [sdom.md](../sdom.md) Item 4.5: design.md is read twice and written by a regex.
 `minispecsdom.ParseGaps` parses the whole file through the markdown base but reads only `## Gaps`;
 `parser.ParseArtifacts`, a 117-line line scanner with five regexes, reads `## Artifacts` on its own;
 and `update check` / `uncheck` rewrite a checkbox by first-match regex anywhere in any file. The
@@ -9,7 +9,7 @@ order-independent re-granulation passes over one base parse**, with a fire alarm
 4.1's standalone Gaps reader folds in here.
 
 **Provenance.** Reached 2026-11-30 as the sdom carve's next open part, after 4.4 finished
-([seq-diagrams.md](done/seq-diagrams.md)). Measured that day:
+([seq-diagrams.md](seq-diagrams.md)). Measured that day:
 
 - **Readers.** `parser.ParseArtifacts` has three consumers: `query artifacts` (`Query.Artifacts`),
   `validate`'s coverage and code-file checks (through `Query.Artifacts`), and one CLI path
@@ -31,11 +31,11 @@ order-independent re-granulation passes over one base parse**, with a fire alarm
 
 - [x] ~~**Item 1 — `minispecsdom.ParseDesign`: one parse, Gaps, Artifacts and Documentation as views.**~~ **LANDED (2026-11-30 — `#136`.)**
 - [x] ~~**Item 2 — the readers move onto it, one parse per run.**~~ **LANDED (2026-11-30 — `#137`.)**
-- [ ] **Item 3 — `update check` and `uncheck` write through the views, design.md only.** **OPEN (not queued.)**
+- [x] ~~**Item 3 — `update check` and `uncheck` write through the views, design.md only.**~~ **LANDED (2026-11-30 — `#138`.)**
 
 ## Decisions
 
-**Ordering (Daneel, 2026-11-30), not yet Bill's.** Reader, then its consumers, then the writer:
+**Ordering (Daneel, 2026-11-30), worked in that order at Bill's word, item by item.** Reader, then its consumers, then the writer:
 Item 2's parity measurement needs Item 1, and Item 3 addresses an entry the views define.
 
 **DECIDED (Bill, 2026-11-30): the legacy nested form is dropped and named.** One grammar, inline

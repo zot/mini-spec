@@ -26,53 +26,44 @@ func New(p *project.Project) *Update {
 	return &Update{Project: p}
 }
 
-// Check checks a checkbox in the specified file
-func (u *Update) Check(file, item string) (changed bool, err error) {
-	return u.setCheckbox(file, item, true)
+// CRC: crc-Update.md | Seq: seq-update.md | R586, R651
+// Check checks a design.md manifest entry.
+func (u *Update) Check(file, entry string) (changed bool, err error) {
+	return u.setMark(file, entry, true)
 }
 
-// Uncheck unchecks a checkbox in the specified file
-func (u *Update) Uncheck(file, item string) (changed bool, err error) {
-	return u.setCheckbox(file, item, false)
+// CRC: crc-Update.md | Seq: seq-update.md | R586, R651
+// Uncheck unchecks a design.md manifest entry.
+func (u *Update) Uncheck(file, entry string) (changed bool, err error) {
+	return u.setMark(file, entry, false)
 }
 
-// CRC: crc-Update.md | R586
-// setCheckbox sets an item's mark and reports whether it changed. A box already carrying the
-// mark is left alone — no write, the file's bytes and mtime as they were — so the caller can say
-// so instead of reporting a write that never happened.
-func (u *Update) setCheckbox(file, item string, checked bool) (changed bool, err error) {
-	path := u.Project.DesignPath(file)
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return false, err
+// gapIDRe is a gap's ID, which check refuses with the pointer to resolve-gap.
+var gapIDRe = regexp.MustCompile(`^[SRDCIOAT]\d+$`)
+
+// CRC: crc-Update.md | Seq: seq-update.md | R586, R651, R652
+// setMark sets an entry's mark through the design.md views and reports whether it changed. The
+// file must be the design root's design.md; the entry is found in the Artifacts or Documentation
+// manifest, never by a pattern over the file. A mark already so writes nothing (R586); every
+// refusal leaves the file as it was.
+func (u *Update) setMark(file, entry string, checked bool) (changed bool, err error) {
+	path := u.Project.DesignMdPath()
+	if filepath.Clean(u.Project.DesignPath(file)) != filepath.Clean(path) {
+		return false, fmt.Errorf("%s: check and uncheck write design.md's Artifacts and Documentation entries only", file)
 	}
-
-	lines := strings.Split(string(content), "\n")
-	quotedItem := regexp.QuoteMeta(item)
-
-	patterns := []*regexp.Regexp{
-		regexp.MustCompile(`^(\s*-\s*)\[([ x])\](\s*` + quotedItem + `\s*[→:].*)$`),
-		regexp.MustCompile(`^(\s*-\s*)\[([ x])\](\s*` + quotedItem + `)$`),
-	}
-
-	newMark := " "
-	if checked {
-		newMark = "x"
-	}
-
-	for i, line := range lines {
-		for _, pattern := range patterns {
-			if matches := pattern.FindStringSubmatch(line); matches != nil {
-				if matches[2] == newMark {
-					return false, nil
-				}
-				lines[i] = matches[1] + "[" + newMark + "]" + matches[3]
-				return true, os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0644)
-			}
+	err = parser.EditFile(path, func(src string) (string, error) {
+		d := minispecsdom.ParseDesign(src)
+		var setErr error
+		changed, setErr = d.SetMark(entry, checked)
+		switch {
+		case errors.Is(setErr, minispecsdom.ErrNoManifestEntry) && gapIDRe.MatchString(entry) && d.Gaps().Gap(entry) != nil:
+			return "", fmt.Errorf("%s is a gap, not a manifest entry; resolve it with `update resolve-gap %s`", entry, entry)
+		case setErr != nil:
+			return "", fmt.Errorf("%s in %s: %w", entry, file, setErr)
 		}
-	}
-
-	return false, fmt.Errorf("item %q not found in %s", item, file)
+		return d.Render()
+	})
+	return changed, err
 }
 
 // CRC: crc-Update.md | Seq: seq-update.md | R20, R533, R534, R614
