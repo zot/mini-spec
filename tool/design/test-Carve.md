@@ -102,6 +102,7 @@ independent guards, and only the cleanup half is this adapter's to prove
 **Inject:** internal/parser/carve.go:editFile
 @alarm-hash: a4fde6677d4d0e28
 **Pulled:** 2026-10-08 — rang, by hand at `#102`'s commit, the branch now in `renderFile`: with the `ReadBackError` branch unreachable the parser test process dies on `panic: minispecsdom: Carve.SetMarker on "3" did not read back`, the crank handle the recovery replaces; restore byte-clean *Earlier —* 2026-09-15 — rang again after `#84` gave `editFile` the unchanged-render short-circuit, same injection: the test binary died on the re-panicked `ReadBackError`; restore checksummed clean *Earlier —* 2026-09-05 — rang, the test binary panicked out of `TestAReadBackPanicBecomesARefusalAndTheFileIsUntouched` with the ReadBackError text; restored byte-identical
+
 ## Test: the command answers with no design root
 **Purpose:** validates R213 — this repository's queue sits above two design roots
 **Input:** a repository root with `carves/` and no `design/` anywhere

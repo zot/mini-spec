@@ -311,3 +311,23 @@ func TestTestDocAdoptHashes(t *testing.T) {
 		t.Errorf("read back %+v, %+v", d.Alarm(1), d.Alarm(3))
 	}
 }
+
+// CRC: crc-TestDoc.md | Test: test-TestDoc.md | R666
+// A write to a record's last field keeps the blank line before the next record.
+func TestAWriteToARecordsLastFieldKeepsTheBlankLineBeforeTheNext(t *testing.T) {
+	src := "# Test Design: X\n**Source:** crc-X.md\n\n## Test: one\n**Purpose:** R1\n**Code:** a.go\n**Alarm:** 1\n**Fire alarm:** x\n**Inject:** a.go:F\n**Pulled:** 2026-01-01 — rang\n\n## Test: two\n**Purpose:** R2\n"
+	second := "\n\n## Test: two\n**Purpose:** R2\n"
+	for name, write := range map[string]func(d *TestDoc) error{
+		"SetPulled": func(d *TestDoc) error { return d.SetPulled(1, "2026-11-30", "rang again", "") },
+		"SetInject": func(d *TestDoc) error { return d.SetInject(1, []Site{{"b.go", "G"}}, true) },
+	} {
+		d := ParseTestDoc(src)
+		if err := write(d); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		out, _ := d.Render()
+		if !strings.HasSuffix(out, second) {
+			t.Errorf("%s glued the next record:\n%s", name, out)
+		}
+	}
+}

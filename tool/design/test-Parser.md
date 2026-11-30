@@ -106,6 +106,7 @@ filter in `alarmOf` — and confirm the malformed sites appear. *Re-sited 2026-0
 @alarm-hash: b8bde0257433ae85
 **Pulled:** 2026-11-29 — rang, by hand at the new site after #129 moved the grammar to minispecsdom: with the field returned as its comma tokens, R5-R7 got [R5-R7], want [R5 R6 R7]; restore byte-clean
 *Pulled at `internal/parser/crc.go:RequirementsField` — 2026-10-03 — rang (re-pulled with the injection rewritten for the per-token reader): with the field returned as its comma tokens, `"R5-8, R10": got ["R5-8" "R10"]` and three more red; restore byte-clean by copy — and the site has since moved, so this is history rather than a record.*
+
 ## Test: leftover text in the field is kept, not dropped
 **Purpose:** validates R532 — a field the grammar stops short on still yields every token after the stop, so a junk token is reported and never silently lost
 **Input:** a card whose field is `R5, TBD, R9`; one whose field is `R5, TBD, R10-12`
@@ -118,6 +119,7 @@ filter in `alarmOf` — and confirm the malformed sites appear. *Re-sited 2026-0
 @alarm-hash: b8bde0257433ae85
 **Pulled:** 2026-11-29 — rang, by hand at the new site after #129: with the unconsumed rest discarded, got [R5], want [R5 R9 TBD]; restore byte-clean
 *Pulled at `internal/parser/crc.go:RequirementsField` — 2026-10-03 — rang (re-pulled, test changed): with the unconsumed text discarded, `got ["R5"], want ["R5" "R9" "TBD"]`; restore byte-clean by copy — and the site has since moved, so this is history rather than a record.*
+
 ## Test: a field that opens with a non-ref keeps every token
 **Purpose:** validates R532 — when the grammar cannot read even the head, the whole field is kept as tokens, so nothing in it goes unreported
 **Input:** a card whose field is `TBD, R5`

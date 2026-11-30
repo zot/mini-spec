@@ -1,5 +1,5 @@
 # TestDoc
-**Requirements:** R418-428, R445, R446, R542, R585, R597, R598
+**Requirements:** R418-428, R445, R446, R542, R585, R597, R598, R666
 
 The test-design file schema: embeds the markdown base, owns the document, and adds the
 `## Test:` entry with its five alarm fields. The first reader over a design document rather
@@ -11,6 +11,7 @@ than a trajectory file.
 - which level-2 headings did not read as tests
 
 ## Does
+- a folding field ends at its last non-blank line, never at the blank lines before the next field or entry, so a write replacing it leaves the separator (R666)
 - `ParseTestDoc`: parses with the base, finds each `## Test:` heading and its region, reads the
   field lines inside it — outside any code group — folding bodies to the next field line
 - `Tests`, `Alarm(n)`, `Render`, `Doc`; `Unread`: non-test headings, deviant entries, and every

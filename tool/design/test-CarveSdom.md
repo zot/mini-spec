@@ -12,6 +12,7 @@
 **Inject:** internal/minispecsdom/carve.go:ParseCarve
 @alarm-hash: defac3f9e9b7a7ac
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `a bullet outside the region became a part: "1,2,9"`, only that test; restore clean. *Earlier —* 2026-09-05 — re-pulled by a delegated puller after the reader gained the unclosed report; rang: `a bullet outside the region became a part: "Item 1,Item 2,Item 9"`, only that test. Previously 2026-09-04 — re-pulled at `ddcf09f` by delegation: rang, `a bullet outside the region became a part: "Item 1,Item 2,Item 9"`, only that test; restore clean. Previously 2026-09-03 — rang: `a bullet outside the region became a part: "Item 1,Item 2,Item 9"`, only that test. The delegate's first attempt left `from`/`to` unused and did not build; re-pulled by hand with them consumed.
+
 ## Test: no status block, and a fenced one
 **Purpose:** R362, R363
 **Input:** a document with no `## Status`; a document whose only `## Status` is inside a fence
@@ -23,6 +24,7 @@
 **Inject:** internal/minispecsdom/carve.go:Carve.statusRegion
 @alarm-hash: d9a05546087283b0
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `status=true parts=0` on the fenced document, only that test; restore clean. *Earlier —* 2026-09-03 — rang, on the rewritten injection: `no status block found` inverted — the fenced document reported one. The first prescription was unreachable; see the alarm.
+
 ## Test: SetMarker follows the tool's rule
 **Purpose:** R366, R409
 **Input:** `Item 4` (`OPEN (not queued.)`) → `SetMarker("OPEN", "#9.")`; a line carrying `**NOT VERIFIED.** **OPEN (#8.)**` → `SetMarker("LANDED", "x")`; a line with no marker → `SetMarker("DEFERRED", "Bill, 2026-09-03")`; a line carrying `**OPEN (#4.)** **OPEN (#5.)**` → `SetMarker("OPEN", "#6.")`; a line carrying `**REVERTED (#70.)** Needs Item 1.` → `SetMarker("OPEN", "#70.")`; a line with trailing prose and no marker → `SetMarker("OPEN", "#3.")`; an unknown key
@@ -34,6 +36,7 @@
 **Inject:** internal/minispecsdom/partline.go:PartLine.SetMarker
 @alarm-hash: 8df9e1fe2d91e0d1
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); all four injections rang, each only in this test: `**REVERTED (#70.)** **OPEN (#70.)**` on one line; `Needs Item 1. **OPEN (#3.)**`; `NOT VERIFIED` overwritten by `LANDED (x)`; `**OPEN (#6.)** **OPEN (#5.)**`; restore clean each time. *Earlier —* 2026-09-05 — the two new injections pulled again after the simplifier restructured `isTransient` and `insertMarker`: both rang, only this test. Earlier the same day: Item 7: the two new injections rang (`REVERTED` kept beside `OPEN`; the marker after the prose), and the two older ones re-pulled by hand against the rewritten site rang; each only in this test. Previously 2026-09-04 — re-pulled at `ddcf09f`: the second injection by delegation rang with `**OPEN (#6.)** **OPEN (#5.)**`; the first by hand rang at the same assertion; only that test each time; restore clean. Previously 2026-09-03 — rang: `NOT VERIFIED` overwritten by `LANDED (x)`, only that test.
+
 ## Test: Land is three markings in one act
 **Purpose:** R368
 **Input:** `2.2` → `Land("` + "`abc`" + `, 2026-09-03 — ` + "`#8`" + `.")`
@@ -45,6 +48,7 @@
 **Inject:** internal/minispecsdom/carve.go:Carve.Land
 @alarm-hash: ea094aed23464bf0
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang on the read-back guard before the test's own assertion: `Carve.Land on "2.2" did not read back: want … checked and struck, got … struck false`, only that test; restore clean. *Earlier —* 2026-09-05 — re-pulled by a delegated puller after Item 10 added the read-back to the site; rang: the read-back itself caught it — `Carve.Land on "2.2" did not read back: want … checked and struck, got … struck false` — only that test. Previously 2026-09-04 — re-pulled at `ddcf09f` by delegation: rang, `2.2` landed with `[x]` and the record but the head unstruck, only that test; restore clean. Previously 2026-09-03 — rang: the line landed with `[x]` and the record but the head unstruck — the three no longer agree.
+
 ## Test: writes refuse over deviations
 **Purpose:** R391, R392
 **Input:** a status line `- [ ] **Item 1 — a.** **OPEN (#3)**` (the bare-`#N` scheme, a deviation) → `SetMarker("Item 1", "LANDED", "x")` and `Land("Item 1", "x")`
@@ -56,6 +60,7 @@
 **Inject:** internal/minispecsdom/partline.go:PartLine.refuse
 @alarm-hash: cef653a97c7caf0f
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); both injections rang: `SetMarker over a deviating line: <nil>` and `Land over a deviating line: <nil>`; the moved `SetChecked` gave `Land changed a refused line` and the older test's `already landed`; restore clean each time. *Earlier —* 2026-09-05 — re-pulled by a delegated puller after Item 7 rewrote the site; rang: `SetMarker over a deviating line: <nil>` and `Land over a deviating line: <nil>`, only that test (first injection only; the second is the older probe). Previously 2026-09-04 — rang: `SetMarker over a deviating line: <nil>` and `Land over a deviating line: <nil>`; only that test. The changed-line assertion did not print because the test `continue`s after a wrong error type.
+
 ## Test: OPEN never reopens a landed part
 **Purpose:** R391, R393
 **Input:** the fixture's `Item 1` (`[x]`, struck, `LANDED`) → `SetMarker("1", "open", "not queued.")`; then `SetMarker("1", "NOT VERIFIED", "Bill, 2026-09-04")`
@@ -67,6 +72,7 @@
 **Inject:** internal/minispecsdom/partline.go:PartLine.SetMarker
 @alarm-hash: 8df9e1fe2d91e0d1
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `OPEN over a landed part: <nil>` and `a refused reopen changed the line`, `OPEN (not queued.)` beside the `LANDED` record, only that test; restore clean. *Earlier —* 2026-09-05 — re-pulled by a delegated puller after Item 7 rewrote the site; rang: `OPEN over a landed part: <nil>` and `a refused reopen changed the line`, with `OPEN (not queued.)` written beside the `LANDED` record, only that test. Previously 2026-09-04 — rang: `OPEN over a landed part: <nil>`, and the render showed `**LANDED (…)** **OPEN (not queued.)**` on the checked, struck line; only that test.
+
 ## Test: Land refuses over a landed part
 **Purpose:** R391, R394
 **Input:** the fixture's `Item 1` → `Land("1", "` + "`fff`" + `, 2026-09-04 — ` + "`#9`" + `.")`
@@ -78,6 +84,7 @@
 **Inject:** internal/minispecsdom/carve.go:Carve.Land
 @alarm-hash: ea094aed23464bf0
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `Land over a landed part: <nil>` and two `LANDED` records on the line, only that test; restore clean. *Earlier —* 2026-09-05 — re-pulled by a delegated puller after Item 10 added the read-back to the site; rang: `Land over a landed part: <nil>` and the line carrying two `LANDED` records, only that test. Previously 2026-09-04 — rang: `Land over a landed part: <nil>`, and the render showed two `LANDED` records side by side; only that test.
+
 ## Test: every part knows its line
 **Purpose:** R395
 **Input:** the fixture
@@ -89,6 +96,7 @@
 **Inject:** internal/minispecsdom/carve.go:ParseCarve
 @alarm-hash: defac3f9e9b7a7ac
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `1: line 0, want 7` and the three other parts, only that test; restore clean. *Earlier —* 2026-09-05 — re-pulled by a delegated puller after `ParseCarve` gained the unclosed report; rang: `Item 1: line 0, want 7` and the three other parts, only that test. Previously 2026-09-04 — rang: `Item 1: line 0, want 7` and the other three parts; only that test.
+
 ## Test: a group open at end of input is unread
 **Purpose:** R404
 **Input:** a carve whose status block is followed by a code span that never closes
@@ -107,6 +115,7 @@
 **Inject:** internal/minispecsdom/unread.go:unbalanced
 @alarm-hash: bc1f382ca1f39975
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: two items and no `closes nothing`, only that test; restore clean. *Earlier —* 2026-09-12 — re-pulled by delegate after the checkpoint commit; rang: this test alone, two items and no `closes nothing`. Previously 2026-09-07 — re-pulled after the demoted line joined the helper; rang: this test alone. Previously 2026-09-05 — rang: two items and no `closes nothing`, only that test.
+
 ## Test: SetMarker and Land read back
 **Purpose:** R415 — through the guard, by the existing write tests
 **Input:** the marker and landing tests' writes

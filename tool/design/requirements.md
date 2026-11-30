@@ -797,6 +797,7 @@
   source, so a code span or emphasis in the heading is part of the title as its own bytes.
 - **R542:** `SetPulled` inserting a first `**Pulled:**` line starts it on a line of its own: when the field it follows has no final newline, it writes that newline first
 - **R585:** The test-design reader ends any field at an **ark tag line** (`@name:` at a line's start, outside code), so a tag under a folding `**Pulled:**` is never folded into it; it reads `@alarm-hash:` into the entry, and a second one is a deviation; `SetPulled` replaces, inserts before `**Pulled:**`, or removes the tag in the same window as the record
+- **R666:** A test design's folding field ends at its last non-blank line: the blank lines after it, before the next field or the next `## Test:`, are not its body, and a write that replaces the field leaves them in place
 
 ## Feature: gaps schema
 **Source:** specs/gaps-schema.md

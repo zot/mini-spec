@@ -70,6 +70,7 @@
 **Inject:** internal/update/alarmfields.go:NumberAlarms
 @alarm-hash: f7db80dee75dd6ac
 **Pulled:** 2026-10-30 — rang, by hand after `#122` changed `NumberAlarms`: with the reader's write skipped, `assigned [... []], want [4] — the freed 2 must not be reused`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#119` gave `NumberAlarms` its name resolution: with the reader's write skipped, the run assigns nothing; restore byte-clean *Earlier —* 2026-09-07 — rang: `assigned [... []], want [4] — the freed 2 must not be reused`; restore byte-clean by copy, and again the same day after the simplification pass restructured the file, same signature
+
 ## Test: a re-pull moves the leading date and a first pull is inserted after the site
 **Purpose:** validates R314 — the census reads the leading date, so a re-pull moves it and folds the old record after; the body's backticks survive; a first pull lands after the `**Inject:**` it vouches for; a number the document does not hold, or a key with none, is refused
 **Input:** an alarm carrying `2026-08-05 — rang, the original record`, re-pulled with a backticked body; an unpulled alarm pulled once; two bad keys
@@ -81,6 +82,7 @@
 **Inject:** internal/update/alarmfields.go:SetPulled
 @alarm-hash: f677038e8b501861
 **Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `update.SetPulled`, which gained the fingerprint,: with the date formatted `02-01-2006`, the reader's read-back refuses the write; restore byte-clean *Earlier —* 2026-09-07 — rang, through the reader's guard rather than the assertion: `TestDoc.SetPulled on "1" did not read back … leads with a YYYY-MM-DD date … nothing was written`; restore byte-clean by copy, and again the same day after the simplification pass restructured the file, same signature
+
 ## Test: re-siting voids the record only when the code moves
 **Purpose:** validates R315 — a rewrite to the same text changes nothing; a disambiguation resolving to the same lines keeps the record; a move to other lines demotes it to history naming the old sites; an empty site list is refused
 **Input:** a fake ranger placing `a.go:F` in HEAD and `a.go:T.F` on disk at the same lines, and `c.go:Moved` elsewhere
@@ -128,6 +130,7 @@
 **Inject:** internal/update/update.go:Retire
 @alarm-hash: fb6f7ba6f6f3512a
 **Pulled:** 2026-10-08 — rang, by hand at `#102`'s commit after `Retire` moved to `EditFiles`: the design-side render returning its source unchanged fails `the Tn gap was not added`, and the refusal and T-number tests beside it; restore byte-clean *Earlier —* 2026-09-07 — rang: `the Tn gap was not added`; restore byte-clean by copy, and again the same day after the simplification pass restructured `update.go`, same signature
+
 ## Test: add-ref writes the canonical form
 **Purpose:** validates R533 — the whole field comes back sorted, each ref once, a run of three or more as `R5-8`, a pair listed
 **Input:** a card with `**Requirements:** R8, R1, R5, R7`; add R6
@@ -139,6 +142,7 @@
 **Inject:** internal/minispecsdom/crc.go:CRC.editRefs
 @alarm-hash: 6e34926e3d26705b
 **Pulled:** 2026-11-29 — rang, by hand at the new site after #131 moved the rewrite into minispecsdom, after simplification: with each ref rendered alone, got R1, R5, R6, R7, R8 where R1, R5-8 was wanted, adding R6 to R5-8 expanded the range, and the CRCSdom corpus commute test failed beside it; restore byte-clean *Earlier —* 2026-10-03 — rang: with each ref listed and no range rendered, `got "…R1, R5, R6, R7, R8…", want "…R1, R5-8…"`; the first attempt replaced the only `sdom` call, broke the build on an unused import and was not counted; restore byte-clean by copy
+
 ## Test: add-ref on a card with no Requirements line writes one
 **Purpose:** validates R534 and closes O36 — the line appears beneath the `#` heading; a ref inside a range is already present and nothing is written
 **Input:** a card `# Store` with no Requirements line; add R5. Then a card with `R5-8`; add R6
@@ -150,6 +154,7 @@
 **Inject:** internal/minispecsdom/crc.go:CRC.setField
 @alarm-hash: 43e6e2b6ad95e187
 **Pulled:** 2026-11-29 — rang, by hand at the new site after #131, after simplification: with no insert when the field is absent, the read-back refused the add, ReadBackError on Store, nothing was written, so the O36 defect now fails loudly rather than silently; the CRCSdom fence test failed beside it; restore byte-clean *Earlier —* 2026-10-03 — rang: with no insert when the line is absent, `an add with nowhere to write must make the line (O36)`; restore byte-clean by copy
+
 ## Test: remove-ref splits a range, and the last ref takes the line with it
 **Purpose:** validates R535 — removing a member from inside a range splits it; removing the only ref removes the line rather than leaving `**Requirements:**` empty
 **Input:** `**Requirements:** R5-8`, remove R6; a card with only `R5`, remove R5
@@ -161,6 +166,7 @@
 **Inject:** internal/minispecsdom/crc.go:CRC.setField
 @alarm-hash: 43e6e2b6ad95e187
 **Pulled:** 2026-11-29 — rang, by hand at the new site after #131, after simplification: with the empty field written instead of the line removed, the read-back refused the remove, ReadBackError on Store, nothing was written; the CRCSdom fence test failed beside it; restore byte-clean *Earlier —* 2026-10-03 — rang: with the empty field written instead of the line removed, `got "# Store\n**Requirements:** \n\nA store.\n"`; restore byte-clean by copy
+
 ## Test: tokens that are not refs survive the rewrite
 **Purpose:** validates R536 — a non-ref token is kept as written after the refs, so validate still reports it
 **Input:** `**Requirements:** R5, TBD, R9`; add R6
@@ -172,6 +178,7 @@
 **Inject:** internal/minispecsdom/crc.go:CRC.editRefs
 @alarm-hash: 6e34926e3d26705b
 **Pulled:** 2026-11-29 — rang, by hand at the new site after #131, after simplification: with the other tokens dropped, got R5, R6, R9 where R5, R6, R9, TBD was wanted; the CRCSdom suite stayed green, no real card carrying a non-ref token; restore byte-clean *Earlier —* 2026-10-03 — rang: with the tokens dropped, `got "**Requirements:** R5, R6, R9", want "…, TBD"`; restore byte-clean by copy
+
 ## Test: removing a ref the card lacks is an error
 **Purpose:** validates R537 — a remove that finds nothing is refused naming the ref and the card, and the file is untouched
 **Input:** `**Requirements:** R1, R5`; remove R3
@@ -183,6 +190,7 @@
 **Inject:** internal/minispecsdom/crc.go:CRC.RemoveRef
 @alarm-hash: 3f754948ff434579
 **Pulled:** 2026-11-29 — rang, by hand at the new site after #131, after simplification: with the absence check removed from CRC.RemoveRef, removing R3 from R1, R5 returned nil where an error naming R3 and the card was wanted; restore byte-clean *Earlier —* 2026-10-03 — rang: with the absence check disabled, `want an error naming R3 and the card, got <nil>`; restore byte-clean by copy
+
 ## Test: an argument that is not a requirement ref is refused
 **Purpose:** validates R533 — `add-ref` takes an `Rn` with n at least 1; anything else is refused and the card is untouched
 **Input:** a card with `R1`; add `5`, `R0`, `Rx`, `O5`

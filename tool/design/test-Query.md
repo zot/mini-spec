@@ -55,6 +55,7 @@
 **Inject:** internal/query/implementation.go:SelectImplementation
 @alarm-hash: eed667b0aab46eea
 **Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `SelectImplementation` changed 2026-09-29, in a commit after the one recording this pull, the same day, which the day comparison read as verified: skipping a requirement with no locations, `text mode: got "R5[five] a.go:3; R6[six] a.go:3 b.go:9"` — R8 dropped; restore byte-clean *Earlier —* 2026-09-29 — rang: `text mode: got "R5[five] a.go:3; R6[six] a.go:3 b.go:9"` — R8 dropped; restore byte-clean by copy
+
 ## Test: text mode answers ascending when the document is not
 **Purpose:** validates R504 — `requirements.md` holds requirements in feature order, not numeric order, and text mode reorders them ascending
 **Input:** the fixture above, whose requirements are in document order R8, R6, R7, R5; text `.`
@@ -66,6 +67,7 @@
 **Inject:** internal/query/implementation.go:SelectImplementation
 @alarm-hash: eed667b0aab46eea
 **Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `SelectImplementation` changed 2026-09-29, in a commit after the one recording this pull, the same day, which the day comparison read as verified: with the ascending sort dropped, text mode came back `R8[eight]; R6…; R5…` in document order; restore byte-clean *Earlier —* 2026-09-29 — rang: text mode came back `R8; R6; R5` in document order, three assertions red; restore byte-clean by copy
+
 ## Test: a number that is not a requirement says so
 **Purpose:** validates R531 — in number mode an ID no requirement carries is marked unknown rather than answered as unimplemented, and code still citing it is listed
 **Input:** the fixture above plus `c.go` line 2 `// R99`; number `R8,R99,R100`
@@ -89,6 +91,7 @@
 **Inject:** internal/query/implementation.go:SelectImplementation
 @alarm-hash: eed667b0aab46eea
 **Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `SelectImplementation` changed 2026-09-29, in a commit after the one recording this pull, the same day, which the day comparison read as verified: with the retired filter dropped, `text mode: got "R5[five] a.go:3; R7[seven](retired) a.go:3" — a retired requirement surveyed as live intent`; restore byte-clean *Earlier —* 2026-09-29 — rang: `text mode: got "R5[five] a.go:3; R7[seven](retired) a.go:3" — a retired requirement surveyed as live intent`; restore byte-clean by copy
+
 ## Test: coverage selects the named requirements, ascending, by file name
 **Purpose:** validates R538 and R539 — named IDs only, in numeric order whatever order they were named or the map holds; design files by base name; an uncovered requirement kept with none; a number no requirement carries marked unknown; no IDs means every requirement
 **Input:** a coverage map R5 → /d/crc-A.md, R6 → /d/crc-A.md and /d/crc-B.md, R10 → none; select `R10,R5-6` and `R99`; then select nothing
@@ -137,6 +140,7 @@
 **Inject:** internal/query/seqrefs.go:docSeqRefs
 @alarm-hash: e5bea860d88e3e8d
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #135: re-pulled because docSeqRefs now records offsets; with the byte after a citation unchecked, seq-x.mdx read as seq-x.md; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #134: with the byte after a citation unchecked, seq-x.mdx read as seq-x.md; restore byte-clean
+
 ## Test: selection goes by segment
 **Purpose:** R627
 **Input:** references to `seq-a.md` at `2.3`, `2.3.3`, `2.3.2a.1` under a path, `2.30`, `2.3a`, the bare file, and `seq-b.md#2.3`; asked for `#2.3`, `#2.3a`, and the bare file

@@ -12,6 +12,7 @@
 **Inject:** internal/minispecsdom/gaps.go:Gaps.readItems
 @alarm-hash: 01774728819e4ffe
 **Pulled:** 2026-10-08 — rang, by hand at `#103`'s commit after `readItems` gained regions and the `###` break: dropping the code-group skip reads the fenced `O99` — `ids = A1,T1,I1,O1,O2,O3,O99,O4` in `TestGapsReadsTheFixture`; minispecsdom run unfiltered with `-count=1`; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `O99` resolved as a gap and the ID list grew to `A1,T1,I1,O1,O2,O3,O99,O4`; restore clean. *Earlier —* 2026-09-07 — rang, by hand: `ids = A1,T1,I1,O1,O2,O3,O99,O4` and `O99` resolved as a gap; restore byte-clean
+
 ## Test: deviations, nesting, and a bare bullet
 **Purpose:** R430, R432
 **Input:** a section with a boxed `A1`, an unboxed `O2`, an `O3` with a nested `O4`, a second `O3`, and a bare `- reason:` bullet at column 0
@@ -23,6 +24,7 @@
 **Inject:** internal/minispecsdom/gaps.go:gapHeadRe
 @alarm-hash: b6c4ad69b4804ff9
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `the nested O4 was not read as a gap`; restore clean. *Earlier —* 2026-09-07 — rang, by hand: `the nested O4 was not read as a gap`; restore byte-clean
+
 ## Test: Add appends after the last gap, or after the heading
 **Purpose:** R436, R550
 **Input:** `Add("O5", …)` then `Add("A2", …)` on the fixture; a taken ID; a bad ID; no section; a section with no entries
@@ -35,6 +37,7 @@
 @alarm-hash: c185f2ec2de387d9
 **Pulled:** 2026-10-30 — rang, by hand after re-siting onto `Gaps.Add` and `Gaps.insertionPoint`, where `#103` moved the placement: with `insertionPoint` returning the section end when there are no subsections, `TestGapsAdd` fails on placement, the permanent add and the empty section (`O1` then `## Notes` with no blank line); restore byte-clean
 *Pulled at `internal/minispecsdom/gaps.go:Gaps.Add` — 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `Gaps.Add` changed at `#103` (its placement moved into `insertionPoint`), in a commit after the one recording this pull, the same day, which the day comparison read as verified: with `Add` inserting at the section end, `TestGapsAdd` fails on placement, the permanent add and the empty section; restore byte-clean *Earlier —* 2026-10-08 — rang, by delegation at the batch commit after `#101` routed `Add` through `insertLine`: inserting at the section end fails `TestGapsAdd` on placement, the permanent add and the empty section; minispecsdom run unfiltered with `-count=1`; restore clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `O5` landed after the blank line, directly before `## Notes`, and the empty-section case failed with it; restore clean. *Earlier —* 2026-09-07 — rang, by hand: the placement and permanent-add assertions both failed, `O5` and `A2` sitting after the blank line; restore byte-clean — and the site has since moved, so this is history rather than a record.*
+
 ## Test: Add after an unterminated last line ends it first
 **Purpose:** R540
 **Input:** a Gaps section whose last entry ends the file with no newline; `Add("O2", …)`
@@ -46,6 +49,7 @@
 **Inject:** internal/minispecsdom/gaps.go:Gaps.Add
 @alarm-hash: f7a4bcded13e2a76
 **Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `Gaps.Add` changed at `#103`, in a commit after the one recording this pull, the same day, which the day comparison read as verified: with `Add` inserting through `replaceSpan` rather than `insertLine`, `TestGapsAddAfterUnterminatedLine` panics in `mustReadBack`; restore byte-clean *Earlier —* 2026-10-08 — rang, by hand after simplification: `TestGapsAddAfterUnterminatedLine` panicked with `ReadBackError` (`O2` glued onto `O1`); package run unfiltered with `-count=1`; restore byte-clean. Past the list: inverting `insertLine`'s condition also fails `TestGapsAdd`
+
 ## Test: Resolve flips the head; Approve rewrites it permanent
 **Purpose:** R434, R435, R436
 **Input:** `Resolve("O1")` twice, `Resolve("A1")`; `Approve("O3", "A2")`; `Approve("O1", "A3")` on a fresh fixture; `Approve` with a non-A ID, a taken ID, a permanent target

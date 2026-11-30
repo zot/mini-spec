@@ -12,6 +12,7 @@
 **Inject:** internal/minispecsdom/delimiters.go:classify
 @alarm-hash: 2e53d1772442f636
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `classify`: with `~` excluded before an opener and after a closer, the strike line is refused as `neighbour` twice; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with `classify` refusing `~` beside an opener or closer, `TestDelimitersAllowWhatTheToolWrites` refuses the strike line as `[**:neighbour **:neighbour]`; restore byte-clean
+
 ## Test: each refused shape is named by its kind
 **Purpose:** R560, R563
 **Input:** one line each: `pattern="src/**" x`; `reads "*.md" files`; `foo*bar*`; `m map[string]*T`; `Split search_exclude now`; `**Code:** internal/x_test.go`; `***x***`; `a *_x_* b`
@@ -30,6 +31,7 @@
 **Inject:** internal/minispecsdom/delimiters.go:classify
 @alarm-hash: 2e53d1772442f636
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `classify`: with every run allowed and `pair` deciding alone, `two globs that pair into bold must both be refused by shape: []`; a sibling test panicked in `rewrite` on the same injection, collateral; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with `classify` making every run both opener and closer, `TestDelimitersRefuseTwoFauxBoldGlobs` gets zero refusals (the globs pair into bold), and the fix test panics indexing a refusal that no longer exists; restore byte-clean
+
 ## Test: code, fences, comments, bullets and breaks are exempt
 **Purpose:** R557, R559
 **Input:** a document holding `` `src/**` `` and ``` `` a `*` b `` ``` in prose; a fenced block holding `x = a*b` and `"**/*.md"`; `<!-- CRC: crc-x.md | foo_bar -->`; a `* item` bullet indented two spaces; a `***` thematic break
@@ -41,6 +43,7 @@
 **Inject:** internal/minispecsdom/delimiters.go:exempt
 @alarm-hash: 365360a5a54f28b5
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `exempt`: with HTML comments no longer masked, `exempt text was refused: [*:intraword]`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with the HTML-comment loop in `exempt` never entered, the exempt test refuses `foo_bar` in the comment as `[*:intraword]` at line 8; restore byte-clean
+
 ## Test: pairing is by marker and length within a paragraph
 **Purpose:** R564
 **Input:** paragraph A: `a **b` / `c** d`; paragraph B: `a **b`, a blank line, `c** d`; paragraph C: `it is *really` alone
@@ -52,6 +55,7 @@
 **Inject:** internal/minispecsdom/delimiters.go:CheckDelimiters
 @alarm-hash: deaddeb63fa3e997
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `CheckDelimiters`: with a blank line no longer ending the paragraph, `a pair across a blank line must refuse both runs: []`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: injected at `CheckDelimiters`, not `pair`, since the blank-line break lives there and the site was moved: with a blank line no longer ending the paragraph, `a pair across a blank line must refuse both runs: []`; restore byte-clean
+
 ## Test: a backslash outside code is refused
 **Purpose:** R565
 **Input:** `keep it at C:\t172\docs`; `` keep it at `C:\t172\docs` ``
@@ -70,6 +74,7 @@
 **Inject:** internal/minispecsdom/delimiters.go:fix
 @alarm-hash: f81fa94462dff198
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `fix`: with the run wrapped alone, the fix reads `the m map[string]` then the backquoted run then `T type`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with `fix` wrapping the run alone, the first fix reads ``the m map[string]`*`T type``; restore byte-clean
+
 ## Test: the block puts the caret under the run
 **Purpose:** R567, R569
 **Input:** `— a "src/**" glob`, whose em dash is three bytes and one rune, refused in file `x.md` at line 4
@@ -81,6 +86,7 @@
 **Inject:** internal/minispecsdom/delimiters.go:carets
 @alarm-hash: 3732eacb58f6b5d1
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `carets`: with the indent counted in bytes, the caret sits two columns right of the run; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with `carets` indenting by byte rather than rune, the caret sits two columns right, 15 spaces where 13 are wanted; restore byte-clean
+
 ## Test: one block per line, every token fixed, long lines windowed
 **Purpose:** R567, R568
 **Input:** `- **R33:** Default paths: design/, crc-*.md, seq-*.md`; a 300-rune line with `map[string]*T` in its middle
@@ -92,6 +98,7 @@
 **Inject:** internal/minispecsdom/delimiters.go:tokenSpan
 @alarm-hash: ffa9449f7c9d2d10
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `tokenSpan`: with trailing punctuation kept, the R33 fix wraps the comma inside the token; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with `tokenSpan` trimming no trailing punctuation, the R33 fix wraps `` `crc-*.md,` `` with the comma inside, and a heading rewrite fails too; restore byte-clean
+
 ## Test: the report caps at 20 and says how much is left
 **Purpose:** R570, R571
 **Input:** 25 refusals across three files, given out of order

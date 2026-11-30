@@ -115,6 +115,7 @@ Pulled again after the simplification pass restructured the function — still r
 **Inject:** internal/validate/validate.go:readerAgreement
 @alarm-hash: 00972bd8b10ec5d6
 **Pulled:** 2026-11-30 — rang, by hand at #137, re-pulled because #137 changed readerAgreement: with gapLineRe widened to any bullet, the healthy documents produced findings, the sub-bullet among them; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#106` changed `readerAgreement`, with the gap line scan widened to any bullet (`gapLineRe` keyed on the first word): `healthy documents: findings [design.md: the line scan read gap A1:, O1:, sub that the document reader returned no entry for …]`, the September signature; restore byte-clean. A delegated variant stayed green first: it widened the key to `[^\s:]+:`, which still demands a colon after the label and so never reaches the fixture's sub-bullet — the injection, not the test, was what could not fire *Earlier —* 2026-09-12 — rang again, the commit having landed five days after the pull, and once more the same day after the fixture moved to fenced samples on the dependency's `b9f4c70`; same injection and signature; restore byte-clean by copy. Previously 2026-09-07 — rang: `healthy documents: findings [design.md: the line scan read gap sub …]`; restore byte-clean by copy, and again after the simplification pass restructured `readerAgreement`, same signature
+
 ## Test: validate reports the code files it could not read
 **Purpose:** R516 — coverage must never read clean over code nobody searched. Found by a probe
 past the alarm list, 2026-09-29: with the note dropped, every test stayed green
@@ -142,6 +143,7 @@ sees an empty list and no note
 **Inject:** internal/validate/delimiters.go:Validate.checkDelimiters
 @alarm-hash: c3558b2930f20f76
 **Pulled:** 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.checkDelimiters`: with `design/` walked alone, `the spec's glob must be the first issue`; restore clean *Earlier —* 2026-10-26 — rang, by hand after simplification at `#106`: with `checkDelimiters` walking only the design directory, `the spec's glob must be the first issue` in `TestValidateRefusesDelimitersFirst`; restore byte-clean
+
 ## Test: the unread note names each line
 **Purpose:** R573
 **Input:** a test design whose two entries sit behind a lone `**` at line 3, and 22 further unread lines across two design documents
@@ -177,6 +179,7 @@ sees an empty list and no note
 **Inject:** internal/validate/validate.go:Validate.Run
 @alarm-hash: 4f4ac705a98c4669
 **Pulled:** 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed Validate.Run: with the census's skipped line dropped, census was not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand at #139, re-pulled because #139 changed Validate.Run: with the census's skipped line dropped, census is not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-11-29 — rang, by hand after #133 changed Validate.Run, whose anchor check now reads sequence files through seqDoc: with the census skipped line dropped, census is not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#113`: with the census's `skipped` line dropped, `census is not reported skipped under a scoped run`; restore byte-clean
+
 ## Test: lettered steps count for contiguity
 **Purpose:** R620
 **Input:** a sequence file of alternatives `1.1`, `1.2a`, `1.2b`, `1.2b.1`; one of insertions `1.1`, `1.1a`, `1.1c`, `1.2`

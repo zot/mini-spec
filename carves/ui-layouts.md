@@ -117,3 +117,7 @@ A request to ark, written once Items 1 and 2 have landed: its search element's t
 `specs/ark-search.md` into a numbered `design/ui-*` file, the spec keeping the intent, and the code
 that implements each element cites it with `UI:`. The move is ark's work; this part is the request
 and the check that the tool reads ark's result cleanly.
+
+*Sent 2026-11-30* as `requests/ui-layouts-numbered.md` (Bill's word), after `make install` put the
+`493258c` build in `~/.claude/bin/minispec` (checksums matched). The part stays open until ark
+answers and the tool reads its numbered file cleanly.

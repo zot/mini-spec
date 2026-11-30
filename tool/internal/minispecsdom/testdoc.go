@@ -93,6 +93,7 @@ type field struct {
 	name       string
 	start, end int
 	content    string // after `**Name:**`, continuation lines folded with single spaces
+	last       int    // one past its last non-blank line: where it ends (R666)
 }
 
 // CRC: crc-TestDoc.md | R424
@@ -197,9 +198,11 @@ func (t *TestDoc) readFields(e *TestEntry, run []sdom.Node) {
 	}
 	off := e.start
 	var cur *field
+	// R666 — a field ends at its last non-blank line, so the blank lines before the next field
+	// or entry are never its body and a write replacing it leaves them; `at` only bounds it.
 	closeField := func(at int) {
 		if cur != nil {
-			cur.end = at
+			cur.end = min(at, cur.last)
 			e.fields = append(e.fields, *cur)
 			cur = nil
 		}
@@ -223,7 +226,7 @@ func (t *TestDoc) readFields(e *TestEntry, run []sdom.Node) {
 		if m != nil && !t.inCode(lineStart) {
 			closeField(lineStart)
 			if named(m[1]) {
-				cur = &field{name: m[1], start: lineStart, content: strings.TrimSpace(m[2])}
+				cur = &field{name: m[1], start: lineStart, content: strings.TrimSpace(m[2]), last: off}
 			}
 			continue
 		}
@@ -234,7 +237,11 @@ func (t *TestDoc) readFields(e *TestEntry, run []sdom.Node) {
 			closeField(lineStart) // a list field is one line; what follows is body
 			continue
 		}
-		cur.content = strings.TrimSpace(cur.content + " " + strings.TrimSpace(l))
+		body := strings.TrimSpace(l)
+		cur.content = strings.TrimSpace(cur.content + " " + body)
+		if body != "" {
+			cur.last = off
+		}
 	}
 	closeField(e.end)
 	t.derive(e)

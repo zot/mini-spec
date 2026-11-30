@@ -12,6 +12,7 @@
 **Inject:** internal/minispecsdom/mdbase.go:Markdown.scanLinks
 @alarm-hash: c9e24300e9486909
 **Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `Markdown.scanLinks` changed 2026-09-15, in a commit after the one recording this pull, the same day, which the day comparison read as verified: with the `inCode` test dropped, `want 2 links, got 4`; restore byte-clean *Earlier —* 2026-09-15 — rang, by hand after the simplification pass: `want 2 links, got 4`, the code-span `[text](path)` and the fenced `[fenced](b.md)` both read; restore checksummed clean
+
 ## Test: only the inline form, and malformed brackets are text
 **Purpose:** R450
 **Input:** `[text][ref]`, `<https://x>`, a bare URL, an unclosed `[text`, `[text](unclosed`, and a checkbox `- [ ] [real](a.md)`
@@ -23,6 +24,7 @@
 **Inject:** internal/minispecsdom/mdbase.go:Markdown.scanLinks
 @alarm-hash: c9e24300e9486909
 **Pulled:** 2026-10-30 — rang, by hand, named as moved by `update adopt-fingerprints` — `Markdown.scanLinks` changed 2026-09-15, in a commit after the one recording this pull, the same day, which the day comparison read as verified: with `[text][ref]` accepted as a link to `ref`, `want exactly the real link, got` two; restore byte-clean *Earlier —* 2026-09-15 — rang, by hand: `[text][ref]` read as a link with dest `ref`, two links where one exists. *First attempt did not distinguish:* an injection that accepted the `[` but still looked for `)` never reached the property on a line with no `)`, so the injection was rewritten to take `]` as the closer after a `[` — the fixture was right, the injection was not; restore checksummed clean
+
 ## Test: destination forms
 **Purpose:** R451
 **Input:** `(<a b.md>)`, `(a.md "title")`, `(a.md#frag)`, `(#frag)`
@@ -46,6 +48,7 @@
 **Inject:** internal/minispecsdom/mdbase.go:markdownDoc.parseBase, internal/minispecsdom/mdbase.go:markdownDoc.Render
 @alarm-hash: 138505767baac00b
 **Pulled:** 2026-11-30 — rang, by hand at #136, re-pulled because parseBase now advances the base generation: with the source retained and Render handing it back, the removal check went red over the 1227-document corpus, specs/index.md first (6814 bytes, want 6746); restore byte-clean *Earlier —* 2026-09-15 — rang, by hand, sited on `parseBase` retaining the source and `Render` handing it back: the plain round trip stayed green over all 955 documents, as R216 predicted, and the removal check went red on every document holding a link — `render does not follow the nodes after a removal at offset 80976 (264551 bytes, want 264482)` on ark's done file among them; restore checksummed clean
+
 ## Test: SetDest rewrites the destination bytes alone
 **Purpose:** R462
 **Input:** the links fixture; `SetDest(0, "../x/a.md")`, then `SetDest(1, "<i m.png>")`; `SetDest(9, …)`

@@ -12,6 +12,7 @@
 **Inject:** internal/minispecsdom/requirements.go:Requirements.scan
 @alarm-hash: e250a90879d42c90
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `sections = Requirements|Feature: node protocol|Feature: fences|Feature: empty`, the Notes section gone, then the test's own index panicked on the missing section; restore clean. *Earlier —* 2026-09-07 — rang, by hand, on the two-guard injection: `R5 does not belong to the sub-heading` and the `Add` placement assertion; the one-guard injection stayed green first; restore byte-clean
+
 ## Test: deviations and a second Source
 **Purpose:** R438, R439, R440, R441
 **Input:** a section with two `Source:` lines, a struck entry with no clause, a repeated `R1`, and a bare bullet
@@ -23,6 +24,7 @@
 **Inject:** internal/minispecsdom/requirements.go:Requirements.newRequirement
 @alarm-hash: 44a3a81f3ea22431
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `R2` carried no deviation, three deviations where five were expected, and the write over it went through to `already retired`; restore clean. *Earlier —* 2026-09-07 — rang, by hand: two deviations where three were expected, and the write over `R2` was refused as `already retired` instead of as a deviation; restore byte-clean
+
 ## Test: Add lands at the end of the section's own content
 **Purpose:** R442, R444
 **Input:** `Add` to the feature with a sub-heading; to an empty section; to the section whose content spans a fence; a taken ID, a bad ID, an unknown title, a repeated title
@@ -34,6 +36,7 @@
 **Inject:** internal/minispecsdom/requirements.go:Requirements.Add
 @alarm-hash: 4fcf9c7b032b3b02
 **Pulled:** 2026-10-08 — rang, by delegation at the batch commit after `#101`: inserting at the section's own end rather than its last content fails `TestRequirementsAdd` on placement (`R8` after the blank line); minispecsdom run unfiltered with `-count=1`; restore clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `R8` landed after the blank line, directly before `### Notes`, and the fence section likewise; restore clean. *Earlier —* 2026-09-07 — rang, by hand: the placement assertions for the feature and the fence section both failed; restore byte-clean
+
 ## Test: Add after an unterminated last line ends it first
 **Purpose:** R541
 **Input:** a section whose last requirement ends the file with no newline; `Add(title, "R2", …)`

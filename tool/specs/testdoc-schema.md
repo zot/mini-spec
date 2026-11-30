@@ -61,7 +61,11 @@ Five names are read: `Fire alarm`, `Inject`, `Pulled`, `Code`, `Alarm`. Any othe
 own and is body here, though it still ends the field above it. **The two prose fields fold**:
 a `Fire alarm` or `Pulled` body continues across following lines to the next field line or
 the end of the entry, because these documents wrap and a reader that took one line per
-field would see half of every alarm. **The three list fields are one line each** — `Inject`,
+field would see half of every alarm. **A field ends at its last non-blank line**: the blank lines
+after it, before the next field or the next `## Test:`, are not its body, so a write that replaces
+the field keeps them. Measured 2026-11-30: with the field running to the next heading, `update pulled`
+and `update inject` removed the separator before the next record — 119 records glued across 24 of
+this repository's test designs, and ark's own reported 2026-11-04 (gap `O60`). **The three list fields are one line each** — `Inject`,
 `Code`, `Alarm` — and a line following one of them is body, which is what lets a demoted
 `Pulled` record sit under `Inject` without being read as a site. Measured 2026-09-06 over
 mini-spec's 20 test designs: 40 `Fire alarm` and 5 `Pulled` continuations, 0 `Inject`,

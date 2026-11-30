@@ -42,7 +42,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] crc-TraceabilityComment.md → `internal/minispecsdom/comment.go`
 - [x] crc-Languages.md → `internal/minispecsdom/langs.go`
 - [x] crc-Harvest.md → `internal/parser/harvest.go`
-- [x] crc-TestDoc.md → `internal/minispecsdom/testdoc.go`, `internal/minispecsdom/mdbase.go`
+- [ ] crc-TestDoc.md → `internal/minispecsdom/testdoc.go`, `internal/minispecsdom/mdbase.go`
 - [x] crc-Gaps.md → `internal/minispecsdom/gaps.go`
 - [x] crc-Requirements.md → `internal/minispecsdom/requirements.go`
 - [x] crc-CRCSdom.md → `internal/minispecsdom/crc.go`
@@ -119,7 +119,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [ ] test-TraceabilityComment.md → `internal/minispecsdom/comment_test.go`
 - [x] test-Languages.md → `internal/minispecsdom/langs_test.go`
 - [x] test-Harvest.md → `internal/parser/harvest_test.go`
-- [x] test-TestDoc.md → `internal/minispecsdom/testdoc_test.go`
+- [ ] test-TestDoc.md → `internal/minispecsdom/testdoc_test.go`
 - [x] test-Delimiters.md → `internal/minispecsdom/delimiters_test.go`
 - [x] test-Gaps.md → `internal/minispecsdom/gaps_test.go`
 - [x] test-Requirements.md → `internal/minispecsdom/requirements_test.go`
@@ -241,4 +241,5 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [ ] O59: `--json` after a `query` subcommand is silently ignored or misread by the subcommands that do not parse their own flags, and only the leading form `minispec --json query <sub>` works for them. Measured 2026-11-30 (`#137`): `artifacts`, `uncovered`, `next-id gap`, `next-id req`, `requirements` and `comment-patterns` print text; `coverage` refuses `--json` as a requirement ref and `traceability` tries to open a file named `--json`; `gaps`, `implementation`, `alarms`, `carves`, `links`, `refs` and `seq-refs` honor it. A caller that asks for JSON and gets text parses nothing, and nothing says the flag was dropped.
 - T40: R18 retired by R651 (check and uncheck reach design.md manifest entries only, found through the views (Bill, 2026-11-30))
 - T41: R19 retired by R651 (check and uncheck reach design.md manifest entries only, found through the views (Bill, 2026-11-30))
-- [ ] O60: A test design's last folding field owns the blank lines before the next `## Test:` heading, so a write that replaces it (`update inject` demoting `**Pulled:**`, and the pulled-line writes) removes the separator and glues the next record's heading to it. Measured 2026-11-30 (`#138`): `update inject` on test-Update.md 16 dropped the blank line (restored by hand); 119 records across 24 test designs are glued this way, and test-CarveSdom.md's 9 all lost theirs in `1c8395f` when re-pulls were recorded. The readers still parse every record, so `validate` says nothing. The repair: `TestDoc.readFields` closes a folding field at its last non-blank line, and the glued records get their blank lines back.
+- [x] O60: A test design's last folding field owns the blank lines before the next `## Test:` heading, so a write that replaces it (`update inject` demoting `**Pulled:**`, and the pulled-line writes) removes the separator and glues the next record's heading to it. Measured 2026-11-30 (`#138`): `update inject` on test-Update.md 16 dropped the blank line (restored by hand); 119 records across 24 test designs are glued this way, and test-CarveSdom.md's 9 all lost theirs in `1c8395f` when re-pulls were recorded. The readers still parse every record, so `validate` says nothing. The repair: `TestDoc.readFields` closes a folding field at its last non-blank line, and the glued records get their blank lines back. Reported by ark first, 2026-11-04, as `ark/requests/minispec-update-pulled-eats-blank-line.md` (`update pulled` on `test-Compact.md` and `test-Config.md`); answer it when this lands.
+- [ ] O61: A bare top-level sequence step — `3` alone above an arrow, or `3 |--POST…|` — is silently not a step: a single segment needs its dot, and nothing reports a line that looks like a step and is not read, so only a code anchor's `missing seq anchors` reveals it. Reported by ark 2026-11-12 as `ark/requests/minispec-seq-top-level-step-dot.md`, unread until 2026-11-30; confirmed that day against the reader. Ark also expected each fenced block to be numbered as its own diagram, while the tool numbers the first segment across the file (`1, 2` then a block starting `3` is contiguous, and `1, 2, 4` reports gap `3`) — the spec's "diagram index" does not say which. Ark asks the skill to say whether the top-level dot is required.

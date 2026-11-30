@@ -243,6 +243,7 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Inject:** internal/project/git.go:Git.LastChanged
 @alarm-hash: 7e991548d884154d
 **Pulled:** 2026-10-30 — rang, by hand after `#122` changed `LastChanged`: with the prefetched answers ignored, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#121` added the census cache to `LastChanged`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#120`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean
+
 ## Test: the census cache answers unchanged sites without git
 **Purpose:** R595, R596
 **Input:** two functions committed on different days; a census (prefetch, date each, save) with no `.minispec/`, then with one; a mark appended to the cache; a census again; then one function changed in a new commit and a census again
@@ -309,6 +310,7 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Inject:** internal/project/git.go:Git.OtherBranches
 @alarm-hash: 15f1af3c83e05dbb
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #135: re-pulled because OtherBranches' trim changed; with the checked-out branch kept, main was named as a branch not searched; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #134: with the checked-out branch kept, main was named as a branch not searched; restore byte-clean
+
 ## Test: the first branch in git's order is named
 **Purpose:** R629, R638
 **Input:** a repository on `main` with one other branch, `alpha`, which sorts before it

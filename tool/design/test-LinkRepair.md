@@ -36,6 +36,7 @@
 **Inject:** internal/update/links.go:RepairLinks
 @alarm-hash: be7b1ce93aa1dfeb
 **Pulled:** 2026-09-16 — re-pulled by delegation at `ccea59e` after `#91` added the pointer rule to `RepairLinks`; rang on two tests with every link considered: ten considered where seven are expected, the clean document's tracked link `unresolvable` and its local link retargeted; restore clean *Earlier —* 2026-09-15 — rang, by hand, at `RepairLinks` — the site the 2026-09-15 pull was made at; the design had named it `Repair` and the census could not resolve that: with the missing-only filter removed, `TestOnlyMissingLinksAndASecondRunIsANoOp` red on every link in the tree being considered; restore checksummed clean *Pulled at `internal/update/links.go:Repair` — 2026-09-15 — rang, by hand after the simplification pass, with the missing-only filter removed: the second run listed every link in the tree as considered, and the clean document's tracked link came back `unresolvable`; restore checksummed clean — and the site has since moved, so this is history rather than a record.*
+
 ## Test: the default population, the report and the exit status
 **Purpose:** R489, R467, R468
 **Input:** the root above as a repository with everything staged, run from a subdirectory with no arguments; then again

@@ -36,6 +36,7 @@
 **Inject:** internal/pending/message.go:Compose
 @alarm-hash: 7fb2828254697be0
 **Pulled:** 2026-10-30 — rang, by hand after `#116` reshaped `Compose`: with the amend composed fresh and the old message appended after it, the amended text began with `Also lands #4.`, not the existing subject; restore byte-clean *Earlier —* 2026-09-15 — rang, by hand after the simplification pass, with the amend composed fresh and the old message appended after: the text began with `Also lands #4.` and the existing subject came last; restore checksummed clean
+
 ## Test: the CLI writes to stdout or the file, and never commits
 **Purpose:** R484
 **Input:** the fixture, `pending commit-message --out <file>`, run from a subdirectory
@@ -47,6 +48,7 @@
 **Inject:** internal/cli/pending.go:CLI.runPending
 @alarm-hash: 47c9823d705a0416
 **Pulled:** 2026-10-30 — rang, by hand after `#118` changed `runPending`: with a no-op recorded into the slot before composing, `the verb entered the backup slot: changed/false → changed/true`. A first injection, setting `op`, stayed green: `op` only runs a slot operation and records nothing; the prose is rewritten; restore byte-clean *Earlier —* 2026-09-15 — rang, by hand after the simplification pass, with the verb recording a no-op into the slot: `the verb entered the backup slot: changed/false → changed/true`. *First attempt did not distinguish:* the test compared states alone, and `Changed` is the zero value, so a fresh stamp read equal to no stamp — the alarm found the assertion blind and the test now compares the stamp's presence too; restore checksummed clean
+
 ## Test: an amend keeps the trailers last and composes with nothing new
 **Purpose:** R587, R588
 **Input:** a finished `#4` under a signed-off `HEAD` — body, then a paragraph of `Daneel of Claude` and a `Co-Authored-By:` trailer; `Compose` with `--amend` and a note; then a `HEAD` that already names `#4`, amended with a note alone; then the same without `--amend`

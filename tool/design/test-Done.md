@@ -12,6 +12,7 @@
 **Inject:** internal/minispecsdom/done.go:DoneEntry.derive, internal/minispecsdom/done.go:Done.regionEnd
 @alarm-hash: c999d473fec09843
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); both injections rang: `ids [8 1] [3 4] []` with `MaxID` still 8, and `Prepend` counted 4 entries; `the body's indented bullet ended entry 0's region`; restore clean each time. *Earlier —* 2026-09-03 — rang: `ids [8 1] [3 4] []` — the body's `#4` and even `#1` from a part pointer counted — and the prepend test's max moved too. The `regionEnd` injection was pulled by hand the same day: `the body's indented bullet ended entry 0's region`.
+
 ## Test: Prepend lands after the rule
 **Purpose:** R383
 **Input:** `Prepend` on the fixture; `Prepend` on a ledger with a rule and no entries
@@ -23,6 +24,7 @@
 **Inject:** internal/minispecsdom/done.go:Done.Prepend
 @alarm-hash: 7904f4ac50c81b06
 **Pulled:** 2026-10-30 — rang, by hand after `#117` rebuilt `Done.Prepend` on one batch: with the entry inserted at the end, `Done.Prepend … did not read back` — the library's own read-back fired before the test's check that the entry is first; restore byte-clean *Earlier —* 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang through the guard before the test's own assertion: `Done.Prepend … did not read back`, the first entry read back being the old `#8` one; restore clean. *Earlier —* 2026-09-05 — re-pulled by a delegated puller after Item 10 added the read-back to the site; rang: the read-back caught it — `Done.Prepend … did not read back`, the old first entry still first — only that test. Previously 2026-09-03 — rang: the new entry rendered last, after the entry-like bullet, only that test.
+
 ## Test: entries and entry-like bullets carry their line
 **Purpose:** R395, R396
 **Input:** the fixture (folded into "the fixture's entries read back")
@@ -34,6 +36,7 @@
 **Inject:** internal/minispecsdom/done.go:Done.scan
 @alarm-hash: 8035a66584928aed
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); rang: `lines 0 0 0` and the unread item at line 0; restore clean. *Earlier —* 2026-09-05 — re-pulled by a delegated puller after the reader gained the unclosed report; rang: `Unread [{Line:0 Text:- not an entry, but entry-like}]` and `lines 0 0 0`, only the fixture read-back. Previously 2026-09-04 — rang: `Unread [{Line:0 Text:- not an entry, but entry-like}]` and `lines 0 0 0`; only that test. Same non-building first attempt as the pending alarm. Re-pulled the same day after the simplification pass hoisted `off`: the unread line alone was injected and rang on the unread assertion.
+
 ## Test: a group open at end of input is unread
 **Purpose:** R402, R445 — the failure `Unread` exists to prevent, arriving one layer below it; since the base demotes, the tail reads too
 **Input:** a done file whose entry is followed by a fence that never closes and then a second entry
@@ -45,6 +48,7 @@
 **Alarm:** 5
 @alarm-hash: bc1f382ca1f39975
 **Pulled:** 2026-09-14 — re-pulled by delegation at `9c6c796`'s tree after the package moved from mini-spec-tool (the census read every ported alarm stale, the files being new to git); both injections rang in all five reader tests: `unread []` in carve, current, done and pending, and the carve closer test beside them; restore clean each time. *Earlier —* 2026-09-12 — re-pulled by delegate after the checkpoint commit; both injections rang the same five tests, `unread []`. Previously 2026-09-07 — both injections rang in the same five tests: this, its pending, carve and current siblings, and the carve's closes-nothing test. Previously 2026-09-05 — rang in exactly the four sibling tests; re-pulled the same day after the simplifier dropped the helper's `doc` parameter, rang in the same four. **Past the list, same day:** disabling the line sort that first followed this helper rang nothing, and on inspection could not — nothing structured follows a group still open at the end, so the unclosed lines are last in file order by construction. The sort was removed; the requirements say *after*, not *sorted*.
+
 ## Test: Prepend reads back
 **Purpose:** R414 — through the guard, by the existing prepend test
 **Input:** the prepend test's writes
