@@ -27,6 +27,7 @@ func (st Step) Line() int
 func (st Step) Span() (start, end int) // the ID's bytes at parse time, trailing dot excluded
 
 func CompareStepIDs(a, b string) int
+func StepWithin(id, root string) bool  // id is root or beneath it, by segment
 ```
 
 ## What it reads
@@ -47,6 +48,8 @@ two letters or more is **malformed**: the line is not a step, and the reader nam
 
 **IDs order segment by segment**, each segment its number and then its letter, no letter first:
 `2.3` < `2.3a` < `2.3b` < `2.4`, with `2.3a.1` beneath `2.3a`.
+
+**A step is beneath another when the other's segments begin it**, segment for segment: `2.3.2a.1` is beneath `2.3` and `2.3.2a`; `2.30` is beneath neither `2.3` nor anything but `2.30`'s own parents, and `2.3a`, inserted after `2.3`, is beside it, not beneath it. A step is within itself. `StepWithin(id, root)` is that test, the one the reference query uses.
 
 **Contiguity is per parent.** Under any parent — the file for the first segment — the numbers run
 `1, 2, 3` without a gap, and the letters after a number run `a, b, c` without one. A lettered run

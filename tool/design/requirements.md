@@ -951,3 +951,10 @@
 - **R621:** A duplicate is a step ID on more than one line, lettered or not; `Steps()` keeps every occurrence, while `Has` and the contiguity check read each ID once
 - **R622:** `Steps()` is a lazy view over the one base parse, in line order; each step carries its ID as written without a trailing dot, its line, the span of its ID text, and whether it sits in a fence
 - **R623:** Unread is any group the base parse left open, with its line; prose, headings and drawing are content and never unread
+- **R626:** A step is within another when the other's segments begin it, segment for segment, letters included: `2.3.2a.1` is within `2.3`, while `2.30` and `2.3a` are not; a step is within itself; `StepWithin(id, root)` is that test
+
+## Feature: Step References
+**Source:** specs/queries.md
+- **R627:** `query seq-refs <seq-file>[#<step>]...` lists every reference to the step and every step within it, each with its citing `file:line`, its form, code or markdown, and the reference as written; a bare file names every reference to it
+- **R628:** `query seq-refs` reads code in every file git tracks that a language table reads, through the traceability harvest, its `Seq:` fields; names as not read every citation in a harvested comment that its `Seq:` field does not hold; and reads markdown in every document `query refs` reads, for the bare token `seq-<name>.md#<id>`, inside a fence or out
+- **R629:** `query seq-refs` ends with what it read, every file it could not read and why, and a line naming the other local branches and worktrees, which it does not search

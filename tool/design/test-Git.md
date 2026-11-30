@@ -297,3 +297,27 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Expected:** F last changed at D, G at B, the absent symbol failed; A before D, D before itself, D not before A
 **Refs:** crc-Git.md
 **Code:** internal/project/history_test.go
+
+## Test: other branches and worktrees are named
+**Purpose:** R629
+**Input:** a repository on `main` with branches `topic` and `old`, and a second worktree on `wt`
+**Expected:** other branches `old`, `topic`, `wt`; other worktrees the one at `side`
+**Refs:** crc-Git.md
+**Code:** internal/project/branches_test.go
+**Alarm:** 17
+**Fire alarm:** keep the checked-out branch in the list. Red: `main` is named as a branch not searched, which is the one the query did search.
+**Inject:** internal/project/git.go:Git.OtherBranches
+@alarm-hash: af327680660cf189
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with the checked-out branch kept, main was named as a branch not searched; restore byte-clean
+
+## Test: a tracked directory is not a file
+**Purpose:** R628
+**Input:** a repository tracking `real/a.go` and a symlink `link` to the directory `real`
+**Expected:** `TrackedFiles` is `real/a.go` alone
+**Refs:** crc-Git.md
+**Code:** internal/project/branches_test.go
+**Alarm:** 18
+**Fire alarm:** keep every path that exists, directories included. Red: `link` is listed, and the reference query that reads it aborts, as it did on ark's `.claude/skills/ark-usage/ark`.
+**Inject:** internal/project/git.go:Git.TrackedFiles
+@alarm-hash: 748d1b1333512c35
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with directories kept, the symlink link was listed as a tracked file, which is what aborted the reference query on ark; restore byte-clean

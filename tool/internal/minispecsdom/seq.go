@@ -239,6 +239,19 @@ func CompareStepIDs(a, b string) int {
 	return cmp.Compare(len(as), len(bs))
 }
 
+// CRC: crc-SeqSdom.md | R626
+// StepWithin reports whether id is root or a step beneath it: root's segments begin id, segment
+// for segment, letters included, so 2.3 holds 2.3.2a.1 and never 2.30 or 2.3a. An ID the
+// grammar refuses is within nothing.
+func StepWithin(id, root string) bool {
+	ids, ok := parseStepID(id)
+	roots, rok := parseStepID(root)
+	if !ok || !rok || len(roots) > len(ids) {
+		return false
+	}
+	return slices.Equal(ids[:len(roots)], roots)
+}
+
 // CRC: crc-SeqSdom.md | R623
 // Unread is every group the base parse left open, in line order.
 func (s *Seq) Unread() []Unread {

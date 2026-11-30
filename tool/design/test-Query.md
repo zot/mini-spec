@@ -125,3 +125,51 @@
 **Inject:** internal/query/fingerprint.go:Unfingerprinted
 @alarm-hash: 9008722a4eb5b18e
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#122`: counting fingerprinted records too, `Unfingerprinted = 3, want 2`; restore byte-clean
+
+## Test: a document's citations are read in every form
+**Purpose:** R628
+**Input:** a document citing steps in a `**Refs:**` field, under a path, in prose ending in a dot, inside a fence, and as a bare file; with `subseq-x.md#1` and `seq-x.mdx` beside them
+**Expected:** the five citations, the fenced one at its own line and the sentence's dot left off; neither glued name
+**Refs:** crc-Query.md
+**Code:** internal/query/seqrefs_test.go
+**Alarm:** 11
+**Fire alarm:** drop the check of the byte after a citation. Red: `seq-x.mdx` reads as `seq-x.md`. Found by the test itself on its first run, before any injection.
+**Inject:** internal/query/seqrefs.go:docSeqRefs
+@alarm-hash: d9ec6e12951ee1bb
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with the byte after a citation unchecked, seq-x.mdx read as seq-x.md; restore byte-clean
+
+## Test: selection goes by segment
+**Purpose:** R627
+**Input:** references to `seq-a.md` at `2.3`, `2.3.3`, `2.3.2a.1` under a path, `2.30`, `2.3a`, the bare file, and `seq-b.md#2.3`; asked for `#2.3`, `#2.3a`, and the bare file
+**Expected:** `#2.3` takes `2.3`, `2.3.3` and `2.3.2a.1`; `#2.3a` takes `2.3a` alone; the bare file takes every `seq-a.md` reference; `seq-b.md` none of them
+**Refs:** crc-Query.md
+**Code:** internal/query/seqrefs_test.go
+**Alarm:** 12
+**Fire alarm:** match the citing file by its full path instead of its base name. Red: `design/seq-a.md#2.3.2a.1` falls out of every answer, and a reference written with a path is the one a renumber would miss.
+**Inject:** internal/query/seqrefs.go:seqTarget.holds
+@alarm-hash: 677d01d0070259b4
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with the citing file matched by full path, design/seq-a.md#2.3.2a.1 fell out of both answers that should hold it; restore byte-clean
+
+## Test: code references are the harvest's Seq fields, and a turned-away citation is kept apart
+**Purpose:** R628
+**Input:** a harvested file whose comment at line 12 carries two `Seq:` refs, and whose raw comment at line 40 is `CRC: crc-Monitor.md | crc-CLI.md | Seq: seq-sup.md`, which the grammar turned away
+**Expected:** two references at line 12, form `code`; and one unread citation, `seq-sup.md` at line 40, form `unread`
+**Refs:** crc-Query.md
+**Code:** internal/query/seqrefs_test.go
+**Alarm:** 13
+**Fire alarm:** take only each comment's first `Seq:` ref. Red: `seq-add.md` is missing.
+**Inject:** internal/query/seqrefs.go:codeSeqRefs
+@alarm-hash: 0f4fe4e03fe95b58
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with only each comment first Seq ref taken, seq-add.md was missing; restore byte-clean
+
+## Test: an unread citation is named only within the steps asked
+**Purpose:** R628
+**Input:** unread citations of `seq-sup.md`, `seq-install.md#2.1` and `seq-other.md#1`; asked for `seq-sup.md`, `seq-install.md#2` and `seq-install.md`
+**Expected:** the first two named, each once though two asked steps hold the second; `seq-other.md` not named
+**Refs:** crc-Query.md
+**Code:** internal/query/seqrefs_test.go
+**Alarm:** 14
+**Fire alarm:** name every unread citation, asked about or not. Red: `seq-other.md#1` is named. Measured on ark 2026-11-29: unfiltered, a question about one file printed 44 such lines, 43 of them about other files.
+**Inject:** internal/query/seqrefs.go:unreadWithin
+@alarm-hash: 0be4b632e8a2d1de
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with every unread citation named, seq-other.md#1 was named in an answer about other files; restore byte-clean

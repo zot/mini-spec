@@ -313,3 +313,23 @@ func TestAllSplicesShareOneWindow(t *testing.T) {
 		t.Errorf("three splices advanced the generation %d times, want 1 — a window per comment rebuilds the document per comment", got)
 	}
 }
+
+// CRC: crc-TraceabilityComment.md | Test: test-TraceabilityComment.md | R628
+// CommentTexts keeps every comment's interior, the ones Comments turns away included.
+func TestCommentTextsKeepsTheCommentsTheGrammarTurnsAway(t *testing.T) {
+	turned := "CRC: crc-A.md | crc-B.md | Seq: seq-a.md"
+	read := "CRC: crc-A.md | Seq: seq-b.md"
+	src := "package x\n\n" + goc(" "+turned) + "func f() {} " + goc(" "+read)
+	d, ctx := parse(src, &sdom.LangGo)
+	var texts []string
+	for _, ct := range CommentTexts(d, ctx) {
+		texts = append(texts, strings.TrimSpace(ct.Text))
+	}
+	if want := []string{turned, read}; !slices.Equal(texts, want) {
+		t.Fatalf("comment texts %q, want %q", texts, want)
+	}
+	cs, err := Comments(d, ctx)
+	if err != nil || len(cs) != 1 {
+		t.Fatalf("Comments read %d, want 1: only the second is a traceability comment", len(cs))
+	}
+}

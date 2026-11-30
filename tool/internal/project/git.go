@@ -651,6 +651,68 @@ var itemRefRe = regexp.MustCompile(`#(\d+)(?:\D|$)`)
 // or `Also lands`, then the `#N` list, then a full stop. R530
 var namingLineRe = regexp.MustCompile(`(?m)^[ \t]*(?:Items|Also lands) (#\d+(?:, *#\d+)*)\.[ \t]*$`)
 
+// CRC: crc-Git.md | R628
+// TrackedFiles is every file the index holds under the working directory that the disk still
+// has as a file, repository-relative and slash-separated, fixtures under testdata/ left out as
+// TrackedMarkdown leaves them.
+func (g *Git) TrackedFiles() ([]string, error) {
+	if !g.IsRepo() {
+		return nil, ErrNoGit
+	}
+	out, err := g.run("ls-files", "-z")
+	if err != nil {
+		return nil, err
+	}
+	var files []string
+	for _, f := range strings.Split(out, "\x00") {
+		if f == "" || isFixture(f) {
+			continue
+		}
+		// A path git tracks may be a symlink to a directory or a submodule: not a file to read.
+		if fi, err := os.Stat(filepath.Join(g.workDir, f)); err == nil && !fi.IsDir() {
+			files = append(files, f)
+		}
+	}
+	return files, nil
+}
+
+// CRC: crc-Git.md | R629
+// OtherBranches is every local branch but the one checked out, by short name, in git's order.
+func (g *Git) OtherBranches() ([]string, error) {
+	out, err := g.run("for-each-ref", "--format=%(HEAD) %(refname:short)", "refs/heads")
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	for _, l := range strings.Split(strings.TrimSpace(out), "\n") {
+		if name, ok := strings.CutPrefix(l, "  "); ok {
+			names = append(names, name)
+		}
+	}
+	return names, nil
+}
+
+// CRC: crc-Git.md | R629
+// OtherWorktrees is every worktree of the repository but this one, by path.
+func (g *Git) OtherWorktrees() ([]string, error) {
+	out, err := g.run("worktree", "list", "--porcelain")
+	if err != nil {
+		return nil, err
+	}
+	top, err := g.run("rev-parse", "--show-toplevel")
+	if err != nil {
+		return nil, err
+	}
+	here := strings.TrimSpace(top)
+	var paths []string
+	for _, l := range strings.Split(out, "\n") {
+		if p, ok := strings.CutPrefix(l, "worktree "); ok && p != here {
+			paths = append(paths, p)
+		}
+	}
+	return paths, nil
+}
+
 // CRC: crc-Git.md | Seq: seq-links.md#2.1 | R488
 //
 // TrackedMarkdown is every markdown file the index holds under the working directory,

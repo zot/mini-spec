@@ -86,3 +86,15 @@ alone (whose `.` sits inside a file name)
 **Inject:** internal/minispecsdom/comment.go:Comments
 @alarm-hash: 964110564eacbbea
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#112`: with a `d.Mutate` per comment inside the splice loop, `three splices advanced the generation 3 times, want 1 — a window per comment rebuilds the document per comment`; restore byte-clean
+
+## Test: CommentTexts keeps the comments the grammar turns away
+**Purpose:** R628
+**Input:** a Go file with `CRC: crc-A.md | crc-B.md | Seq: seq-a.md`, a second card after a bar, and `CRC: crc-A.md | Seq: seq-b.md`
+**Expected:** both interiors from `CommentTexts`; one traceability comment from `Comments`
+**Refs:** crc-TraceabilityComment.md
+**Code:** internal/minispecsdom/comment_test.go
+**Alarm:** 8
+**Fire alarm:** keep only the comments `Parse` accepts. Red: the turned-away comment is missing, which is how ark's `monitoring.go:3` went unnamed.
+**Inject:** internal/minispecsdom/comment.go:CommentTexts
+@alarm-hash: ca0f88cf9e5729bd
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with only the comments Parse accepts kept, the turned-away comment was missing, the way monitoring.go:3 in ark went unnamed; restore byte-clean

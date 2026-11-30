@@ -155,3 +155,21 @@ func TestAStepsSpanIsItsIDsOwnBytes(t *testing.T) {
 		}
 	}
 }
+
+// CRC: crc-SeqSdom.md | Test: test-SeqSdom.md | R626
+// A step is within another by segment: 2.3 holds itself, 2.3.3 and 2.3.2a.1, never 2.30 or
+// 2.3a; a malformed ID is within nothing.
+func TestStepWithinGoesBySegment(t *testing.T) {
+	for _, c := range []struct {
+		id, root string
+		want     bool
+	}{
+		{"2.3", "2.3", true}, {"2.3.3", "2.3", true}, {"2.3.2a.1", "2.3", true}, {"2.3.2a.1", "2.3.2a", true},
+		{"2.30", "2.3", false}, {"2.3a", "2.3", false}, {"2.3a.1", "2.3a", true}, {"2", "2.3", false},
+		{"2.3.2aa", "2.3", false}, {"2a.1", "2", false},
+	} {
+		if got := StepWithin(c.id, c.root); got != c.want {
+			t.Errorf("StepWithin(%q, %q) = %v, want %v", c.id, c.root, got, c.want)
+		}
+	}
+}

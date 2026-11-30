@@ -1,5 +1,5 @@
 # Query
-**Requirements:** R10-17, R79, R102, R185-187, R189, R191-193, R198-204, R317-322, R326, R502-507, R518, R519, R531, R538, R539, R549, R600, R602
+**Requirements:** R10-17, R79, R102, R185-187, R189, R191-193, R198-204, R317-322, R326, R502-507, R518, R519, R531, R538, R539, R549, R600, R602, R627-629
 
 Read-only operations that query parsed design data.
 
@@ -11,6 +11,7 @@ Read-only operations that query parsed design data.
 - gaps: parsed gaps
 
 ## Does
+- SeqRefs(repoRoot, asked): every reference to each asked step and the steps within it, by segment (`selectSeqRefs`). Code is every file git tracks that a language table reads, markdown left to the document half: the harvest's `Seq:` fields (`codeSeqRefs`), and every citation in a comment's text as written that no `Seq:` field on its line holds, named as not read where it falls within a step asked about. Markdown is the bare citations in every owned document, fenced or not (`docSeqRefs`). A file it cannot read is named, never an abort; and it names the other local branches and worktrees it does not search (R627-629)
 - FingerprintReport(found, history): each hash's answer — unknown, unchanged, changed since (the
   match and the newer commits, short hash, day, subject), not committed, no commit matches (R600)
 - Unfingerprinted(alarms): the census nudge's count — pulled, anchored, no fingerprint; no git (R602)

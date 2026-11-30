@@ -127,8 +127,8 @@ output carries the "2 code file(s) were not read" note
 **Fire alarm:** stop appending the harvest's unread entries to `UnreadCode`, and confirm the test
 sees an empty list and no note
 **Inject:** internal/validate/validate.go:Validate.Run
-@alarm-hash: af758648d517370d
-**Pulled:** 2026-10-30 — rang, by hand after `#113` added stage timing to `Run` the same afternoon as the last pull, a change the census cannot date: with the unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#111` wrapped the harvest block it sits in, a same-day change the census cannot date: with the unread entries no longer appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore byte-clean *Earlier —* 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.Run`: with the harvest's unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore clean *Earlier —* 2026-09-29 — rang on all three assertions; restore byte-clean
+@alarm-hash: 847c7cf815028308
+**Pulled:** 2026-11-29 — rang, by hand after #133 changed Validate.Run, whose anchor check now reads sequence files through seqDoc: with the harvest unread entries no longer appended, UnreadCode was empty where x.zig and a.go:2 were wanted, and the scoped-run test failed beside it; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#113` added stage timing to `Run` the same afternoon as the last pull, a change the census cannot date: with the unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#111` wrapped the harvest block it sits in, a same-day change the census cannot date: with the unread entries no longer appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore byte-clean *Earlier —* 2026-10-30 — rang, by delegation in a worktree at the `#107` commit, evidence read by hand, after `#106` changed `Validate.Run`: with the harvest's unread entries not appended, `UnreadCode [] does not contain "x.zig: no language for .zig"` and the note is missing; restore clean *Earlier —* 2026-09-29 — rang on all three assertions; restore byte-clean
 **Refs:** seq-validate.md — R516
 
 ## Test: a refused delimiter in specs/ is an issue, listed first
@@ -175,9 +175,8 @@ sees an empty list and no note
 **Alarm:** 8
 **Fire alarm:** drop the census's `skipped` line — the stage then says nothing when a phase skips it. Red: `census is not reported skipped under a scoped run`.
 **Inject:** internal/validate/validate.go:Validate.Run
-@alarm-hash: af758648d517370d
-**Pulled:** 2026-10-30 — rang, by hand after simplification at `#113`: with the census's `skipped` line dropped, `census is not reported skipped under a scoped run`; restore byte-clean
-
+@alarm-hash: 847c7cf815028308
+**Pulled:** 2026-11-29 — rang, by hand after #133 changed Validate.Run, whose anchor check now reads sequence files through seqDoc: with the census skipped line dropped, census is not reported skipped under a scoped run; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#113`: with the census's `skipped` line dropped, `census is not reported skipped under a scoped run`; restore byte-clean
 ## Test: lettered steps count for contiguity
 **Purpose:** R620
 **Input:** a sequence file of alternatives `1.1`, `1.2a`, `1.2b`, `1.2b.1`; one of insertions `1.1`, `1.1a`, `1.1c`, `1.2`

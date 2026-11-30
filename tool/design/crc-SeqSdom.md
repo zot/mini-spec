@@ -1,5 +1,5 @@
 # SeqSdom
-**Requirements:** R616-623
+**Requirements:** R616-623, R626
 
 The sequence diagram schema: embeds the markdown base, owns one sequence file's document, and
 derives its numbered steps from that single parse when first asked for — fenced and prose lines
@@ -24,6 +24,7 @@ alike. The step grammar's one home, insertion letters included.
   `a`, with no gap; a lettered step stands for its bare number (R620)
 - `Duplicates()` / `Has(id)`: an ID on two lines is a duplicate; every occurrence stays a step
   (R621)
+- `StepWithin(id, root)`: root's segments begin id, letters included, so `2.3` holds `2.3.2a.1` and never `2.30` or `2.3a` (R626)
 - `Unread()`: groups the base parse left open (R623)
 
 ## Constraints

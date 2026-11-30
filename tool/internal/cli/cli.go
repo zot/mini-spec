@@ -319,6 +319,9 @@ func (c *CLI) runQuery(args []string) int {
 	if args[0] == "refs" {
 		return c.queryRefs(args[1:])
 	}
+	if args[0] == "seq-refs" {
+		return c.querySeqRefs(args[1:])
+	}
 
 	p, err := c.getProject()
 	if err != nil {
@@ -1684,6 +1687,45 @@ func (c *CLI) queryRefs(args []string) int {
 		c.output(refs)
 	} else {
 		fmt.Print(query.FormatRefs(refs))
+	}
+	return 0
+}
+
+// CRC: crc-CLI.md | R627, R629
+// querySeqRefs: `query seq-refs <seq-file>[#<step>]...`, every reference to the steps asked
+// and the steps within them, code from the design root's harvest, documents from the repository.
+func (c *CLI) querySeqRefs(args []string) int {
+	fs := flag.NewFlagSet("seq-refs", flag.ContinueOnError)
+	fs.SetOutput(os.Stderr)
+	asJSON := fs.Bool("json", false, "machine-readable output")
+	asked, err := parseFlagsAnywhere(fs, args)
+	if err != nil {
+		return 1
+	}
+	if len(asked) == 0 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec query seq-refs <seq-file>[#<step>]...")
+		return 1
+	}
+	c.JSON = c.JSON || *asJSON
+	p, err := c.getProject()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	repoRoot, err := project.RepoRoot()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	rep, err := query.New(p).SeqRefs(repoRoot, asked)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if c.JSON {
+		c.output(rep)
+	} else {
+		fmt.Print(query.FormatSeqRefs(rep))
 	}
 	return 0
 }

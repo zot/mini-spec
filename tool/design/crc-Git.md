@@ -1,5 +1,5 @@
 # Git
-**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594, R595, R596, R597, R598, R600, R601
+**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594, R595, R596, R597, R598, R600, R601, R629, R628
 
 Answers questions about the version-controlled working tree by invoking the `git`
 command line. Every question it answers is a **computed property** — there is
@@ -15,6 +15,8 @@ repository: a fake `Git` states the world the check is being run against.
   a tree either is git-managed or is not for the whole of one invocation
 
 ## Does
+- TrackedFiles(): every file the index holds that the disk still has as a file — a symlink to a directory or a submodule is not one — fixtures under `testdata/` left out (R628)
+- OtherBranches() / OtherWorktrees(): every local branch but the one checked out, and every worktree but this one, for what a reference query names as out of its reach (R629)
 - IsRepo(): report whether workDir is inside a git working tree. False is a legitimate
   answer, not an error — a project with no version control is a supported shape
 - Ignored(paths): report, per path, whether git would ignore it. Takes a list because

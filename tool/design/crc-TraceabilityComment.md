@@ -1,5 +1,5 @@
 # TraceabilityComment
-**Requirements:** R337-345, R347, R348, R508, R579
+**Requirements:** R337-345, R347, R348, R508, R579, R628
 
 Mini-spec's anchor comment as **one node over the whole comment**, opener through
 closer, one kind for every language. The first code that knows what a CRC card is,
@@ -20,6 +20,7 @@ in package `minispecsdom`, a sibling of `sdom`.
   list (R508) — run one `StencilBuilder` per segment with
   an alternation regex so each segment classifies itself by which group participated,
   hand list texts to `ParseList` / `ParseRequirementList`, splice the results flat
+- `CommentTexts(d, ctx)`: every comment's interior as written, with its opener's offset, read before `Comments` re-granulates the ones it accepts (R628)
 - `Comments(d, ctx)`: the pass — every opener whose group kind equals the language's
   `Comment.Kind` is tried, every candidate is parsed first, and each success replaces its run
   from opener to closer inside one mutation window for the whole pass (R579)

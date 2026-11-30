@@ -60,3 +60,15 @@
 **Inject:** internal/minispecsdom/seq.go:Seq.scan
 @alarm-hash: 7491d08af2c99f24
 **Pulled:** 2026-11-29 — rang, by hand after simplification at #132: with the span ending after the trailing dot, 1.1.1. was read where 1.1.1 was wanted, on every dotted step of the fixture; restore byte-clean
+
+## Test: a step is within another by segment
+**Purpose:** R626
+**Input:** pairs: `2.3` in `2.3`; `2.3.3`, `2.3.2a.1` in `2.3`; `2.3.2a.1` in `2.3.2a`; `2.30`, `2.3a`, `2` in `2.3`; `2.3a.1` in `2.3a`; the malformed `2.3.2aa` in `2.3`; `2a.1` in `2`
+**Expected:** within, within, within, within; not, not, not; within; not; not
+**Refs:** crc-SeqSdom.md
+**Code:** internal/minispecsdom/seq_test.go
+**Alarm:** 6
+**Fire alarm:** compare IDs as strings, `strings.HasPrefix(id, root)`. Red: `2.30` and `2.3a` are within `2.3`, so a renumber would move steps that are not beneath it.
+**Inject:** internal/minispecsdom/seq.go:StepWithin
+@alarm-hash: a3dee999d219fbfc
+**Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with StepWithin comparing IDs as strings, 2.30 and 2.3a were within 2.3 and 2a.1 within 2; restore byte-clean

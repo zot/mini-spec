@@ -21,7 +21,7 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 - [x] crc-Track.md → `internal/project/track.go`
 - [x] crc-Init.md → `internal/project/init.go`
 - [x] crc-Parser.md → `internal/parser/testdoc.go`, `internal/parser/types.go`, `internal/parser/requirements.go`, `internal/parser/crc.go`, `internal/parser/design.go`, `internal/parser/seqdoc.go`
-- [x] crc-Query.md → `internal/query/query.go`, `internal/query/alarms.go`, `internal/query/gaps.go`, `internal/query/implementation.go`, `internal/query/coverage.go`, `internal/query/fingerprint.go`
+- [x] crc-Query.md → `internal/query/seqrefs.go`, `internal/query/query.go`, `internal/query/alarms.go`, `internal/query/gaps.go`, `internal/query/implementation.go`, `internal/query/coverage.go`, `internal/query/fingerprint.go`
 - [x] crc-Carve.md → `internal/parser/carve.go`
 - [x] crc-Backup.md → `internal/backup/backup.go`
 - [x] crc-Update.md → `internal/update/update.go`, `internal/update/alarmfields.go`, `internal/update/adopt.go`
@@ -84,12 +84,12 @@ All files are UTF-8. Tool preserves existing line endings (LF/CRLF).
 ### Test Designs
 - [x] test-Parser.md → `internal/parser/parser_test.go`, `internal/parser/testdoc_test.go`
 - [x] test-Update.md → `internal/update/update_test.go`, `internal/update/alarmfields_test.go`, `internal/update/addreq_test.go`, `internal/update/adopt_test.go`
-- [x] test-Query.md → `internal/query/gaps_test.go`, `internal/query/implementation_test.go`, `internal/query/coverage_test.go`, `internal/query/fingerprint_test.go`
+- [x] test-Query.md → `internal/query/seqrefs_test.go`, `internal/query/gaps_test.go`, `internal/query/implementation_test.go`, `internal/query/coverage_test.go`, `internal/query/fingerprint_test.go`
 - [ ] test-CLI.md → `internal/cli/cli_minted_test.go`
 - [ ] test-Validate.md → `internal/validate/validate_test.go`, `internal/validate/agreement_test.go`, `internal/validate/scope_test.go`
 - [x] test-RepoRoot.md → `internal/project/reporoot_test.go`
 - [ ] test-Config.md → `internal/project/config_test.go`
-- [x] test-Git.md → `internal/project/git_test.go`, `internal/project/history_test.go`
+- [x] test-Git.md → `internal/project/branches_test.go`, `internal/project/git_test.go`, `internal/project/history_test.go`
 - [x] test-Track.md → `internal/project/track_test.go`
 - [x] test-Init.md → `internal/project/init_test.go`
 - [x] test-Bootstrap.md → `internal/cli/bootstrap_test.go`

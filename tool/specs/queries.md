@@ -503,6 +503,35 @@ pointer in a trajectory file resolves from the repository root, which is where t
 sites those files and how every `Part` pointer is written. A code span that does not end in
 `.md` before its `#` is not a pointer: `#N` alone is a queue ID, `R5` a requirement.
 
+## minispec query seq-refs `<seq-file>[#<step>]`...
+
+Every reference to a sequence step **and every step beneath it**, so a step can be changed —
+renumbered, moved, retired — knowing what cites it. One line per reference: the citing
+`file:line`, its form (`code`, a `Seq:` field of a traceability comment, or `markdown`, a
+citation in a document) and the reference as written, grouped under the step asked for.
+
+**Matching is by segment, through the step grammar the sequence reader owns**
+([seq-schema.md](seq-schema.md)). `seq-x.md#2.3` names `2.3`, `2.3.1`, `2.3.2a` and `2.3.2a.1`;
+it never names `2.30`, and it never names `2.3a`, which is a step inserted after `2.3`, not one
+beneath it — ask for `#2.3a` for that. A bare `seq-x.md` names every reference to the file,
+fragment or none.
+
+**"All" is a stated population, printed with the answer.** Code is every file git tracks that a
+language table reads — not only the Artifacts manifest, since a test file outside it cites steps
+too — read through the traceability harvest `validate` uses, its `Seq:` fields. A citation in a
+harvested comment's text that its `Seq:` field does not hold is a comment the grammar read only in
+part, like `CRC: a | b | Seq: …` with a second card after a bar, and it is named as not read;
+markdown is every document `query refs` reads — every tracked markdown file and every document
+the trajectory layer sites, the carves and their `done/` included — read for the bare token
+`seq-<name>.md#<id>`, inside a fence as well as out, since that is how documents cite steps: in
+a `**Refs:**` field, a Sequences list or prose, almost never in a link or a code span. The
+report ends with what it read, every file it could not read and why, and a line naming the
+other local branches and worktrees, which **it does not search**: a reference there is out of
+its reach, and the line says so rather than letting the answer look complete.
+
+**`query refs` is a different question**: the inventory of links and `doc.md#key` pointers in
+markdown. This query reads code as well, matches step IDs by segment, and reads bare citations.
+
 ## minispec query carves
 
 The cross-document status view over every live carve: one line each, with how many of its

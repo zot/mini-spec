@@ -240,6 +240,46 @@ func descSep(text string) (int, int) {
 	return len(text), 0
 }
 
+// CommentText is one comment's interior as written, at its opener's offset.
+type CommentText struct {
+	Offset int
+	Text   string
+}
+
+// CRC: crc-TraceabilityComment.md | R628
+// CommentTexts is every comment's interior as written, traceability comment or not, in document
+// order: what a reader of citations needs from the comments Parse turns away. Call it before
+// Comments, which re-granulates the comments it accepts.
+func CommentTexts(d *sdom.Doc, ctx *sdom.BracketContext) []CommentText {
+	lang := ctx.Language()
+	if lang.Comment.Kind == "" {
+		return nil
+	}
+	nodes := d.Nodes()
+	var out []CommentText
+	for i, n := range nodes {
+		o, ok := n.(*sdom.Opener)
+		if !ok {
+			continue
+		}
+		s, _ := o.Render()
+		if g := lang.GroupFor(s); g == nil || g.Kind != lang.Comment.Kind {
+			continue
+		}
+		end := len(nodes)
+		if cl := ctx.Closer(o); cl != nil {
+			end = d.IndexOf(cl)
+		}
+		var sb strings.Builder
+		for _, in := range nodes[i+1 : end] {
+			t, _ := in.Render()
+			sb.WriteString(t)
+		}
+		out = append(out, CommentText{Offset: o.Location().Offset(), Text: sb.String()})
+	}
+	return out
+}
+
 // CRC: crc-TraceabilityComment.md | Seq: seq-anchor.md#1, seq-anchor.md#1.4 | R579
 //
 // Comments is the second pass. Every opener whose group kind equals the language's

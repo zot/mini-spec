@@ -27,6 +27,7 @@ type HarvestComment struct {
 type FileHarvest struct {
 	Path     string
 	Comments []HarvestComment
+	Raw      []HarvestComment // every comment's interior as written, traceability or not (R628)
 }
 
 // UnreadFile is a code file the harvest could not read, or read only part of: Line is 0
@@ -114,6 +115,10 @@ func HarvestFile(root, path string, configured minispecsdom.Configured) (FileHar
 	bp := sdom.NewBracketParser(lang)
 	doc := sdom.Parse(src, 0, bp)
 	ctx := bp.Context()
+	// Every comment as written, read before Comments re-granulates the ones it accepts. R628
+	for _, ct := range minispecsdom.CommentTexts(doc, ctx) {
+		fh.Raw = append(fh.Raw, HarvestComment{Line: lineAt(src, ct.Offset), Text: ct.Text})
+	}
 	// step 2.3
 	comments, err := minispecsdom.Comments(doc, ctx)
 	if err != nil {
