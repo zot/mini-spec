@@ -11,13 +11,23 @@ import (
 	"github.com/zot/minispec/internal/project"
 )
 
-// knownCommands is every command the dispatcher accepts. It sits beside the exempt
-// list deliberately: adding a command means touching this file, where forgetting to
-// decide whether it is exempt is visible rather than silent.
-var knownCommands = map[string]bool{
-	"init": true, "check-version": true, "query": true, "update": true,
-	"validate": true, "phase": true, "pending": true, "help": true, "-h": true, "--help": true,
-}
+// CRC: crc-CLI.md | R675
+// knownCommands is every command the dispatcher accepts: the top-level table's verbs and the
+// help names. It sits beside the exempt list deliberately: adding a command means deciding here
+// whether it is exempt, where forgetting is visible rather than silent.
+var knownCommands = func() map[string]bool {
+	known := map[string]bool{}
+	for _, v := range commandVerbs.verbs {
+		known[v.name] = true
+	}
+	for name := range helpNames {
+		known[name] = true
+	}
+	return known
+}()
+
+// helpNames print the usage. They are not in the top-level table, whose help they print.
+var helpNames = map[string]bool{"help": true, "-h": true, "--help": true}
 
 // exemptCommands need no mini-spec files at all and so run before a project exists.
 // Everything not listed here is gated, so a command added later fails safe.

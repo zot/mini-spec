@@ -12,6 +12,8 @@
 - **~~R7:~~** (Retired T39 — see R643) Tool parses design.md Artifacts section (nested checkboxes)
 - **R8:** Tool parses design.md Gaps section (typed IDs: S/R/D/C/O)
 - **~~R9:~~** (Retired T15 — see R513) Tool parses code traceability comments (// CRC: pattern)
+- **R675:** Each command group — the top-level commands, and the `query`, `update`, `pending` and `phase` subcommands — is one table of verbs (name, arguments, summary, handler) that both the dispatch and `--help` read, so every verb the tool accepts is listed in the help and every listed verb is accepted
+- **R676:** `--help` lists each group's verbs alphabetically, except `phase`, which keeps workflow order (spec, requirements, design, implementation, gaps); a subcommand a group does not have is refused with that group's verbs named
 
 ## Feature: Queries
 **Source:** specs/queries.md

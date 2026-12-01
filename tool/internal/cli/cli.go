@@ -16,7 +16,6 @@ import (
 	"github.com/zot/minispec/internal/alarm"
 	"github.com/zot/minispec/internal/minispecsdom"
 	"github.com/zot/minispec/internal/parser"
-	"github.com/zot/minispec/internal/phase"
 	"github.com/zot/minispec/internal/project"
 	"github.com/zot/minispec/internal/query"
 	"github.com/zot/minispec/internal/update"
@@ -81,7 +80,6 @@ func (c *CLI) Run(args []string) int {
 	}
 
 	cmd := args[cmdIdx]
-	cmdArgs := args[cmdIdx+1:]
 
 	// An unrecognised command is reported as such before the bootstrap gate runs: a
 	// typo deserves "unknown command", not "this isn't a minispec project".
@@ -96,99 +94,35 @@ func (c *CLI) Run(args []string) int {
 		return code
 	}
 
-	switch cmd {
-	case "init":
-		return c.runInit(cmdArgs)
-	case "check-version":
-		return c.runCheckVersion()
-	case "query":
-		return c.runQuery(cmdArgs)
-	case "update":
-		return c.runUpdate(cmdArgs)
-	case "validate":
-		return c.runValidate(cmdArgs)
-	case "phase":
-		return c.runPhase(cmdArgs)
-	case "pending":
-		return c.runPending(cmdArgs)
-	case "help", "-h", "--help":
+	if helpNames[cmd] {
 		c.printUsage()
 		return 0
-	default:
-		// Unreachable while knownCommands and this switch agree, which
-		// TestKnownCommandsCoversEveryDispatchedCommand is what keeps true.
-		return c.unknownCommand(cmd)
 	}
+	return c.dispatch(&commandVerbs, args[cmdIdx:])
 }
 
-// unknownCommand reports a command the dispatcher does not accept. Shared by the
-// pre-gate check and the dispatch switch so the two cannot drift into wording the same
-// refusal differently.
+// unknownCommand reports a command the dispatcher does not accept, before the bootstrap gate
+// runs, with the whole usage after it.
 func (c *CLI) unknownCommand(cmd string) int {
 	fmt.Fprintf(os.Stderr, "Unknown command: %s\n", cmd)
 	c.printUsage()
 	return 1
 }
 
+// CRC: crc-CLI.md | R675, R676
+// printUsage is the help, read from the verb tables: every group they hold, each sorted by name
+// except phase, whose verbs keep workflow order.
 func (c *CLI) printUsage() {
-	fmt.Printf("minispec %s - structural operations on mini-spec design files\n", Version)
-	fmt.Println(`
-Usage: minispec [flags] <command> [args]
-
-Commands:
-  init --track-<style>  Create the repository config (--track-none|-private-trajectory|-all)
-  check-version         Verify tool and skill versions match
-  query <subcommand>    Query design files
-  update <subcommand>   Update design files
-  validate              Run structural validations
-  validate trajectory   Check the queue files and carves against each other
-  phase <phase-name>    Run phase-specific validation
-  pending <subcommand>  Trajectory-item operations and the backup slot
-
-Query subcommands:
-  project               Show resolved paths (repo root, design root, design, src, specs)
-  config                Show effective settings with the file each came from
-  requirements          List all requirements
-  coverage [Rn...]      Design files referencing each requirement, or only those named (ranges ok), ascending
-  uncovered             List requirements with no design coverage
-  orphan-designs        List CRC cards missing Requirements field
-  artifacts             List artifacts with checkbox states
-  gaps                  List gap items
-  migrations            List in-flight migration specs
-  unindexed-specs       List specs not referenced in the root index (specs/index.md)
-  alarms [--unverified] [--brief]  Fire alarms with their freshness state; --unverified lists only what carries a decision (the count still covers every alarm); --brief prints the spawn prompt for a delegated re-pull
-  carves [--open]       Open and landed parts per carve, from the status block only; --open lists the open parts and stateless lines
-  next-id <class>       Next free ID for item|gap|req, with the files it counted
-  traceability <file>   Check file for traceability comments
-  traceability --all    Check all code files
-  implementation <Rn...|pattern> [--retired]  Where requirements are implemented: code file:line and comment per Rn; refs select by number, anything else is a regexp over requirement text
-  comment-patterns      How to write a traceability comment per extension, closers included
-
-Update subcommands:
-  check <file> <item>           Check a checkbox
-  uncheck <file> <item>         Uncheck a checkbox
-  add-ref <crc> <Rn>            Add requirement to CRC card
-  remove-ref <crc> <Rn>         Remove requirement from CRC card
-  add-gap <type> <desc>         Add new gap (type: S/R/D/C/I/O/A/T)
-  resolve-gap <id>              Mark gap as resolved (S/R/D/C/I/O only)
-  approve-gap <id>              Convert gap to approved (A) type
-  retire <Rold> <Rnew|-> <reason>  Retire a requirement, append a Tn gap
-  migration-complete <name>     Move migration spec to complete/ with NNN- prefix
-
-Pending subcommands (the trajectory files at the repository root):
-  add-item <title> --from <doc>#<part>|<gap-id> --status <text> [--skill S] [--next-action T] [--next|--nth N|--after N|--last]
-  start <N> [--context T|--context-file F]
-  finish <N> [--body T|--body-file F] [--discharged T|--discharged-file F] (--resolve|--no-resolve)
-  revert                Undo the most recent trajectory change (one level)
-  replay                Redo what revert undid
-
-Phase subcommands:
-  spec                  Validate spec files exist
-  requirements          Validate requirements.md format
-  design                Validate design files and coverage
-  implementation        Validate code files and traceability
-  gaps                  Validate gaps section
-
+	var b strings.Builder
+	fmt.Fprintf(&b, "minispec %s - structural operations on mini-spec design files\n\n", Version)
+	b.WriteString("Usage: minispec [flags] <command> [args]\n\n")
+	for i, g := range helpGroups {
+		if i > 0 {
+			b.WriteByte('\n')
+		}
+		formatGroup(&b, g)
+	}
+	b.WriteString(`
 Init flags:
   --track-none                 No version control
   --track-private-trajectory   Git; trajectory files ignored
@@ -200,7 +134,10 @@ Flags:
   --src-dir PATH       Override source directory
   --quiet              Minimal output
   --json               Output as JSON
-  --version            Display version and exit`)
+  --timing             One stderr line per stage on validate and phase
+  --version            Display version and exit
+`)
+	fmt.Print(b.String())
 }
 
 func (c *CLI) runCheckVersion() int {
@@ -292,564 +229,493 @@ func (c *CLI) output(data any) {
 	}
 }
 
+// CRC: crc-CLI.md | R675
 func (c *CLI) runQuery(args []string) int {
-	if len(args) < 1 {
-		fmt.Fprintln(os.Stderr, "Usage: minispec query <subcommand>")
-		return 1
+	return c.dispatch(&queryVerbs, args)
+}
+
+// CRC: crc-CLI.md | R89, R115, R116
+func (c *CLI) queryProject(p *project.Project, args []string) int {
+	repoRoot, repoErr := project.RepoRoot()
+	info := map[string]string{
+		"root":   p.RootPath,
+		"design": p.DesignDir,
+		"src":    p.SrcDir,
+		"specs":  p.SpecsDir(),
 	}
-
-	// CRC: crc-CLI.md | R191, R198
-	// The one subcommand that must answer before a design root is resolved. Item IDs are
-	// repository-scoped and live outside any design root, so demanding a project here
-	// made the command fail in exactly the layout it exists for — this repository, whose
-	// design roots are tool/ and example/ while the queue sits above both. Found by
-	// running it, not by review.
-	if len(args) > 1 && args[0] == "next-id" && args[1] == "item" {
-		return c.emitNextID(query.NextItemID())
+	if repoErr == nil {
+		info["repo_root"] = repoRoot
 	}
-	// CRC: crc-CLI.md | Seq: seq-carve-status.md#1 | R213
-	// Carves are repository-scoped too, and this repository's two design roots sit below
-	// the queue and the carves alike.
-	if args[0] == "carves" {
-		return c.queryCarves(args[1:])
+	if c.JSON {
+		c.output(info)
+	} else {
+		// The same-directory case is stated rather than printed twice unlabeled:
+		// the two roots coincide in most projects, which is exactly why the
+		// distinction stayed invisible for so long. R116
+		switch {
+		case repoErr != nil:
+			fmt.Printf("repo root:   (not found: %v)\n", repoErr)
+		case repoRoot == p.RootPath:
+			fmt.Printf("repo root:   %s (same as design root)\n", repoRoot)
+		default:
+			fmt.Printf("repo root:   %s\n", repoRoot)
+		}
+		fmt.Printf("design root: %s\n", p.RootPath)
+		fmt.Printf("design:      %s\n", p.DesignDir)
+		fmt.Printf("src:         %s\n", p.SrcDir)
+		fmt.Printf("specs:       %s\n", p.SpecsDir())
 	}
-	if args[0] == "links" {
-		return c.queryLinks(args[1:])
-	}
-	if args[0] == "refs" {
-		return c.queryRefs(args[1:])
-	}
-	if args[0] == "seq-refs" {
-		return c.querySeqRefs(args[1:])
-	}
-
-	p, err := c.getProject()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-		return 1
-	}
-
-	q := query.New(p)
-	subcmd := args[0]
-
-	switch subcmd {
-	// CRC: crc-CLI.md | R89, R115, R116
-	case "project":
-		repoRoot, repoErr := project.RepoRoot()
-		info := map[string]string{
-			"root":   p.RootPath,
-			"design": p.DesignDir,
-			"src":    p.SrcDir,
-			"specs":  p.SpecsDir(),
-		}
-		if repoErr == nil {
-			info["repo_root"] = repoRoot
-		}
-		if c.JSON {
-			c.output(info)
-		} else {
-			// The same-directory case is stated rather than printed twice unlabeled:
-			// the two roots coincide in most projects, which is exactly why the
-			// distinction stayed invisible for so long. R116
-			switch {
-			case repoErr != nil:
-				fmt.Printf("repo root:   (not found: %v)\n", repoErr)
-			case repoRoot == p.RootPath:
-				fmt.Printf("repo root:   %s (same as design root)\n", repoRoot)
-			default:
-				fmt.Printf("repo root:   %s\n", repoRoot)
-			}
-			fmt.Printf("design root: %s\n", p.RootPath)
-			fmt.Printf("design:      %s\n", p.DesignDir)
-			fmt.Printf("src:         %s\n", p.SrcDir)
-			fmt.Printf("specs:       %s\n", p.SpecsDir())
-		}
-
-	// CRC: crc-CLI.md | R129
-	case "config":
-		settings := p.EffectiveSettings()
-		if c.JSON {
-			c.output(settings)
-		} else {
-			width := 0
-			for _, s := range settings {
-				width = max(width, len(s.Name))
-			}
-			for _, s := range settings {
-				fmt.Printf("%-*s  %-26s  %s\n", width, s.Name, s.Value, s.Origin)
-			}
-		}
-
-	case "requirements":
-		reqs, err := q.Requirements()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if c.JSON {
-			c.output(reqs)
-		} else {
-			for _, r := range reqs {
-				inferred := ""
-				if r.Inferred {
-					inferred = " (inferred)"
-				}
-				fmt.Printf("%s: %s%s\n", r.ID, r.Text, inferred)
-			}
-		}
-
-	case "coverage":
-		// CRC: crc-CLI.md | R538, R539
-		ids, err := query.CoverageIDs(args[1:])
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		cov, err := q.Coverage()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		entries := query.SelectCoverage(cov.Coverage, ids)
-		if c.JSON {
-			c.output(entries)
-		} else {
-			for _, e := range entries {
-				switch {
-				case e.Unknown:
-					fmt.Printf("%s: no such requirement\n", e.ID)
-				case len(e.Files) == 0:
-					fmt.Printf("%s: (none)\n", e.ID)
-				default:
-					fmt.Printf("%s: %s\n", e.ID, strings.Join(e.Files, ", "))
-				}
-			}
-		}
-
-	case "uncovered":
-		uncovered, err := q.Uncovered()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if c.JSON {
-			c.output(uncovered)
-		} else {
-			for _, id := range uncovered {
-				fmt.Println(id)
-			}
-		}
-
-	case "orphan-designs":
-		orphans, err := q.OrphanDesigns()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if c.JSON {
-			c.output(orphans)
-		} else {
-			for _, path := range orphans {
-				fmt.Println(path)
-			}
-		}
-
-	case "artifacts":
-		artifacts, err := q.Artifacts()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if c.JSON {
-			c.output(artifacts)
-		} else {
-			// CRC: crc-CLI.md | R648 — an entry with no code files shows its own mark
-			box := func(checked bool) string {
-				if checked {
-					return "x"
-				}
-				return " "
-			}
-			for _, art := range artifacts {
-				fmt.Println(art.DesignFile)
-				if len(art.CodeFiles) == 0 {
-					fmt.Printf("  [%s] (no code files)\n", box(art.Checked))
-				}
-				for _, cf := range art.CodeFiles {
-					fmt.Printf("  [%s] %s\n", box(cf.Checked), cf.Path)
-				}
-			}
-		}
-
-	case "gaps":
-		// CRC: crc-CLI.md | Seq: seq-query.md | R317, R321, R322, R323
-		return c.queryGaps(q, args[1:])
-
-	case "migrations":
-		migs, err := q.Migrations()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if c.JSON {
-			c.output(migs)
-		} else {
-			for _, m := range migs {
-				fmt.Println(m)
-			}
-		}
-
-	case "alarms":
-		return c.queryAlarms(p, args[1:])
-
-	case "fingerprint":
-		// CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#5 | R600
-		return c.queryFingerprint(p, args[1:])
-
-	case "decls":
-		// CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#6 | R674
-		return c.queryDecls(p, args[1:])
-
-	case "unindexed-specs":
-		specs, err := q.UnindexedSpecs()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if c.JSON {
-			c.output(specs)
-		} else {
-			for _, s := range specs {
-				fmt.Println(s)
-			}
-		}
-
-	// CRC: crc-CLI.md | R189, R196
-	case "next-id":
-		// The class is required rather than defaulted: it selects the root as well as
-		// the count, so guessing it would answer a question nobody asked. R189
-		if len(args) < 2 {
-			fmt.Fprintln(os.Stderr, "Usage: minispec query next-id <item|gap|req>")
-			return 1
-		}
-		return c.emitNextID(q.NextID(args[1]))
-
-	case "traceability":
-		if len(args) < 2 {
-			fmt.Fprintln(os.Stderr, "Usage: minispec query traceability <file> or --all")
-			return 1
-		}
-		if args[1] == "--all" {
-			h, err := q.TraceabilityAll()
-			if err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-				return 1
-			}
-			if c.JSON {
-				c.output(h)
-			} else {
-				for _, fh := range h.Files {
-					crc, seq, ui := traceFields(fh)
-					if len(crc) > 0 {
-						fmt.Printf("%s: CRC=%s", fh.Path, strings.Join(crc, ","))
-						if len(seq) > 0 {
-							fmt.Printf(" Seq=%s", strings.Join(seq, ","))
-						}
-						if len(ui) > 0 {
-							fmt.Printf(" UI=%s", strings.Join(ui, ","))
-						}
-						fmt.Println()
-					} else {
-						fmt.Printf("%s: (missing)\n", fh.Path)
-					}
-				}
-				for _, u := range h.Unread {
-					fmt.Printf("%s: (not read: %s)\n", u.Where(), u.Reason)
-				}
-			}
-		} else {
-			fh, unread, err := q.Traceability(args[1])
-			if err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-				return 1
-			}
-			if c.JSON {
-				c.output(map[string]any{"file": fh, "unread": unread})
-			} else {
-				crc, seq, ui := traceFields(fh)
-				if len(crc) > 0 {
-					fmt.Printf("CRC: %s\n", strings.Join(crc, ", "))
-				}
-				if len(seq) > 0 {
-					fmt.Printf("Seq: %s\n", strings.Join(seq, ", "))
-				}
-				if len(ui) > 0 {
-					fmt.Printf("UI: %s\n", strings.Join(ui, ", "))
-				}
-				if unread != nil {
-					fmt.Printf("(not read: %s)\n", unread.Reason)
-				} else if len(crc) == 0 && len(seq) == 0 && len(ui) == 0 {
-					fmt.Println("(no traceability comments found)")
-				}
-			}
-		}
-
-	case "implementation":
-		return c.queryImplementation(q, args[1:])
-
-	case "comment-patterns":
-		forms, err := q.CommentForms()
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if c.JSON {
-			c.output(forms)
-		} else {
-			printCommentForms(forms)
-		}
-
-	default:
-		fmt.Fprintf(os.Stderr, "Unknown query subcommand: %s\n", subcmd)
-		return 1
-	}
-
 	return 0
 }
 
-func (c *CLI) runUpdate(args []string) int {
-	if len(args) < 1 {
-		fmt.Fprintln(os.Stderr, "Usage: minispec update <subcommand>")
-		return 1
+// CRC: crc-CLI.md | R129
+func (c *CLI) queryConfig(p *project.Project, args []string) int {
+	settings := p.EffectiveSettings()
+	if c.JSON {
+		c.output(settings)
+	} else {
+		width := 0
+		for _, s := range settings {
+			width = max(width, len(s.Name))
+		}
+		for _, s := range settings {
+			fmt.Printf("%-*s  %-26s  %s\n", width, s.Name, s.Value, s.Origin)
+		}
 	}
+	return 0
+}
 
-	// CRC: crc-CLI.md | Seq: seq-links.md#3.1 | R489
-	// Carves are repository-scoped, so the move repair answers before any design root is
-	// resolved, like `query carves` and `query links`.
-	if args[0] == "repair-links" {
-		return c.runRepairLinks(args[1:])
-	}
-	if args[0] == "finished-carve" {
-		return c.runFinishedCarve(args[1:])
-	}
-	if args[0] == "renumber" {
-		return c.runRenumber(args[1:])
-	}
-
-	p, err := c.getProject()
+func (c *CLI) queryRequirements(p *project.Project, args []string) int {
+	reqs, err := query.New(p).Requirements()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return 1
 	}
-
-	u := update.New(p)
-	subcmd := args[0]
-
-	switch subcmd {
-	case "check":
-		if len(args) < 3 {
-			fmt.Fprintln(os.Stderr, "Usage: minispec update check <file> <item>")
-			return 1
-		}
-		changed, err := u.Check(args[1], args[2])
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if !c.Quiet { // R586 — report the file system, not the intent
-			if changed {
-				fmt.Printf("Checked %s in %s\n", args[2], args[1])
-			} else {
-				fmt.Printf("%s in %s was already checked; nothing written\n", args[2], args[1])
+	if c.JSON {
+		c.output(reqs)
+	} else {
+		for _, r := range reqs {
+			inferred := ""
+			if r.Inferred {
+				inferred = " (inferred)"
 			}
+			fmt.Printf("%s: %s%s\n", r.ID, r.Text, inferred)
 		}
+	}
+	return 0
+}
 
-	case "uncheck":
-		if len(args) < 3 {
-			fmt.Fprintln(os.Stderr, "Usage: minispec update uncheck <file> <item>")
-			return 1
-		}
-		changed, err := u.Uncheck(args[1], args[2])
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if !c.Quiet { // R586 — report the file system, not the intent
-			if changed {
-				fmt.Printf("Unchecked %s in %s\n", args[2], args[1])
-			} else {
-				fmt.Printf("%s in %s was already unchecked; nothing written\n", args[2], args[1])
-			}
-		}
-
-	case "add-ref":
-		if len(args) < 3 {
-			fmt.Fprintln(os.Stderr, "Usage: minispec update add-ref <crc-file> <Rn>")
-			return 1
-		}
-		if err := u.AddRef(args[1], args[2]); err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if !c.Quiet {
-			fmt.Printf("Added %s to %s\n", args[2], args[1])
-		}
-
-	case "remove-ref":
-		if len(args) < 3 {
-			fmt.Fprintln(os.Stderr, "Usage: minispec update remove-ref <crc-file> <Rn>")
-			return 1
-		}
-		if err := u.RemoveRef(args[1], args[2]); err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if !c.Quiet {
-			fmt.Printf("Removed %s from %s\n", args[2], args[1])
-		}
-
-	case "add-gap":
-		if len(args) < 3 {
-			fmt.Fprintln(os.Stderr, "Usage: minispec update add-gap <type> <description>")
-			return 1
-		}
-		gapType := strings.ToUpper(args[1])
-		if !parser.IsGapType(gapType) {
-			fmt.Fprintf(os.Stderr, "Gap type must be one of: %s\n", strings.Join(parser.GapTypes, ", "))
-			return 1
-		}
-		desc := strings.Join(args[2:], " ")
-		if refuseDelimiters(prose{"description", desc}) { // R572
-			return 1
-		}
-		id, err := u.AddGap(gapType, desc)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if !c.Quiet {
-			fmt.Printf("Added %s: %s\n", id, desc)
-		}
-
-	case "resolve-gap":
-		if len(args) < 2 {
-			fmt.Fprintln(os.Stderr, "Usage: minispec update resolve-gap <id>")
-			return 1
-		}
-		if err := u.ResolveGap(args[1]); err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if !c.Quiet {
-			fmt.Printf("Resolved %s\n", args[1])
-		}
-
-	case "approve-gap":
-		if len(args) < 2 {
-			fmt.Fprintln(os.Stderr, "Usage: minispec update approve-gap <id>")
-			return 1
-		}
-		newID, err := u.ApproveGap(args[1])
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		if !c.Quiet {
-			fmt.Printf("Approved %s -> %s\n", args[1], newID)
-		}
-
-	case "retire":
-		if len(args) < 4 {
-			fmt.Fprintln(os.Stderr, "Usage: minispec update retire <Rold> <Rnew|-> <reason>")
-			return 1
-		}
-		reason := strings.Join(args[3:], " ")
-		// CRC: crc-Update.md, crc-CLI.md | Seq: seq-update.md | R80, R103, R331
-		if refuseDelimiters(prose{"reason", reason}) { // R572
-			return 1
-		}
-		tn, sources, err := u.Retire(args[1], args[2], reason)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		// R331 — a minted value is a report, not a return value: a sentence on stdout like
-		// every other update verb, --json for a caller that reads it back.
-		if c.JSON {
-			c.output(map[string]any{"retired": args[1], "retired_by": tn, "replacement": args[2], "sources": sources})
-		} else if !c.Quiet {
-			clause := "no replacement"
-			if args[2] != "-" && args[2] != "" {
-				clause = "see " + args[2]
-			}
-			fmt.Printf("Retired %s as %s (%s)\n", args[1], tn, clause)
-		}
-		if !c.Quiet {
-			fmt.Fprint(os.Stderr, retireReminder(args[1], sources))
-		}
-
-	case "add-req":
-		// CRC: crc-CLI.md | Seq: seq-update.md | R324
-		return c.runAddReq(u, args[1:])
-
-	case "pulled":
-		// CRC: crc-CLI.md | Seq: seq-update.md | R314
-		return c.runPulled(u, args[1:])
-
-	case "inject":
-		// CRC: crc-CLI.md | Seq: seq-update.md | R315
-		return c.runInject(u, p, args[1:])
-
-	case "adopt-fingerprints":
-		// CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#4.7 | R597, R599
-		docs, err := u.AdoptFingerprints(args[1:], project.NewGit(p.RootPath))
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		fmt.Print(formatAdopted(docs))
-
-	case "number-alarms":
-		// CRC: crc-CLI.md | Seq: seq-update.md | R313
-		docs, err := u.NumberAlarms(args[1:])
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		for _, d := range docs {
-			if len(d.Assigned) == 0 {
-				fmt.Printf("%s: nothing to number\n", filepath.Base(d.Path))
-				continue
-			}
-			nums := make([]string, len(d.Assigned))
-			for i, n := range d.Assigned {
-				nums[i] = strconv.Itoa(n)
-			}
-			fmt.Printf("%s: assigned %s\n", filepath.Base(d.Path), strings.Join(nums, ", "))
-		}
-
-	case "migration-complete":
-		if len(args) < 2 {
-			fmt.Fprintln(os.Stderr, "Usage: minispec update migration-complete <name>")
-			return 1
-		}
-		newPath, err := u.MigrationComplete(args[1])
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-			return 1
-		}
-		// R331
-		if c.JSON {
-			c.output(map[string]any{"migration": args[1], "path": newPath})
-		} else if !c.Quiet {
-			fmt.Printf("Completed migration %s: %s\n", args[1], newPath)
-		}
-
-	default:
-		fmt.Fprintf(os.Stderr, "Unknown update subcommand: %s\n", subcmd)
+func (c *CLI) queryCoverage(p *project.Project, args []string) int {
+	// CRC: crc-CLI.md | R538, R539
+	ids, err := query.CoverageIDs(args[1:])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return 1
 	}
+	cov, err := query.New(p).Coverage()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	entries := query.SelectCoverage(cov.Coverage, ids)
+	if c.JSON {
+		c.output(entries)
+	} else {
+		for _, e := range entries {
+			switch {
+			case e.Unknown:
+				fmt.Printf("%s: no such requirement\n", e.ID)
+			case len(e.Files) == 0:
+				fmt.Printf("%s: (none)\n", e.ID)
+			default:
+				fmt.Printf("%s: %s\n", e.ID, strings.Join(e.Files, ", "))
+			}
+		}
+	}
+	return 0
+}
 
+func (c *CLI) queryUncovered(p *project.Project, args []string) int {
+	uncovered, err := query.New(p).Uncovered()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if c.JSON {
+		c.output(uncovered)
+	} else {
+		for _, id := range uncovered {
+			fmt.Println(id)
+		}
+	}
+	return 0
+}
+
+func (c *CLI) queryOrphanDesigns(p *project.Project, args []string) int {
+	orphans, err := query.New(p).OrphanDesigns()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if c.JSON {
+		c.output(orphans)
+	} else {
+		for _, path := range orphans {
+			fmt.Println(path)
+		}
+	}
+	return 0
+}
+
+func (c *CLI) queryArtifacts(p *project.Project, args []string) int {
+	artifacts, err := query.New(p).Artifacts()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if c.JSON {
+		c.output(artifacts)
+	} else {
+		// CRC: crc-CLI.md | R648 — an entry with no code files shows its own mark
+		box := func(checked bool) string {
+			if checked {
+				return "x"
+			}
+			return " "
+		}
+		for _, art := range artifacts {
+			fmt.Println(art.DesignFile)
+			if len(art.CodeFiles) == 0 {
+				fmt.Printf("  [%s] (no code files)\n", box(art.Checked))
+			}
+			for _, cf := range art.CodeFiles {
+				fmt.Printf("  [%s] %s\n", box(cf.Checked), cf.Path)
+			}
+		}
+	}
+	return 0
+}
+
+func (c *CLI) queryMigrations(p *project.Project, args []string) int {
+	migs, err := query.New(p).Migrations()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if c.JSON {
+		c.output(migs)
+	} else {
+		for _, m := range migs {
+			fmt.Println(m)
+		}
+	}
+	return 0
+}
+
+func (c *CLI) queryUnindexedSpecs(p *project.Project, args []string) int {
+	specs, err := query.New(p).UnindexedSpecs()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if c.JSON {
+		c.output(specs)
+	} else {
+		for _, s := range specs {
+			fmt.Println(s)
+		}
+	}
+	return 0
+}
+
+func (c *CLI) queryTraceability(p *project.Project, args []string) int {
+	if len(args) < 2 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec query traceability <file> or --all")
+		return 1
+	}
+	q := query.New(p)
+	if args[1] == "--all" {
+		h, err := q.TraceabilityAll()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			return 1
+		}
+		if c.JSON {
+			c.output(h)
+		} else {
+			for _, fh := range h.Files {
+				crc, seq, ui := traceFields(fh)
+				if len(crc) > 0 {
+					fmt.Printf("%s: CRC=%s", fh.Path, strings.Join(crc, ","))
+					if len(seq) > 0 {
+						fmt.Printf(" Seq=%s", strings.Join(seq, ","))
+					}
+					if len(ui) > 0 {
+						fmt.Printf(" UI=%s", strings.Join(ui, ","))
+					}
+					fmt.Println()
+				} else {
+					fmt.Printf("%s: (missing)\n", fh.Path)
+				}
+			}
+			for _, u := range h.Unread {
+				fmt.Printf("%s: (not read: %s)\n", u.Where(), u.Reason)
+			}
+		}
+	} else {
+		fh, unread, err := q.Traceability(args[1])
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			return 1
+		}
+		if c.JSON {
+			c.output(map[string]any{"file": fh, "unread": unread})
+		} else {
+			crc, seq, ui := traceFields(fh)
+			if len(crc) > 0 {
+				fmt.Printf("CRC: %s\n", strings.Join(crc, ", "))
+			}
+			if len(seq) > 0 {
+				fmt.Printf("Seq: %s\n", strings.Join(seq, ", "))
+			}
+			if len(ui) > 0 {
+				fmt.Printf("UI: %s\n", strings.Join(ui, ", "))
+			}
+			if unread != nil {
+				fmt.Printf("(not read: %s)\n", unread.Reason)
+			} else if len(crc) == 0 && len(seq) == 0 && len(ui) == 0 {
+				fmt.Println("(no traceability comments found)")
+			}
+		}
+	}
+	return 0
+}
+
+func (c *CLI) queryCommentPatterns(p *project.Project, args []string) int {
+	forms, err := query.New(p).CommentForms()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if c.JSON {
+		c.output(forms)
+	} else {
+		printCommentForms(forms)
+	}
+	return 0
+}
+
+// CRC: crc-CLI.md | R675
+func (c *CLI) runUpdate(args []string) int {
+	return c.dispatch(&updateVerbs, args)
+}
+
+func (c *CLI) updateCheck(p *project.Project, args []string) int {
+	if len(args) < 3 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec update check <file> <item>")
+		return 1
+	}
+	changed, err := update.New(p).Check(args[1], args[2])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if !c.Quiet { // R586 — report the file system, not the intent
+		if changed {
+			fmt.Printf("Checked %s in %s\n", args[2], args[1])
+		} else {
+			fmt.Printf("%s in %s was already checked; nothing written\n", args[2], args[1])
+		}
+	}
+	return 0
+}
+
+func (c *CLI) updateUncheck(p *project.Project, args []string) int {
+	if len(args) < 3 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec update uncheck <file> <item>")
+		return 1
+	}
+	changed, err := update.New(p).Uncheck(args[1], args[2])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if !c.Quiet { // R586 — report the file system, not the intent
+		if changed {
+			fmt.Printf("Unchecked %s in %s\n", args[2], args[1])
+		} else {
+			fmt.Printf("%s in %s was already unchecked; nothing written\n", args[2], args[1])
+		}
+	}
+	return 0
+}
+
+func (c *CLI) updateAddRef(p *project.Project, args []string) int {
+	if len(args) < 3 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec update add-ref <crc-file> <Rn>")
+		return 1
+	}
+	if err := update.New(p).AddRef(args[1], args[2]); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if !c.Quiet {
+		fmt.Printf("Added %s to %s\n", args[2], args[1])
+	}
+	return 0
+}
+
+func (c *CLI) updateRemoveRef(p *project.Project, args []string) int {
+	if len(args) < 3 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec update remove-ref <crc-file> <Rn>")
+		return 1
+	}
+	if err := update.New(p).RemoveRef(args[1], args[2]); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if !c.Quiet {
+		fmt.Printf("Removed %s from %s\n", args[2], args[1])
+	}
+	return 0
+}
+
+func (c *CLI) updateAddGap(p *project.Project, args []string) int {
+	if len(args) < 3 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec update add-gap <type> <description>")
+		return 1
+	}
+	gapType := strings.ToUpper(args[1])
+	if !parser.IsGapType(gapType) {
+		fmt.Fprintf(os.Stderr, "Gap type must be one of: %s\n", strings.Join(parser.GapTypes, ", "))
+		return 1
+	}
+	desc := strings.Join(args[2:], " ")
+	if refuseDelimiters(prose{"description", desc}) { // R572
+		return 1
+	}
+	id, err := update.New(p).AddGap(gapType, desc)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if !c.Quiet {
+		fmt.Printf("Added %s: %s\n", id, desc)
+	}
+	return 0
+}
+
+func (c *CLI) updateResolveGap(p *project.Project, args []string) int {
+	if len(args) < 2 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec update resolve-gap <id>")
+		return 1
+	}
+	if err := update.New(p).ResolveGap(args[1]); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if !c.Quiet {
+		fmt.Printf("Resolved %s\n", args[1])
+	}
+	return 0
+}
+
+func (c *CLI) updateApproveGap(p *project.Project, args []string) int {
+	if len(args) < 2 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec update approve-gap <id>")
+		return 1
+	}
+	newID, err := update.New(p).ApproveGap(args[1])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	if !c.Quiet {
+		fmt.Printf("Approved %s -> %s\n", args[1], newID)
+	}
+	return 0
+}
+
+func (c *CLI) updateRetire(p *project.Project, args []string) int {
+	if len(args) < 4 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec update retire <Rold> <Rnew|-> <reason>")
+		return 1
+	}
+	reason := strings.Join(args[3:], " ")
+	// CRC: crc-Update.md, crc-CLI.md | Seq: seq-update.md | R80, R103, R331
+	if refuseDelimiters(prose{"reason", reason}) { // R572
+		return 1
+	}
+	tn, sources, err := update.New(p).Retire(args[1], args[2], reason)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	// R331 — a minted value is a report, not a return value: a sentence on stdout like
+	// every other update verb, --json for a caller that reads it back.
+	if c.JSON {
+		c.output(map[string]any{"retired": args[1], "retired_by": tn, "replacement": args[2], "sources": sources})
+	} else if !c.Quiet {
+		clause := "no replacement"
+		if args[2] != "-" && args[2] != "" {
+			clause = "see " + args[2]
+		}
+		fmt.Printf("Retired %s as %s (%s)\n", args[1], tn, clause)
+	}
+	if !c.Quiet {
+		fmt.Fprint(os.Stderr, retireReminder(args[1], sources))
+	}
+	return 0
+}
+
+func (c *CLI) updateAdoptFingerprints(p *project.Project, args []string) int {
+	// CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#4.7 | R597, R599
+	docs, err := update.New(p).AdoptFingerprints(args[1:], project.NewGit(p.RootPath))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	fmt.Print(formatAdopted(docs))
+	return 0
+}
+
+func (c *CLI) updateNumberAlarms(p *project.Project, args []string) int {
+	// CRC: crc-CLI.md | Seq: seq-update.md | R313
+	docs, err := update.New(p).NumberAlarms(args[1:])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	for _, d := range docs {
+		if len(d.Assigned) == 0 {
+			fmt.Printf("%s: nothing to number\n", filepath.Base(d.Path))
+			continue
+		}
+		nums := make([]string, len(d.Assigned))
+		for i, n := range d.Assigned {
+			nums[i] = strconv.Itoa(n)
+		}
+		fmt.Printf("%s: assigned %s\n", filepath.Base(d.Path), strings.Join(nums, ", "))
+	}
+	return 0
+}
+
+func (c *CLI) updateMigrationComplete(p *project.Project, args []string) int {
+	if len(args) < 2 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec update migration-complete <name>")
+		return 1
+	}
+	newPath, err := update.New(p).MigrationComplete(args[1])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return 1
+	}
+	// R331
+	if c.JSON {
+		c.output(map[string]any{"migration": args[1], "path": newPath})
+	} else if !c.Quiet {
+		fmt.Printf("Completed migration %s: %s\n", args[1], newPath)
+	}
 	return 0
 }
 
@@ -936,53 +802,9 @@ func (c *CLI) runValidateTrajectory() int {
 	return 0
 }
 
+// CRC: crc-CLI.md | R675
 func (c *CLI) runPhase(args []string) int {
-	if len(args) < 1 {
-		fmt.Fprintln(os.Stderr, "Usage: minispec phase <spec|requirements|design|implementation|gaps>")
-		return 1
-	}
-
-	p, err := c.getProject()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-		return 1
-	}
-
-	ph := phase.New(p)
-	if c.Timing { // R580
-		ph.Timing = os.Stderr
-	}
-	phaseName := args[0]
-
-	var result *phase.Result
-
-	switch phaseName {
-	case "spec":
-		result = ph.RunSpec()
-	case "requirements":
-		result = ph.RunRequirements()
-	case "design":
-		result = ph.RunDesign()
-	case "implementation":
-		result = ph.RunImplementation()
-	case "gaps":
-		result = ph.RunGaps()
-	default:
-		fmt.Fprintf(os.Stderr, "Unknown phase: %s\n", phaseName)
-		fmt.Fprintln(os.Stderr, "Valid phases: spec, requirements, design, implementation, gaps")
-		return 1
-	}
-
-	if c.JSON {
-		c.output(result)
-	} else {
-		fmt.Print(result.FormatText())
-	}
-
-	if !result.Passed {
-		return 1
-	}
-	return 0
+	return c.dispatch(&phaseVerbs, args)
 }
 
 // CRC: crc-Query.md | Seq: seq-alarm-freshness.md#2.4 | R185, R186, R187

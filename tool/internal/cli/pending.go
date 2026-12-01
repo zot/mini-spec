@@ -22,58 +22,9 @@ import (
 // runPending dispatches the trajectory verbs. It resolves the **repository root** and never a
 // design root: the trajectory layer sits above every design root, the same reason `query
 // carves` takes that path.
+// CRC: crc-CLI.md | R675
 func (c *CLI) runPending(args []string) int {
-	const usage = "Usage: minispec pending <add-item|start|finish|commit-message|revert|replay|changes>"
-	if len(args) < 1 {
-		fmt.Fprintln(os.Stderr, usage)
-		return 1
-	}
-	repoRoot, err := project.RepoRoot()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-		return 1
-	}
-	slot := backup.New(repoRoot)
-
-	// The three link verbs report what they wrote rather than what the slot did, so they
-	// return before the state-transition crank handle below. R282
-	var op func() error
-	switch args[0] {
-	case "add-item":
-		return c.runAddItem(repoRoot, args[1:])
-	case "start":
-		return c.runStart(repoRoot, args[1:])
-	case "finish":
-		return c.runFinish(repoRoot, args[1:])
-	case "move":
-		return c.runMove(repoRoot, args[1:])
-	case "changes":
-		// CRC: crc-CLI.md | Seq: seq-backup.md#4 | R335, R336
-		return c.runChanges(repoRoot)
-	case "commit-message":
-		// CRC: crc-CLI.md | Seq: seq-queue-item.md#4.6 | R484
-		// Read-only: it writes a message, not a trajectory file, so it never enters the slot.
-		return c.runCommitMessage(repoRoot, args[1:])
-	case "revert":
-		op = slot.Revert
-	case "replay":
-		op = slot.Replay
-	default:
-		fmt.Fprintf(os.Stderr, "Unknown pending subcommand: %s\n", args[0])
-		fmt.Fprintln(os.Stderr, usage)
-		return 1
-	}
-
-	before, _, _ := slot.State()
-	if err := op(); err != nil {
-		// A refusal is the message, not a stack trace: drift names the files and where
-		// their backups are, an illegal operation names the state and what it accepts.
-		fmt.Fprintf(os.Stderr, "%v\n", err)
-		return 1
-	}
-	after, _, _ := slot.State()
-	c.crankPending(args[0], before, after, slot)
-	return 0
+	return c.dispatch(&pendingVerbs, args)
 }
 
 // CRC: crc-CLI.md | Seq: seq-queue-item.md#1 | R241, R253, R254, R256, R261, R282

@@ -14,6 +14,20 @@ Reduce AI token usage by handling mechanical operations on design files:
 
 The tool does NOT interpret intent—it only works with the formal structure.
 
+## Commands and help
+
+**Each command group is one table, and the dispatch and `--help` both read it** (Bill,
+2026-12-01; gaps `O7`, `O68`). The top-level commands and the `query`, `update`, `pending` and
+`phase` subcommands are each a table of verbs — name, arguments, one-line summary, and the code
+that runs it — so a verb the tool accepts is a verb the help lists, and the reverse. The help was a
+hand-kept copy until then: measured 2026-12-01, it omitted 15 of the 45 subcommands the tool
+dispatched, `update pulled` and `pending commit-message` among them, and nothing reported it.
+
+**The help lists each group alphabetically, except `phase`**, whose subcommands run in workflow
+order — spec, requirements, design, implementation, gaps — and are listed that way (Bill,
+2026-12-01). A subcommand the group does not have is refused with the group's verbs named, so the
+refusal says what would have worked.
+
 ## File Formats It Understands
 
 ### requirements.md
