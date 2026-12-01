@@ -506,6 +506,10 @@ func (c *CLI) runQuery(args []string) int {
 		// CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#5 | R600
 		return c.queryFingerprint(p, args[1:])
 
+	case "decls":
+		// CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#6 | R674
+		return c.queryDecls(p, args[1:])
+
 	case "unindexed-specs":
 		specs, err := q.UnindexedSpecs()
 		if err != nil {
@@ -1129,6 +1133,33 @@ func (c *CLI) queryFingerprint(p *project.Project, hashes []string) int {
 	}
 	fmt.Print(query.FormatFingerprints(results))
 	return 0
+}
+
+// CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#6.1, seq-alarm-freshness.md#6.5 | R674
+// queryDecls lists each file's working-tree declarations as a site there can name them. A file
+// that cannot be read is reported in its place and the rest still listed; the exit is then 1.
+func (c *CLI) queryDecls(p *project.Project, files []string) int {
+	if len(files) == 0 {
+		fmt.Fprintln(os.Stderr, "Usage: minispec query decls <file>...")
+		return 1
+	}
+	g := project.NewGit(p.RootPath)
+	code := 0
+	results := make([]query.DeclsResult, len(files))
+	for i, f := range files {
+		lang, ds, err := g.DiskDeclarations(f)
+		results[i] = query.DeclsResult{File: f, Pass: lang, Decls: ds}
+		if err != nil {
+			results[i].Error = err.Error()
+			code = 1
+		}
+	}
+	if c.JSON {
+		c.output(results)
+	} else {
+		fmt.Print(query.FormatDecls(results))
+	}
+	return code
 }
 
 // CRC: crc-CLI.md | Seq: seq-alarm-freshness.md#4.7 | R599

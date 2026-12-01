@@ -1136,7 +1136,10 @@ its subject is rewritten and nothing in a green suite will say so.
   in its inline `<script>` blocks. The symbol is a declaration's name as written —
   Lua's `M.f` whole, a class method by its bare name — and only Go takes `Type.Method`,
   matched on the receiver. A site in any other file reads `unreadable` and names its
-  extension; it is not a rotted anchor, but nothing will ever tell you its proof expired.
+  extension; it is not a rotted anchor, but nothing will ever tell you its proof expired. **To see what
+  a file's sites can name, run `minispec query decls <file>`**: every declaration the census
+  finds there, in line order, each under the name a site writes and flagged when more than one
+  answers to it — a name missing from the list is one no site can anchor on.
 - **`**Pulled:**`** — the date it was actually run and what happened. **Write it with
   `minispec update pulled <doc>#<n> --body-file <f>`**, which also writes the record's
   **fingerprint**: an `@alarm-hash:` line hashing the code at every `**Inject:**` site, as the
@@ -1473,6 +1476,7 @@ The `minispec` CLI tool (at `~/.claude/bin/minispec`) performs structural operat
 ~/.claude/bin/minispec query alarms          # Every recorded fire alarm with its state
 ~/.claude/bin/minispec query alarms --unverified   # Only the ones that carry a decision; the count still covers all
 ~/.claude/bin/minispec query alarms --unverified --brief  # One spawn prompt per alarm, for a delegated re-pull
+~/.claude/bin/minispec query decls <file>...   # What an **Inject:** site in each file can name
 ~/.claude/bin/minispec query carves          # Open, landed and stateless parts per carve, from the status block only
 ~/.claude/bin/minispec query carves --open   # …and the open parts and stateless lines themselves
 ~/.claude/bin/minispec query implementation R5-R8   # Where each Rn is implemented, file:line and comment

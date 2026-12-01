@@ -426,6 +426,21 @@ func (g *Git) DiskRange(file, symbol string) (start, end int, err error) {
 	return start, end, nil
 }
 
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#6.1, seq-alarm-freshness.md#6.2, seq-alarm-freshness.md#6.3 | R674
+// DiskDeclarations is the working-tree copy's declarations in line order, as a site in the file
+// can name them, and the name of the pass that read them.
+func (g *Git) DiskDeclarations(file string) (lang string, ds []Declaration, err error) {
+	p, err := declPassFor(file)
+	if err != nil {
+		return "", nil, err
+	}
+	src, err := os.ReadFile(g.abs(file))
+	if err != nil {
+		return p.lang, nil, err
+	}
+	return p.lang, indexDecls(p, string(src)).declarations(), nil
+}
+
 // Seq: seq-alarm-freshness.md#1.5.1, seq-alarm-freshness.md#1.5.2, seq-alarm-freshness.md#1.5.3 | R307, R308
 // siteRange is the site's line range in HEAD's copy of the file, or the failure that
 // stands in for it.

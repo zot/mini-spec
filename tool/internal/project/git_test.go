@@ -1027,3 +1027,50 @@ func TestCensusCacheAnswersUnchangedSitesWithoutGit(t *testing.T) {
 		t.Errorf("the changed site's line was not replaced:\n%s", src)
 	}
 }
+
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#6 | R674
+// A file's declarations are listed in line order under the names a site writes, each counted the
+// way a site naming it is: two `Run` methods on two types are `A.Run` and `B.Run`, one each, and a
+// name two script blocks declare counts two on both lines.
+func TestDiskDeclarations(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("s.go", "package s\n\n"+ // 1-2
+		"type A struct{}\n"+ // 3
+		"type B struct{}\n\n"+ // 4-5
+		"func (b *B) Run() {\n}\n\n"+ // 6-8
+		"func (a A) Run() {\n}\n\n"+ // 9-11
+		"func helper() {}\n") // 12
+	write("p.html", "<script>\nconst views = 1\n</script>\n<script>\nconst views = 2\n</script>\n")
+	write("notes.md", "# notes\n")
+	g := NewGit(dir)
+
+	lang, ds, err := g.DiskDeclarations("s.go")
+	if err != nil || lang != "Go" {
+		t.Fatalf("s.go: lang %q, err %v; want Go, nil", lang, err)
+	}
+	want := []Declaration{
+		{"A", 3, 3, 1}, {"B", 4, 4, 1}, {"B.Run", 6, 7, 1}, {"A.Run", 9, 10, 1}, {"helper", 12, 12, 1},
+	}
+	if !slices.Equal(ds, want) {
+		t.Errorf("s.go declarations:\n got %v\nwant %v", ds, want)
+	}
+
+	lang, ds, err = g.DiskDeclarations("p.html")
+	want = []Declaration{{"views", 2, 2, 2}, {"views", 5, 5, 2}}
+	if err != nil || lang != "HTML inline-script" || !slices.Equal(ds, want) {
+		t.Errorf("p.html: lang %q, err %v, declarations %v; want HTML inline-script, nil, %v", lang, err, ds, want)
+	}
+
+	if _, _, err := g.DiskDeclarations("notes.md"); !errors.Is(err, ErrUnreadableSite) {
+		t.Errorf("notes.md: err %v; want ErrUnreadableSite", err)
+	}
+	if _, _, err := g.DiskDeclarations("gone.go"); err == nil {
+		t.Error("gone.go: no error for a file that does not exist")
+	}
+}

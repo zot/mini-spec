@@ -46,5 +46,17 @@
 **Alarm:** 4
 **Fire alarm:** print nothing beneath an entry with no code files, as before. Red: `seq-a.md` stands alone and its unchecked mark is invisible.
 **Inject:** internal/cli/cli.go:CLI.runQuery
-@alarm-hash: 0289b57069ded18d
-**Pulled:** 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed runQuery (query traceability prints UI): with nothing printed beneath an entry with no code files, seq-a.md stood alone; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #137: with nothing printed beneath an entry with no code files, seq-a.md stood alone and its unchecked mark was invisible; restore byte-clean
+@alarm-hash: df973752afc0a0cd
+**Pulled:** 2026-12-01 — rang, by hand at `#147`, re-pulled because `#147` gave `runQuery` the `decls` dispatch: with nothing printed beneath an entry with no code files, `seq-a.md` stood alone; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand at #140, re-pulled because #140 changed runQuery (query traceability prints UI): with nothing printed beneath an entry with no code files, seq-a.md stood alone; restore byte-clean *Earlier —* 2026-11-30 — rang, by hand after simplification at #137: with nothing printed beneath an entry with no code files, seq-a.md stood alone and its unchecked mark was invisible; restore byte-clean
+
+## Test: `query decls` reports every file it is given
+**Purpose:** R674 — a list of files is not cut short by its first bad one, and a bad one still fails the run
+**Input:** `query decls design/design.md subject.go` in a project tree
+**Expected:** exit 1; `design/design.md` with its error, then `subject.go (Go)` with `Guard` 3–5
+**Refs:** crc-CLI.md — R674
+**Code:** internal/cli/cli_decls_test.go
+**Alarm:** 5
+**Fire alarm:** return at the first file that fails. Red: `subject.go` is never listed, though the exit is still 1.
+**Inject:** internal/cli/cli.go:CLI.queryDecls
+@alarm-hash: 95fd77a34f028c69
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#147`: with a return at the first failing file, `subject.go` was never listed and the exit stayed 1; restore byte-clean

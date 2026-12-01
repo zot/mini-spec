@@ -4,6 +4,7 @@ package project
 import (
 	"fmt"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/zot/minispec/internal/minispecsdom"
@@ -250,6 +251,39 @@ func (ix declIndex) lookup(symbol string) (start, end, count int) {
 		}
 	}
 	return start, end, count
+}
+
+// Declaration is one declaration as an `**Inject:**` site names it: `Type.Method` for a method,
+// its 1-based line range, and how many declarations a site naming it would find.
+type Declaration struct {
+	Name  string `json:"name"`
+	Start int    `json:"start"`
+	End   int    `json:"end"`
+	Count int    `json:"count"`
+}
+
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#6.4 | R674
+// declarations is the index in line order under the names a site writes. Each is counted by the
+// lookup a site naming it gets, so a count above one is the census's refusal, not a guess at it.
+func (ix declIndex) declarations() []Declaration {
+	var ds []Declaration
+	for name, dcs := range ix {
+		for _, dc := range dcs {
+			site := name
+			if dc.recv != "" {
+				site = dc.recv + "." + name
+			}
+			_, _, n := ix.lookup(site)
+			ds = append(ds, Declaration{Name: site, Start: dc.start, End: dc.end, Count: n})
+		}
+	}
+	sort.Slice(ds, func(i, j int) bool {
+		if ds[i].Start != ds[j].Start {
+			return ds[i].Start < ds[j].Start
+		}
+		return ds[i].Name < ds[j].Name
+	})
+	return ds
 }
 
 // R304

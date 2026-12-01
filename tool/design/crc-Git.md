@@ -1,5 +1,5 @@
 # Git
-**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594-598, R600, R601, R628, R629, R638, R670-673
+**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594-598, R600, R601, R628, R629, R638, R670-674
 
 Answers questions about the version-controlled working tree by invoking the `git`
 command line. Every question it answers is a **computed property** — there is
@@ -59,6 +59,11 @@ repository: a fake `Git` states the world the check is being run against.
 - lookup(symbol): a site's 1-based line range and how many declarations answered to the
   name; a name recorded whole — Lua's `M.f` — matches first, then `Type.Method` filters on the
   receiver type, and a bare name takes every declaration of it (R304, R307, R670)
+- declarations(): the index in line order under the names a site writes — `Type.Method` for a
+  method — each counted by `lookup` of that name, so a count is the one a site naming it gets (R674)
+- DiskDeclarations(file): the working-tree copy's declarations and the name of the pass that read
+  them, the file resolved as a site's is; a file no pass reads is `UnreadableSiteError`, one that
+  cannot be read its read error (R674)
 - siteExtent(pass, src, symbol): `indexDecls(pass, src).lookup(symbol)` — the uncached form, for
   the working-tree copy, which the tool may write during a run (R576)
 - UnresolvedSiteError: a site no declaration answers, naming the language's pass and the file;

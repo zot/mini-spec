@@ -1,6 +1,6 @@
 # Sequence: Fire alarm freshness — assessing a recorded proof
 
-**Requirements:** R178-185, R187, R199, R200, R202-204, R303, R305, R307-309, R576, R583, R594, R670-673
+**Requirements:** R178-185, R187, R199, R200, R202-204, R303, R305, R307-309, R576, R583, R594, R670-674
 
 Three diagrams: assessing one alarm, the two surfaces that consume the assessment, and
 minting the brief a delegated re-pull is spawned with.
@@ -163,4 +163,15 @@ after a later change to its code: order alone would call that change older than 
 5.4. Per record: HEAD's hash equal — unchanged; else walk the commits that touched its files, hashing its sites at each, to the newest match; the newer commits whose hash differs from the one below are what changed it
 5.5. No commit matches: the working tree hashing to it — not committed; otherwise no commit matches
 5.6. Report one answer per hash, in the order given; --json one object per hash
+```
+
+## 6. Listing a file's declarations
+
+```
+6. query decls <file>...   // R674
+6.1. Per file, in the order given: the declaration pass for its extension (1.12); none reads it — report it unreadable, go on
+6.2. Read the working-tree copy, resolved against the project root as a site's file is
+6.3. Index its declarations once (1.5.1), a page's block by block
+6.4. Each declaration under the name a site writes — Type.Method when it has a receiver — counted by the lookup a site gets (1.5.2)
+6.5. Report in line order, a count beside a name more than one answers to; exit 1 if any file failed; --json one object per file
 ```

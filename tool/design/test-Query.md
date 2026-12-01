@@ -212,3 +212,15 @@
 **Inject:** internal/query/seqrefs.go:seqCitationRe
 @alarm-hash: 804b2a5792c1093c
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #141: with the citation grammar reading seq- files only, the markdown token ui-a.md#1.2 was not found; restore byte-clean
+
+## Test: a declarations listing says where a site would be refused
+**Purpose:** R674 — a name more than one declaration answers to is the one a site cannot use, so the listing must say so on that line
+**Input:** a page with `views` counted twice and `show` once, a Go file with no declarations, and a markdown file with an error
+**Expected:** each file under a heading naming its pass; ranges aligned; the count note on `views` alone; `no declarations` and the error each beneath their file
+**Refs:** crc-Query.md — R674
+**Code:** internal/query/decls_test.go
+**Alarm:** 18
+**Fire alarm:** drop the count note. Red: the `views` line ends at its name, and a reader cannot tell that a site naming it is refused.
+**Inject:** internal/query/decls.go:FormatDecls
+@alarm-hash: 6bcc8e3b540fa8fb
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#147`: with the count note dropped, the `views` line ended at its name; restore byte-clean

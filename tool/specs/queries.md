@@ -372,6 +372,21 @@ process streaming each needed copy, and each copy's declarations indexed once pe
 many records or commits share it. A site that resolves to nothing at a commit hashes to no match
 there, and the walk continues past it. Under `--json`, one object per hash.
 
+## minispec query decls `<file>...`
+
+**Lists what an `**Inject:**` site in a file can name.** Each file is named the way a site names it
+— relative to the project root, or absolute — and read from the working tree with the declaration
+pass the alarm census uses for its extension, so the list is what the census would find there, `.html`
+inline scripts included. Without it, the only way to learn that a name is missing was to anchor a site
+on it and read `unresolvable`, or to write a probe against the reader (Bill, 2026-12-01; gap `O69`).
+
+Each file is a heading naming the pass, then one line per declaration in line order: its line range
+and the name as a site writes it — `Type.Method` for a method — with how many declarations answer to
+that name when it is more than one, since a site naming it is refused as ambiguous. A file the pass
+reads and finds nothing in says so. A file no pass reads, or that cannot be read, is reported under
+its heading and the rest are still listed; the exit status is then 1. Under `--json`, one object per
+file: its path, the pass, the declarations with name, start, end and count, and any error.
+
 ## minispec query next-id `<item|gap|req>`
 
 The next free identifier for a class of permanent, never-reused number. Read-only and

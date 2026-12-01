@@ -1,5 +1,5 @@
 # Query
-**Requirements:** R10-17, R79, R102, R185-187, R189, R191-193, R198-204, R317-322, R326, R502-507, R518, R519, R531, R538, R539, R549, R600, R602, R627-629, R636, R648, R649, R663
+**Requirements:** R10-17, R79, R102, R185-187, R189, R191-193, R198-204, R317-322, R326, R502-507, R518, R519, R531, R538, R539, R549, R600, R602, R627-629, R636, R648, R649, R663, R674
 
 Read-only operations that query parsed design data.
 
@@ -16,6 +16,9 @@ Read-only operations that query parsed design data.
 - SeqCitations(repoRoot) / SeqCitationsIn(file, text): every citation in the population SeqRefs reads, each with its file, line, byte offset and text — the comments' interiors of the code files, each owned document whole — for a verb that must rewrite them where they stand (R636)
 - FingerprintReport(found, history): each hash's answer — unknown, unchanged, changed since (the
   match and the newer commits, short hash, day, subject), not committed, no commit matches (R600)
+- FormatDecls(results): each file a heading naming its pass, then a line per declaration —
+  line range, site name, the count when more than one answers to it — or that it has none, or
+  its error (R674)
 - Unfingerprinted(alarms): the census nudge's count — pulled, anchored, no fingerprint; no git (R602)
 - Requirements(): list all requirements with text and source
 - Alarms(): list every recorded fire alarm with its freshness state and close with the

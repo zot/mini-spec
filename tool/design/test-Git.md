@@ -427,3 +427,15 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Inject:** internal/project/extent.go:indexDecls
 @alarm-hash: d3577a46b66d8a70
 **Pulled:** 2026-12-01 — rang, by hand after simplification at `#146`: returning after the first block's index, `views` answered count 1 and `again`, `broken` and `after` count 0; restore byte-clean
+
+## Test: a file's declarations are listed as a site names them
+**Purpose:** R674 — what a site in a file can name was learned only by anchoring on a guess and reading `unresolvable`, or by writing a probe against the reader
+**Input:** a Go file declaring types `A` and `B`, a `Run` method on each, and `helper`; a page whose two script blocks each declare `views`; a markdown file; a file that does not exist
+**Expected:** `A` 3, `B` 4, `B.Run` 6–7, `A.Run` 9–10, `helper` 12 in line order, each counted once; the page's two `views` lines each counted twice, under the HTML inline-script pass; the markdown file `ErrUnreadableSite`; the missing file an error
+**Refs:** crc-Git.md — R674
+**Code:** internal/project/git_test.go
+**Alarm:** 28
+**Fire alarm:** list each declaration under its bare name, dropping the receiver. Red: both methods read `Run`, each counted twice, and `A.Run`/`B.Run` never appear — the list would name a site the census refuses.
+**Inject:** internal/project/extent.go:declIndex.declarations
+@alarm-hash: 27eb3fe9898bffc4
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#147`: with the receiver dropped, both methods read `Run` counted 2 and `A.Run`/`B.Run` never appeared; restore byte-clean

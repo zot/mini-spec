@@ -1,5 +1,5 @@
 # CLI
-**Requirements:** R1, R2, R35, R36, R49, R50, R54, R55, R60, R62, R79-83, R89, R103, R115-117, R152-160, R169, R174-176, R189, R196, R198, R199, R204, R207, R208, R212, R213, R215-218, R241, R244, R247, R253-256, R261, R262, R264, R265, R268, R277, R280-283, R285, R299, R301, R313-315, R317, R323, R324, R329, R331, R332, R334-336, R455, R458, R461, R463, R467-469, R475-478, R484, R488, R489, R495, R496, R502-505, R507, R531, R538, R539, R545, R546, R572, R575, R580, R581, R587, R591, R597, R599, R600, R602, R603, R627, R629, R635, R640, R648
+**Requirements:** R1, R2, R35, R36, R49, R50, R54, R55, R60, R62, R79-83, R89, R103, R115-117, R152-160, R169, R174-176, R189, R196, R198, R199, R204, R207, R208, R212, R213, R215-218, R241, R244, R247, R253-256, R261, R262, R264, R265, R268, R277, R280-283, R285, R299, R301, R313-315, R317, R323, R324, R329, R331, R332, R334-336, R455, R458, R461, R463, R467-469, R475-478, R484, R488, R489, R495, R496, R502-505, R507, R531, R538, R539, R545, R546, R572, R575, R580, R581, R587, R591, R597, R599, R600, R602, R603, R627, R629, R635, R640, R648, R674
 
 Command-line interface handling.
 
@@ -16,6 +16,8 @@ Command-line interface handling.
 - `update adopt-fingerprints [file...]` and `query fingerprint <hash>...` (`--json`) wired to Update
   and Query; the census prints the nudge line beneath its count while old records remain (R597,
   R599, R600, R602)
+- `query decls <file>...` (`--json`): each file's working-tree declarations through
+  `Git.DiskDeclarations`, every file reported whatever another's failure, exit 1 if any failed (R674)
 - `pending move <N>`: exactly one of add-item's placements, read by `placeFrom`; reports the position it took (R591)
 - `pending commit-message --note-file`: read with `--amend` only, refused without it, and passed to `Compose` (R587)
 - `--timing`: lifted out of the arguments wherever it sits (`liftFlag`) before the global flags are parsed, since a global flag after the subcommand is dropped silently; hands stderr to `validate` and `phase` as their stage writer (R580, R581)
