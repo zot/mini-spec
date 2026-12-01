@@ -256,6 +256,8 @@ names. What is judged here rather than there: a site with no file or symbol is d
 | `stale` | has `**Pulled:**`, but a site has changed since — the proof is void |
 | `unrecorded` | has `**Inject:**` and no `**Pulled:**` — a prescription, not a record; its sites still resolve, and one that does not reads `unresolvable` |
 | `unanchored` | has no `**Inject:**` — describes its site in prose only, so nothing can check it |
+| `unresolvable` | a site names no declaration in its file, or more than one — the anchor has rotted; the line says what was tried |
+| `unreadable` | a site is in a file no declaration pass reads, and the line names its extension — the tool cannot look, which is not a rotted anchor |
 
 `unrecorded` is **not** a claim that the injection was never run. It is a claim that
 the repository does not say it was, which is the only thing readable from the
@@ -285,7 +287,7 @@ A census is *asked*, not emitted, and nearly all of it is the answer *nothing to
 here*. Measured 2026-08-20 in this repository: **188 lines / 11,309 bytes**, roughly
 3,000 tokens, of which **13 lines / 842 bytes** are every entry that is not `verified`.
 `--unverified` selects the states that carry a decision — `stale`, `unrecorded`,
-`unanchored`, `unresolvable`, `unchecked` — and leaves the bare form as the full census
+`unanchored`, `unresolvable`, `unreadable`, `unchecked` — and leaves the bare form as the full census
 for the runs that want it. The command already builds the list and already labels each
 entry, so this is a filter over data in hand rather than new analysis. `query gaps` has
 taken `--open` and `--closed` for exactly this reason since it landed.

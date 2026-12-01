@@ -227,7 +227,21 @@ that has since been rewritten is void, and nothing about a green suite says so.
   the receiver group between keyword and name is what it is matched on. **A symbol
   declared more than once in its file is reported unresolvable with the count and the
   repair**, never resolved to the first: the anchor has been watching an arbitrary one
-  since it was written. Only Go sources have an extent today (gap `O21`).
+  since it was written.
+- **A site is read by the declaration pass for its file's language, chosen by its
+  extension** — Go (`.go`), Lua (`.lua`), Python (`.py`), Shell (`.sh`, `.bash`), and
+  TypeScript and JavaScript (`.ts`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`) — each one
+  simple-dom's. Only Go's pass records receivers; a name another pass records with a dot or
+  colon in it, as Lua's `M.f` and `M:m`, is matched whole before it is read as
+  `Type.Method`. **A site in any other file reads `unreadable` and names its extension**,
+  rather than `unresolvable`: the tool had no way to look, which is not the anchor rotting.
+  Like `unchecked` it is listed by the census and never fails `validate`.
+- **An unresolvable site says what the tool tried** — which language's declaration pass
+  found no declaration by that name in which file, or which `git log -L` failed — and never
+  blames git for a query it did not run. Until 2026-12-01 every site outside Go read *git
+  cannot resolve*, and ark's four TypeScript sites read that way although
+  `git log -L :name:file` resolves each one. That query is not used as a fallback: git bounds a
+  function at the line before the next one and can land on a use (gaps `O10`, `O11`).
 
 **Only stale alarms are reported here, and that is deliberate.** An alarm with
 `**Inject:**` but no `**Pulled:**` is a *prescription* — an injection someone wrote

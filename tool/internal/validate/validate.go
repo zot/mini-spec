@@ -975,8 +975,8 @@ func (v *Validate) checkAlarmFreshness(result *ValidationResult) {
 				a.Alarm.Doc, a.Alarm.Test, a.Alarm.Pulled.Format("2006-01-02"), a.Site, a.Changed))
 		case alarm.Unresolvable:
 			result.VoidedAlarms = append(result.VoidedAlarms, fmt.Sprintf(
-				"%s: %s — git cannot resolve %s, so the anchor no longer points at anything",
-				a.Alarm.Doc, a.Alarm.Test, a.Site))
+				"%s: %s — %s: %s, so the anchor no longer points at anything",
+				a.Alarm.Doc, a.Alarm.Test, a.Site, a.Reason))
 		}
 	}
 }

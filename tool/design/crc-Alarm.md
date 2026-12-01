@@ -1,5 +1,5 @@
 # Alarm
-**Requirements:** R179-183, R185-187, R200-203, R309, R310, R312, R583, R594, R596
+**Requirements:** R179-183, R185-187, R200-203, R309, R310, R312, R583, R594, R596, R671, R672
 
 Assesses recorded fault injections. Given the alarms a test design carries and a Git
 that can answer "has this function changed", it says which proofs are still good.
@@ -12,7 +12,10 @@ expiry a computed property instead of something a person has to remember.
 ## Knows
 - Alarm: one recorded injection — its document, its test, the `file:symbol` sites it
   edits, the date it was pulled if any, and the prose describing it
-- State: `verified`, `stale`, `unrecorded`, `unanchored`, `unresolvable`, `unchecked`
+- State: `verified`, `stale`, `unrecorded`, `unanchored`, `unresolvable`, `unreadable`, `unchecked`
+- Assessment.Reason: for `unresolvable` and `unreadable`, what the tool tried, from Git's error — the
+  declaration pass and file that found nothing, the `git log -L` that failed, or the extension no
+  pass reads — which both surfaces print instead of a message of their own (R671, R672)
 
 ## Does
 - Assess(alarms, git): resolve each alarm to a State, and nothing else. Pure over its

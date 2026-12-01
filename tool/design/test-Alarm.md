@@ -27,8 +27,8 @@ reporting the site changed `2026-08-05`
 first version — and confirm the same-day case goes red while the later one stays green.
 The two differ only in the boundary, which is the whole property
 **Inject:** internal/alarm/alarm.go:assessOne
-@alarm-hash: 7c994a1522d779f1
-**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with the comparison made inclusive, `same-day = "stale", want verified — an inclusive boundary fires on every fresh alarm`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `same-day = "stale", want verified — an inclusive boundary fires on every fresh alarm`; restore byte-clean. First pulled 2026-08-13, same signature
+@alarm-hash: 92612bedd982dffe
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `assessOne`: with the comparison made inclusive, `same-day = "stale", want verified — an inclusive boundary fires on every fresh alarm`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with the comparison made inclusive, `same-day = "stale", want verified — an inclusive boundary fires on every fresh alarm`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `same-day = "stale", want verified — an inclusive boundary fires on every fresh alarm`; restore byte-clean. First pulled 2026-08-13, same signature
 **Refs:** crc-Alarm.md — R181
 
 ## Test: a site git cannot resolve is reported, not skipped
@@ -40,8 +40,8 @@ there would be the tool declining to report its own mechanism failing
 **Fire alarm:** treat the lookup error as "unchanged" and confirm the alarm reports
 `verified` instead — the exact silent-pass this field exists to prevent
 **Inject:** internal/alarm/alarm.go:assessOne
-@alarm-hash: 7c994a1522d779f1
-**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with an unresolvable site skipped, `unresolvable: state = "verified", want "unresolvable"`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): the puller's injection dropped the generic-error record and rang the masking test instead, so the case was re-run by hand with the `ErrUnresolvedSite` arm made a `continue`: `state = "verified", want unresolvable`; restore byte-clean both times. First pulled 2026-08-13
+@alarm-hash: 92612bedd982dffe
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `assessOne`: with a lookup error skipped as unchanged, `unresolvable: state = "verified", want "unresolvable"`, and five other tests red; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with an unresolvable site skipped, `unresolvable: state = "verified", want "unresolvable"`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): the puller's injection dropped the generic-error record and rang the masking test instead, so the case was re-run by hand with the `ErrUnresolvedSite` arm made a `continue`: `state = "verified", want unresolvable`; restore byte-clean both times. First pulled 2026-08-13
 **Refs:** crc-Alarm.md — R182
 
 ## Test: a prescription's rotted anchor is unresolvable
@@ -51,8 +51,8 @@ there would be the tool declining to report its own mechanism failing
 **Alarm:** 3
 **Fire alarm:** restore the short-circuit — return `unrecorded` before resolving any site — and confirm the rotted case goes red
 **Inject:** internal/alarm/alarm.go:assessOne
-@alarm-hash: 7c994a1522d779f1
-**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with the prescription short-circuit restored, `state = "unrecorded" … want unresolvable at a.go:Foo`; restore byte-clean *Earlier —* 2026-09-06 — rang: `state = "unrecorded" site = ""; want unresolvable at a.go:Foo`; restore byte-clean by copy, and again the same day after the simplification pass rewrote the check as a switch, same signature
+@alarm-hash: 92612bedd982dffe
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `assessOne`: with `unrecorded` returned before any site is resolved, `state = "unrecorded" site = ""; want unresolvable at a.go:Foo`, and the two new reason tests red; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with the prescription short-circuit restored, `state = "unrecorded" … want unresolvable at a.go:Foo`; restore byte-clean *Earlier —* 2026-09-06 — rang: `state = "unrecorded" site = ""; want unresolvable at a.go:Foo`; restore byte-clean by copy, and again the same day after the simplification pass rewrote the check as a switch, same signature
 **Refs:** crc-Alarm.md, crc-Git.md — R309
 **Code:** internal/alarm/alarm_test.go
 
@@ -64,8 +64,8 @@ clean result
 **Alarm:** 4
 **Fire alarm:** return `verified` when git is absent and confirm this goes red
 **Inject:** internal/alarm/alarm.go:assessOne
-@alarm-hash: 7c994a1522d779f1
-**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with no git returning verified, `unchecked: state = "verified", want "unchecked"`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `with no git = "verified", want unchecked`; restore byte-clean. First pulled 2026-08-13
+@alarm-hash: 92612bedd982dffe
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `assessOne`: with `verified` returned when git is absent, `with no git = "verified", want unchecked`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with no git returning verified, `unchecked: state = "verified", want "unchecked"`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `with no git = "verified", want unchecked`; restore byte-clean. First pulled 2026-08-13
 **Refs:** crc-Alarm.md — R184, R187
 
 ## Test: the census counts every alarm exactly once
@@ -101,8 +101,8 @@ stale; and the same first site alone
 **Fire alarm:** return `Unchecked` on the first erroring site — the pre-fix
 short-circuit — and confirm the pair reports `unchecked` instead of `stale`
 **Inject:** internal/alarm/alarm.go:assessOne
-@alarm-hash: 7c994a1522d779f1
-**Pulled:** 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with the first erroring site returned at once, `state = "unchecked", want stale — an unanswerable first site hid a definite finding`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `state = "unchecked", want stale — an unanswerable first site hid a definite finding`; restore byte-clean. First pulled 2026-08-13
+@alarm-hash: 92612bedd982dffe
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `assessOne`: with `Unchecked` returned on the first erroring site, `state = "unchecked", want stale — an unanswerable first site hid a definite finding`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#114` rewrote `assessOne`: with the first erroring site returned at once, `state = "unchecked", want stale — an unanswerable first site hid a definite finding`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `assessOne` gained the ambiguous-site case (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand); pulled again by hand the same day after the simplification pass restructured `assessOne` for `#37`, same signature): `state = "unchecked", want stale — an unanswerable first site hid a definite finding`; restore byte-clean. First pulled 2026-08-13
 **Refs:** crc-Alarm.md — R179
 
 ## Test: `--unverified` narrows the list and leaves the census whole
@@ -118,8 +118,8 @@ closing line still total the whole input
 the total drops to the number of unverified alarms while the listing stays byte-identical —
 the failure is invisible in the list, which is the point
 **Inject:** internal/cli/cli.go:queryAlarms
-@alarm-hash: 31b5ab1eab5796de
-**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `queryAlarms`: with `selected` passed to `alarmCensusLine`, `the census under --unverified does not cover the whole population`; restore byte-clean *Earlier —* 2026-09-07 — rang again after the listing gained the `<doc>#<n>` name for `#74`: `the census under --unverified does not cover the whole population`; restore byte-clean by copy. Previously 2026-09-04 — rang (pulled by a delegated `alarm-puller`, evidence read by hand, restore byte-clean): `TestUnverifiedNarrowsTheListNotTheCensus` reported `1 alarms: 1 unrecorded` over a population of 2 — the listing byte-identical, the total wrong. The puller had to move the census computation below the selection for the injection to compile, and said so
+@alarm-hash: 2102507ae4ae9a9c
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `queryAlarms`: with the selection passed to `alarmCensusLine`, `the census under --unverified does not cover the whole population`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#122` changed `queryAlarms`: with `selected` passed to `alarmCensusLine`, `the census under --unverified does not cover the whole population`; restore byte-clean *Earlier —* 2026-09-07 — rang again after the listing gained the `<doc>#<n>` name for `#74`: `the census under --unverified does not cover the whole population`; restore byte-clean by copy. Previously 2026-09-04 — rang (pulled by a delegated `alarm-puller`, evidence read by hand, restore byte-clean): `TestUnverifiedNarrowsTheListNotTheCensus` reported `1 alarms: 1 unrecorded` over a population of 2 — the listing byte-identical, the total wrong. The puller had to move the census computation below the selection for the injection to compile, and said so
 **Refs:** crc-Query.md — R199
 
 ## Test: the selection is applied before the output form is chosen
@@ -135,8 +135,8 @@ alarms
 case goes red while the text case stays green — one green branch beside one red is the
 signature of this defect
 **Inject:** internal/cli/cli.go:queryAlarms
-@alarm-hash: 31b5ab1eab5796de
-**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `queryAlarms`: with the JSON path emitting every assessment, `--json rendered 2 assessments; want 1 — the selection was dropped on the JSON path`; restore byte-clean *Earlier —* 2026-09-07 — rang again after the listing changed for `#74`, injected as the JSON path emitting every assessment: `--json rendered 2 assessments; want 1 — the selection was dropped on the JSON path`, the text case green; restore byte-clean by copy. Previously 2026-09-04 — rang (pulled by a delegated `alarm-puller`, evidence read by hand, restore byte-clean): `TestAlarmsJSONHonoursSelection` rendered 2 assessments where 1 was selected, and `TestBriefRidesOnTheAssessmentUnderJSON` likewise; the text branch stayed green — one green beside one red, as predicted. The puller left the brief branch unfiltered along with the JSON one and noted the choice
+@alarm-hash: 2102507ae4ae9a9c
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `queryAlarms`: with the JSON branch rendering every assessment, `--json rendered 2 assessments; want 1 — the selection was dropped on the JSON path`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#122` changed `queryAlarms`: with the JSON path emitting every assessment, `--json rendered 2 assessments; want 1 — the selection was dropped on the JSON path`; restore byte-clean *Earlier —* 2026-09-07 — rang again after the listing changed for `#74`, injected as the JSON path emitting every assessment: `--json rendered 2 assessments; want 1 — the selection was dropped on the JSON path`, the text case green; restore byte-clean by copy. Previously 2026-09-04 — rang (pulled by a delegated `alarm-puller`, evidence read by hand, restore byte-clean): `TestAlarmsJSONHonoursSelection` rendered 2 assessments where 1 was selected, and `TestBriefRidesOnTheAssessmentUnderJSON` likewise; the text branch stayed green — one green beside one red, as predicted. The puller left the brief branch unfiltered along with the JSON one and noted the choice
 **Refs:** crc-CLI.md, crc-Query.md — R204
 
 ## Test: the census prints what the reader could not read
@@ -217,8 +217,8 @@ contain a runnable test command
 **Alarm:** 13
 **Fire alarm:** drop the fingerprint branch from `assessOne`, so every record is dated by day again. Red: `same-day change under a mismatched fingerprint = verified`, the blind spot this closes.
 **Inject:** internal/alarm/alarm.go:assessOne
-@alarm-hash: 7c994a1522d779f1
-**Pulled:** 2026-10-30 — rang, by hand after `#114` added the not-committed-yet case to `assessOne` — a same-day edit its first fingerprint caught as stale, which is the case this alarm guards: with the fingerprint branch disabled, `same-day change under a mismatched fingerprint = verified`, and the matching and uncommitted records misread too; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#114`: with the fingerprint branch disabled, `same-day change under a mismatched fingerprint = verified (changed ""), want stale on 2026-10-30`, and the matching record read stale; restore byte-clean
+@alarm-hash: 92612bedd982dffe
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `assessOne`: with the fingerprint branch disabled, `same-day change under a mismatched fingerprint = verified (changed ""), want stale on 2026-10-30`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#114` added the not-committed-yet case to `assessOne` — a same-day edit its first fingerprint caught as stale, which is the case this alarm guards: with the fingerprint branch disabled, `same-day change under a mismatched fingerprint = verified`, and the matching and uncommitted records misread too; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#114`: with the fingerprint branch disabled, `same-day change under a mismatched fingerprint = verified (changed ""), want stale on 2026-10-30`, and the matching record read stale; restore byte-clean
 
 ## Test: Assess saves the census cache once
 **Purpose:** R596
@@ -231,3 +231,27 @@ contain a runnable test command
 **Inject:** internal/alarm/alarm.go:Assess
 @alarm-hash: b0609c2af354592c
 **Pulled:** 2026-10-30 — rang, by hand after simplification at `#121`: with the save dropped from `Assess`, `Assess saved the census cache 0 times, want 1`; restore byte-clean
+
+## Test: an unreadable site is its own state, and validate does not report it
+**Purpose:** R671 — the tool could not look, which is neither a rotted anchor nor a clean result
+**Input:** one alarm whose site `a.html:views` Git answers with an `UnreadableSiteError` for `.html`, assessed pulled and unpulled
+**Expected:** `unreadable`, site `a.html:views`, reason `no declaration pass reads .html files`, both times; `Voided` returns nothing
+**Refs:** crc-Alarm.md — R671
+**Code:** internal/alarm/alarm_test.go
+**Alarm:** 15
+**Fire alarm:** read `ErrUnreadableSite` as unresolvable in `siteFailure`. Red: the state is `unresolvable` and `Voided` reports it.
+**Inject:** internal/alarm/alarm.go:siteFailure
+@alarm-hash: 93f099a8e1d74ad5
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#145`: with `ErrUnreadableSite` read as unresolvable, the state was `unresolvable` and `Voided` reported it, pulled and unpulled; restore byte-clean
+
+## Test: an unresolvable site carries what was tried
+**Purpose:** R672 — both surfaces print the reason Git gave rather than a message of their own
+**Input:** one alarm whose site `a.ts:gone` Git answers with an `UnresolvedSiteError` naming the TypeScript pass, pulled and unpulled
+**Expected:** `unresolvable`, site `a.ts:gone`, that reason, both times
+**Refs:** crc-Alarm.md — R672
+**Code:** internal/alarm/alarm_test.go
+**Alarm:** 16
+**Fire alarm:** drop the reason in `siteFailure`. Red: the reason is empty.
+**Inject:** internal/alarm/alarm.go:siteFailure
+@alarm-hash: 93f099a8e1d74ad5
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#145`: with the reason dropped, `got "unresolvable" "a.ts:gone" ""`, pulled and unpulled; restore byte-clean

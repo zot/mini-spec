@@ -16,6 +16,8 @@ type stubGit struct {
 	changed    map[string]time.Time
 	unresolved map[string]bool
 	nohistory  map[string]bool
+	// errs answers a site with exactly this error, for the reasons Git's errors carry.
+	errs map[string]error
 	// hash is what HeadHash answers; empty answers that the sites cannot be fingerprinted.
 	hash string
 	// disk is what DiskHash answers, the working tree's fingerprint; empty cannot be hashed.
@@ -30,6 +32,9 @@ func (s *stubGit) LastChanged(file, sym string) (time.Time, error) {
 		return time.Time{}, project.ErrNoGit
 	}
 	site := file + ":" + sym
+	if err, ok := s.errs[site]; ok {
+		return time.Time{}, err
+	}
 	if s.unresolved[site] {
 		return time.Time{}, project.ErrUnresolvedSite
 	}
@@ -145,6 +150,37 @@ func TestUnresolvableIsReportedNotSilentlyPassed(t *testing.T) {
 	}
 	if got.Site != "a.go:Foo" {
 		t.Errorf("site = %q, want it named", got.Site)
+	}
+}
+
+// R671 — a site no declaration pass reads is unreadable, pulled or not, carries the extension
+// in its reason, and is not reported by validate: the tool could not look, which is not a
+// rotted anchor.
+func TestUnreadableIsNotUnresolvable(t *testing.T) {
+	html := []parser.AlarmSite{{File: "a.html", Symbol: "views"}}
+	git := &stubGit{repo: true, errs: map[string]error{"a.html:views": &project.UnreadableSiteError{Ext: ".html"}}}
+	for _, pulled := range []string{"2026-08-05", ""} {
+		got := Assess([]parser.Alarm{alarmWith(html, pulled)}, git)[0]
+		if got.State != Unreadable || got.Site != "a.html:views" || got.Reason != "no declaration pass reads .html files" {
+			t.Errorf("pulled %q: got %q %q %q; want unreadable a.html:views with the extension named", pulled, got.State, got.Site, got.Reason)
+		}
+		if v := Voided([]Assessment{got}); len(v) != 0 {
+			t.Errorf("pulled %q: validate reports %v; want nothing", pulled, v)
+		}
+	}
+}
+
+// R672 — an unresolvable site carries what was tried, as Git said it, so neither surface
+// writes a message of its own blaming git.
+func TestUnresolvableCarriesWhatWasTried(t *testing.T) {
+	why := "the TypeScript declaration pass finds no gone in a.ts"
+	ts := []parser.AlarmSite{{File: "a.ts", Symbol: "gone"}}
+	git := &stubGit{repo: true, errs: map[string]error{"a.ts:gone": &project.UnresolvedSiteError{Reason: why}}}
+	for _, pulled := range []string{"2026-08-05", ""} {
+		got := Assess([]parser.Alarm{alarmWith(ts, pulled)}, git)[0]
+		if got.State != Unresolvable || got.Site != "a.ts:gone" || got.Reason != why {
+			t.Errorf("pulled %q: got %q %q %q; want unresolvable a.ts:gone with the pass named", pulled, got.State, got.Site, got.Reason)
+		}
 	}
 }
 

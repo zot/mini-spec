@@ -75,7 +75,7 @@ func (g *Git) DiskHash(sites []Site) (string, error) {
 		}
 		src, err := os.ReadFile(g.abs(s.File))
 		if err != nil {
-			return "", ErrUnresolvedSite
+			return "", &UnresolvedSiteError{Reason: err.Error()}
 		}
 		texts[s] = lines(string(src), start, end)
 	}

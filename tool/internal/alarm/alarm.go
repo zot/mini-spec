@@ -31,9 +31,13 @@ const (
 	// check it. What a backfill cannot fix, because the person who pulled it knew the
 	// file and six weeks later nobody does. R185
 	Unanchored State = "unanchored"
-	// Unresolvable: git cannot find a named symbol — the anchor itself has rotted,
-	// which is the failure the field exists to prevent. R182
+	// Unresolvable: a named symbol is not found, or is found twice — the anchor itself has
+	// rotted, which is the failure the field exists to prevent. R182
 	Unresolvable State = "unresolvable"
+	// Unreadable: a site is in a file no declaration pass reads, so the tool could not look.
+	// Not Unresolvable, since nothing says the anchor rotted, and like Unchecked never
+	// reported by `validate`. R671
+	Unreadable State = "unreadable"
 	// Unchecked: there is no working tree, so the question could not be asked. Never
 	// collapsed into Verified: a check that could not look must not return a clean
 	// result. R184, R187
@@ -45,9 +49,12 @@ const (
 type Assessment struct {
 	Alarm parser.Alarm
 	State State
-	// Site names the injection site responsible for a Stale or Unresolvable verdict,
-	// so the report says which one rather than leaving the reader to find it.
+	// Site names the injection site responsible for a Stale, Unresolvable or Unreadable
+	// verdict, so the report says which one rather than leaving the reader to find it.
 	Site string
+	// Reason is what the tool tried, for Unresolvable and Unreadable: Git's error, printed by
+	// both surfaces in place of a message of their own. R672
+	Reason string
 	// Changed is the commit date that voided a Stale assessment.
 	Changed string
 }
@@ -103,11 +110,8 @@ func assessOne(a parser.Alarm, g project.GitFacts) Assessment {
 	if !a.HasPulled() {
 		if g.IsRepo() {
 			for _, site := range a.Sites {
-				switch err := g.SiteResolves(site.File, site.Symbol); {
-				case errors.Is(err, project.ErrUnresolvedSite):
-					return Assessment{Alarm: a, State: Unresolvable, Site: site.String()}
-				case errors.Is(err, project.ErrAmbiguousSite):
-					return Assessment{Alarm: a, State: Unresolvable, Site: site.String() + " (" + err.Error() + ")"}
+				if as, ok := siteFailure(a, site, g.SiteResolves(site.File, site.Symbol)); ok {
+					return as
 				}
 			}
 		}
@@ -147,15 +151,10 @@ func assessOne(a parser.Alarm, g project.GitFacts) Assessment {
 	var unchecked *Assessment
 	for _, site := range a.Sites {
 		when, err := g.LastChanged(site.File, site.Symbol)
+		if as, ok := siteFailure(a, site, err); ok {
+			return as
+		}
 		switch {
-		case errors.Is(err, project.ErrUnresolvedSite):
-			// step 1.6 — the anchor no longer points at anything.
-			return Assessment{Alarm: a, State: Unresolvable, Site: site.String()}
-		case errors.Is(err, project.ErrAmbiguousSite):
-			// step 1.6 — the anchor points at more than one thing, which is the same
-			// failure from the other side: nothing has been watched. The site carries
-			// the count and the repair. R307
-			return Assessment{Alarm: a, State: Unresolvable, Site: site.String() + " (" + err.Error() + ")"}
 		case err != nil:
 			if unchecked == nil {
 				unchecked = &Assessment{Alarm: a, State: Unchecked, Site: site.String()}
@@ -195,7 +194,25 @@ func Census(as []Assessment) map[State]int {
 
 // CensusOrder is the order a census reads in: what is wrong first, what is merely
 // unfinished after.
-var CensusOrder = []State{Stale, Unresolvable, Unrecorded, Unanchored, Unchecked, Verified}
+var CensusOrder = []State{Stale, Unresolvable, Unreadable, Unrecorded, Unanchored, Unchecked, Verified}
+
+// CRC: crc-Alarm.md | Seq: seq-alarm-freshness.md#1.6, seq-alarm-freshness.md#1.12 | R182, R307, R671, R672
+// siteFailure is the verdict a site's resolution error decides, if it decides one: a file no pass
+// reads is unreadable (step 1.12); a site naming nothing (step 1.6), or more than one thing — the
+// same failure from the other side, nothing having been watched (R307) — is unresolvable. Each
+// carries Git's error as its reason, which says what was tried.
+func siteFailure(a parser.Alarm, site parser.AlarmSite, err error) (Assessment, bool) {
+	var state State
+	switch {
+	case errors.Is(err, project.ErrUnreadableSite):
+		state = Unreadable
+	case errors.Is(err, project.ErrUnresolvedSite), errors.Is(err, project.ErrAmbiguousSite):
+		state = Unresolvable
+	default:
+		return Assessment{}, false
+	}
+	return Assessment{Alarm: a, State: state, Site: site.String(), Reason: err.Error()}, true
+}
 
 // CRC: crc-Alarm.md | Seq: seq-alarm-freshness.md#2.1 | R183
 // Voided returns the assessments `validate` reports: the proofs that have expired and

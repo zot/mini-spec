@@ -300,13 +300,17 @@ func (r *revReader) read(commit, file string) revCopy {
 func (r *revReader) hashAt(commit string, sites []Site) string {
 	texts := map[Site]string{}
 	for _, s := range sites {
+		p, err := declPassFor(s.File)
+		if err != nil {
+			return ""
+		}
 		c := r.read(commit, s.File)
 		if !c.ok {
 			return ""
 		}
 		ix, seen := r.indexes[c.oid]
 		if !seen {
-			ix = indexDecls(c.src)
+			ix = indexDecls(p, c.src)
 			r.parses++
 			r.indexes[c.oid] = ix
 		}

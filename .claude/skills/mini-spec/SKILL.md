@@ -1130,7 +1130,12 @@ its subject is rewritten and nothing in a green suite will say so.
   easy to get wrong: name what the injection *changes*, never a symbol it merely
   *consults*. "Return early when `Lookup` already knows the path" edits the caller —
   `Lookup` is context, and recording it there points every future check at the wrong
-  function.
+  function. **The file's extension decides whether the tool can read the site**: Go (`.go`),
+  TypeScript and JavaScript (`.ts`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`), Python (`.py`),
+  Lua (`.lua`) and Shell (`.sh`, `.bash`). The symbol is a declaration's name as written —
+  Lua's `M.f` whole, a class method by its bare name — and only Go takes `Type.Method`,
+  matched on the receiver. A site in any other file reads `unreadable` and names its
+  extension; it is not a rotted anchor, but nothing will ever tell you its proof expired.
 - **`**Pulled:**`** — the date it was actually run and what happened. **Write it with
   `minispec update pulled <doc>#<n> --body-file <f>`**, which also writes the record's
   **fingerprint**: an `@alarm-hash:` line hashing the code at every `**Inject:**` site, as the

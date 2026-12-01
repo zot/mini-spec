@@ -318,23 +318,25 @@ func closerOf(groupClose string) string {
 // AllowedInner stays a nil slice when the key is absent, which is code mode, and an empty
 // one when it is written `[]`, which is raw.
 type GroupDef struct {
-	Open               []string `toml:"open"`
-	OpenRegex          string   `toml:"open_regex"`
-	Separators         []string `toml:"separators"`
-	Close              string   `toml:"close"`
-	CloseIsOpen        bool     `toml:"close_is_open"`
-	CloseRegex         string   `toml:"close_regex"`
-	BeforeOpen         string   `toml:"before_open"`
-	AfterOpen          string   `toml:"after_open"`
-	BeforeClose        string   `toml:"before_close"`
-	Escape             string   `toml:"escape"`
-	RejectLongerCloses bool     `toml:"reject_longer_closes"`
-	DemoteUnclosed     bool     `toml:"demote_unclosed"`
-	BlankLineBound     bool     `toml:"blank_line_bound"`
-	LineHeadUnbound    bool     `toml:"line_head_unbound"`
-	AllowedInner       []string `toml:"allowed_inner"`
-	AllowedParent      []string `toml:"allowed_parent"`
-	Kind               string   `toml:"kind"`
+	Open                 []string `toml:"open"`
+	OpenRegex            string   `toml:"open_regex"`
+	Separators           []string `toml:"separators"`
+	Close                string   `toml:"close"`
+	CloseIsOpen          bool     `toml:"close_is_open"`
+	CloseRegex           string   `toml:"close_regex"`
+	BeforeOpen           string   `toml:"before_open"`
+	BeforeOpenSkipsSpace bool     `toml:"before_open_skips_space"`
+	AfterOpen            string   `toml:"after_open"`
+	BeforeClose          string   `toml:"before_close"`
+	Escape               string   `toml:"escape"`
+	RejectLongerCloses   bool     `toml:"reject_longer_closes"`
+	DemoteUnclosed       bool     `toml:"demote_unclosed"`
+	BlankLineBound       bool     `toml:"blank_line_bound"`
+	LineHeadUnbound      bool     `toml:"line_head_unbound"`
+	LineBound            bool     `toml:"line_bound"`
+	AllowedInner         []string `toml:"allowed_inner"`
+	AllowedParent        []string `toml:"allowed_parent"`
+	Kind                 string   `toml:"kind"`
 }
 
 // CommentDef is a configured language's comment style.

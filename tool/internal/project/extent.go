@@ -2,14 +2,81 @@
 package project
 
 import (
+	"fmt"
+	"path/filepath"
 	"strings"
 
 	"github.com/zot/simple-dom/sdom"
 	"github.com/zot/simple-dom/sdom/schema"
 )
 
-// siteExtent resolves an `**Inject:**` symbol in Go source to its 1-based line range, and
-// says how many declarations answered to the name.
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.12 | R670
+// declPass is the declaration reader for one language: its name, which a message gives as what
+// was tried; the parse; simple-dom's declaration pass over it; and where a body lies when it is
+// not a group opened after the name — an indent frame (Python), or the group the name sits
+// inside (Lua's `local function g`, whose `function` opens before the name).
+type declPass struct {
+	lang       string
+	parse      func(src string) (*sdom.Doc, *sdom.BracketContext)
+	schema     func(*sdom.Doc, *sdom.BracketContext) error
+	frames     bool
+	nameInBody bool
+}
+
+// bracketParse parses with a bracket table alone.
+func bracketParse(l *sdom.BracketLang) func(string) (*sdom.Doc, *sdom.BracketContext) {
+	return func(src string) (*sdom.Doc, *sdom.BracketContext) {
+		bp := sdom.NewBracketParser(l)
+		return sdom.Parse(src, 0, bp), bp.Context()
+	}
+}
+
+// indentParse parses Python: line starts become scope, and the brackets inside them a context.
+func indentParse(src string) (*sdom.Doc, *sdom.BracketContext) {
+	ip := sdom.NewIndentParser(&sdom.LangPython)
+	return sdom.Parse(src, 0, ip), ip.Brackets().Context()
+}
+
+// R670 — the pass is chosen by extension, and each one is simple-dom's.
+var (
+	goPass = declPass{lang: "Go", parse: bracketParse(&sdom.LangGo), schema: schema.Go}
+	tsPass = declPass{lang: "TypeScript", parse: bracketParse(&sdom.LangTypeScript), schema: schema.TypeScript}
+	shPass = declPass{lang: "Shell", parse: bracketParse(&sdom.LangShell), schema: schema.Shell}
+
+	declPasses = map[string]declPass{
+		".go":   goPass,
+		".lua":  {lang: "Lua", parse: bracketParse(&sdom.LangLua), schema: schema.Lua, nameInBody: true},
+		".py":   {lang: "Python", parse: indentParse, schema: schema.Python, frames: true},
+		".sh":   shPass,
+		".bash": shPass,
+		".ts":   tsPass,
+		".mts":  tsPass,
+		".cts":  tsPass,
+		".js":   tsPass,
+		".mjs":  tsPass,
+		".cjs":  tsPass,
+	}
+)
+
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.12 | R671
+// declPassFor is the pass a site's file is read with, or an UnreadableSiteError naming the
+// extension no pass reads — asked before the file is, since the answer depends on its name alone.
+func declPassFor(file string) (declPass, error) {
+	ext := filepath.Ext(file)
+	if p, ok := declPasses[ext]; ok {
+		return p, nil
+	}
+	return declPass{}, &UnreadableSiteError{Ext: ext}
+}
+
+// unresolved is the error for a site the pass read and found no declaration for, naming the
+// pass and the file (R672).
+func (p declPass) unresolved(file, symbol string) error {
+	return &UnresolvedSiteError{Reason: fmt.Sprintf("the %s declaration pass finds no %s in %s", p.lang, symbol, file)}
+}
+
+// siteExtent resolves an `**Inject:**` symbol to its 1-based line range with the file's
+// declaration pass, and says how many declarations answered to the name.
 //
 // **This is the uncached form, for the working-tree copy**: the tool writes files during a run,
 // so an index of that copy would go stale. HEAD's copy goes through `Git.headIndex` instead,
@@ -35,8 +102,8 @@ import (
 // `Type.Method` is matched on the receiver group's type, so three `Parse` methods on
 // three types are three symbols; a bare name that two declarations answer to is counted,
 // not guessed at, because the anchor would have been watching an arbitrary one of them.
-func siteExtent(src, symbol string) (start, end, count int) {
-	return indexDecls(src).lookup(symbol)
+func siteExtent(p declPass, src, symbol string) (start, end, count int) {
+	return indexDecls(p, src).lookup(symbol)
 }
 
 // decl is one declaration: the type its receiver group names ("" for none) and its 1-based
@@ -46,18 +113,16 @@ type decl struct {
 	start, end int
 }
 
-// declIndex is every declaration in one Go source, by name.
+// declIndex is every declaration in one source, by name.
 type declIndex map[string][]decl
 
-// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.1 | R303, R305, R306, R576
-// indexDecls parses src once and records every declaration, so any number of sites in the
-// file are lookups rather than parses. A source the parse or the declaration pass refuses
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.1 | R303, R305, R306, R576, R670
+// indexDecls parses src once with p and records every declaration, so any number of sites in
+// the file are lookups rather than parses. A source the parse or the declaration pass refuses
 // indexes nothing, and every lookup in it answers zero.
-func indexDecls(src string) declIndex {
-	bp := sdom.NewBracketParser(&sdom.LangGo)
-	d := sdom.Parse(src, 0, bp)
-	ctx := bp.Context()
-	if err := schema.Go(d, ctx); err != nil {
+func indexDecls(p declPass, src string) declIndex {
+	d, ctx := p.parse(src)
+	if err := p.schema(d, ctx); err != nil {
 		return nil
 	}
 	ix := declIndex{}
@@ -85,11 +150,14 @@ func indexDecls(src string) declIndex {
 			if len(names) > 1 {
 				from = name.Location().Offset()
 			}
-			ix[text] = append(ix[text], decl{
-				recv:  recv,
-				start: d.Line(from),
-				end:   groupEnd(d, ctx, d.IndexOf(name), d.Line(name.Location().Offset())),
-			})
+			end := groupEnd(d, ctx, d.IndexOf(name), d.Line(name.Location().Offset()))
+			switch {
+			case p.frames:
+				end = frameEnd(d, ctx, i, end)
+			case p.nameInBody:
+				end = enclosingEnd(d, ctx, i, name, end)
+			}
+			ix[text] = append(ix[text], decl{recv: recv, start: d.Line(from), end: end})
 		}
 	}
 	return ix
@@ -99,6 +167,10 @@ func indexDecls(src string) declIndex {
 // lookup is a site's line range and how many declarations answered to its name: the first
 // match's range, and a count that is the caller's to refuse when it is not one.
 func (ix declIndex) lookup(symbol string) (start, end, count int) {
+	// R670 — a name recorded whole, as Lua's `M.f`, is that name before it is a `Type.Method`.
+	if dcs := ix[symbol]; len(dcs) > 0 {
+		return dcs[0].start, dcs[0].end, len(dcs)
+	}
 	typ, method, isMethod := strings.Cut(symbol, ".")
 	want := symbol
 	if isMethod {
@@ -166,4 +238,79 @@ func groupEnd(d *sdom.Doc, ctx *sdom.BracketContext, from, end int) int {
 		}
 	}
 	return end
+}
+
+// CRC: crc-Git.md | R670
+// enclosingEnd extends a declaration whose body opens between its keyword and its name — Lua's
+// `local function g` — through that body: the group enclosing the name, when it was opened at or
+// after the keyword. A group opened before the keyword is the declaration's surroundings.
+func enclosingEnd(d *sdom.Doc, ctx *sdom.BracketContext, kw int, name sdom.Node, end int) int {
+	op := ctx.Enclosing(name)
+	if op == nil || d.IndexOf(op) < kw {
+		return end
+	}
+	if cl := ctx.Closer(op); cl != nil {
+		end = max(end, d.Line(cl.Location().Offset()))
+	}
+	return end
+}
+
+// CRC: crc-Git.md | R670
+// frameEnd extends a declaration in an indent language through its body, which is a frame and not
+// a bracket group: the walk runs to the first line starting at or left of the declaration's own
+// indentation and ends on the last line with code on it, so a trailing comment or blank line is
+// not in the range (R306). Bracket depth is never a concern here — an indent is only read at
+// depth 0, so a line inside parentheses or a string is not a line start.
+func frameEnd(d *sdom.Doc, ctx *sdom.BracketContext, kw, end int) int {
+	nodes := d.Nodes()
+	own := 0
+	for i := kw - 1; i >= 0; i-- {
+		if _, ok := nodes[i].(*sdom.Indent); ok {
+			own = indentWidth(renderText(nodes[i]))
+			break
+		}
+	}
+	for i := kw + 1; i < len(nodes); i++ {
+		n := nodes[i]
+		if _, ok := n.(*sdom.Indent); ok {
+			if indentWidth(renderText(n)) <= own {
+				break
+			}
+			continue
+		}
+		if op, ok := n.(*sdom.Opener); ok {
+			if g := ctx.Language().GroupFor(renderText(op)); g != nil && g.Kind == "comment" {
+				if cl := ctx.Closer(op); cl != nil {
+					i = d.IndexOf(cl)
+				}
+				continue
+			}
+		}
+		if code := strings.TrimRight(renderText(n), pythonSpace); code != "" {
+			end = max(end, d.Line(n.Location().Offset()+len(code)-1))
+		}
+	}
+	return end
+}
+
+// indentWidth is a line start's column, a tab taking the next multiple of eight as Python's does.
+func indentWidth(ws string) int {
+	col := 0
+	for _, r := range ws {
+		if r == '\t' {
+			col += 8 - col%8
+		} else {
+			col++
+		}
+	}
+	return col
+}
+
+// pythonSpace is the whitespace frameEnd trims from a node to find its last character of code.
+const pythonSpace = " \t\n\r\f"
+
+// renderText is a node's text, a render error giving whatever text came with it.
+func renderText(n sdom.Node) string {
+	s, _ := n.Render()
+	return s
 }

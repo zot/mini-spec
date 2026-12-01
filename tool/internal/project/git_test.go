@@ -364,7 +364,7 @@ func TestLastChangedBoundsABareSymbol(t *testing.T) {
 	if _, err := g.LastChanged("x.go", "LookupPath"); err != nil {
 		t.Fatalf("LookupPath: %v, want a date", err)
 	}
-	if _, err := g.LastChanged("x.go", "Lookup"); err != ErrUnresolvedSite {
+	if _, err := g.LastChanged("x.go", "Lookup"); !errors.Is(err, ErrUnresolvedSite) {
 		t.Errorf("Lookup resolved (%v); want ErrUnresolvedSite — an unbounded name matched inside LookupPath", err)
 	}
 }
@@ -594,10 +594,136 @@ func TestSiteExtentShapes(t *testing.T) {
 		{"A", 4, 4, 1}, {"B", 5, 5, 1}, {"Multi", 9, 16, 1}, {"Set.Add", 18, 18, 1},
 		{"Add", 18, 18, 1}, {"One", 20, 20, 1}, {"Other.Add", 0, 0, 0}, {"Nope", 0, 0, 0},
 	} {
-		start, end, n := siteExtent(src, c.symbol)
+		start, end, n := siteExtent(goPass, src, c.symbol)
 		if start != c.start || end != c.end || n != c.count {
 			t.Errorf("%s: got %d-%d count %d, want %d-%d count %d", c.symbol, start, end, n, c.start, c.end, c.count)
 		}
+	}
+}
+
+// R670 — each language's site is read by its own declaration pass, chosen by extension, and its
+// extent covers its body: a bracket group in TypeScript, Lua and Shell, an indent frame in
+// Python, ending on the last line with code on it.
+func TestSiteExtentAcrossLanguages(t *testing.T) {
+	ts := "import x from 'y'\n" + // 1
+		"\n" + // 2
+		"export function rememberBefore(a: number,\n" + // 3
+		"  b: string): number {\n" + // 4
+		"  const re = /a}/g\n" + // 5
+		"  return a\n" + // 6
+		"}\n" + // 7
+		"\n" + // 8
+		"export class K {\n" + // 9
+		"  run(x: number): void {\n" + // 10
+		"    console.log(x)\n" + // 11
+		"  }\n" + // 12
+		"}\n" + // 13
+		"\n" + // 14
+		"export const arrow = (a: number) => {\n" + // 15
+		"  return a\n" + // 16
+		"}\n" // 17
+	py := "import os\n" + // 1
+		"\n" + // 2
+		"\n" + // 3
+		"def foo(a,\n" + // 4
+		"        b):\n" + // 5
+		"    x = 1\n" + // 6
+		"    s = \"\"\"\n" + // 7
+		"doc at col 0\n" + // 8
+		"\"\"\"\n" + // 9
+		"    return x\n" + // 10
+		"\n" + // 11
+		"\n" + // 12
+		"# trailing\n" + // 13
+		"class K:\n" + // 14
+		"    def m(self):\n" + // 15
+		"        pass\n" + // 16
+		"\n" + // 17
+		"    def n(self):\n" + // 18
+		"        return 2\n" + // 19
+		"\n" + // 20
+		"Y = 3\n" // 21
+	lua := "local M = {}\n" + // 1
+		"\n" + // 2
+		"local function g()\n" + // 3
+		"  return 3\n" + // 4
+		"end\n" + // 5
+		"\n" + // 6
+		"M.h = function()\n" + // 7
+		"  return 4\n" + // 8
+		"end\n" + // 9
+		"return M\n" // 10
+	sh := "#!/bin/sh\n" + // 1
+		"X=1\n" + // 2
+		"\n" + // 3
+		"foo() {\n" + // 4
+		"  if true; then\n" + // 5
+		"    echo hi\n" + // 6
+		"  fi\n" + // 7
+		"}\n" // 8
+	for _, c := range []struct {
+		file, src, symbol string
+		start, end        int
+	}{
+		{"a.ts", ts, "rememberBefore", 3, 7}, {"a.ts", ts, "run", 10, 12}, {"a.ts", ts, "arrow", 15, 17},
+		{"a.ts", ts, "K", 9, 13}, {"a.js", ts, "rememberBefore", 3, 7},
+		{"a.py", py, "foo", 4, 10}, {"a.py", py, "K", 14, 19}, {"a.py", py, "m", 15, 16}, {"a.py", py, "n", 18, 19},
+		{"a.lua", lua, "g", 3, 5}, {"a.lua", lua, "M.h", 7, 9}, {"a.lua", lua, "M", 1, 1},
+		{"a.sh", sh, "foo", 4, 8}, {"a.bash", sh, "X", 2, 2},
+	} {
+		p, err := declPassFor(c.file)
+		if err != nil {
+			t.Fatalf("%s: %v", c.file, err)
+		}
+		start, end, n := siteExtent(p, c.src, c.symbol)
+		if start != c.start || end != c.end || n != 1 {
+			t.Errorf("%s:%s: got %d-%d count %d, want %d-%d count 1", c.file, c.symbol, start, end, n, c.start, c.end)
+		}
+	}
+}
+
+// R671 — a file no pass reads is unreadable and names its extension, before git or the file is
+// asked anything: an untracked one included, which would otherwise read as having no history.
+func TestAnUnreadableSiteNamesItsExtension(t *testing.T) {
+	dir := newRepo(t)
+	write(t, dir, "x.rb", "def foo\nend\n")
+	g := NewGit(dir)
+	_, err := g.LastChanged("x.rb", "foo")
+	if !errors.Is(err, ErrUnreadableSite) || errors.Is(err, ErrUnresolvedSite) {
+		t.Fatalf("x.rb:foo = %v; want ErrUnreadableSite and not ErrUnresolvedSite", err)
+	}
+	if got, want := err.Error(), "no declaration pass reads .rb files"; got != want {
+		t.Errorf("message = %q, want %q", got, want)
+	}
+	if err := g.SiteResolves("x.rb", "foo"); !errors.Is(err, ErrUnreadableSite) {
+		t.Errorf("SiteResolves = %v; want ErrUnreadableSite", err)
+	}
+	if _, _, err := g.DiskRange("x.rb", "foo"); !errors.Is(err, ErrUnreadableSite) {
+		t.Errorf("DiskRange = %v; want ErrUnreadableSite", err)
+	}
+	if _, err := declPassFor("Makefile"); err == nil || err.Error() != "no declaration pass reads a file with no extension" {
+		t.Errorf("Makefile = %v; want the no-extension message", err)
+	}
+}
+
+// R672 — a site the pass read and found nothing in says which pass and which file, and never
+// that git could not resolve it: git was not asked.
+func TestAnUnresolvedSiteSaysWhatWasTried(t *testing.T) {
+	dir := newRepo(t)
+	write(t, dir, "x.ts", "export function there() {}\n")
+	run := dated(t, dir)
+	run(nil, "add", "x.ts")
+	run(nil, "commit", "-qm", "ts")
+	g := NewGit(dir)
+	_, err := g.LastChanged("x.ts", "missing")
+	if !errors.Is(err, ErrUnresolvedSite) {
+		t.Fatalf("x.ts:missing = %v; want ErrUnresolvedSite", err)
+	}
+	if got, want := err.Error(), "the TypeScript declaration pass finds no missing in x.ts"; got != want {
+		t.Errorf("message = %q, want %q", got, want)
+	}
+	if _, err := g.LastChanged("x.ts", "there"); err != nil {
+		t.Errorf("x.ts:there = %v; want a date — a TypeScript site resolves", err)
 	}
 }
 

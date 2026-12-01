@@ -1,5 +1,5 @@
 # Git
-**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594-598, R600, R601, R628, R629, R638
+**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594-598, R600, R601, R628, R629, R638, R670-672
 
 Answers questions about the version-controlled working tree by invoking the `git`
 command line. Every question it answers is a **computed property** — there is
@@ -28,10 +28,10 @@ repository: a fake `Git` states the world the check is being run against.
   `.minispec/config.toml` preference
 - LastChanged(file, symbol): report when a named **function** last changed. Asked of
   the function rather than the file because a file-level answer marks every alarm in a
-  busy file stale and so discriminates nothing. Five outcomes stay apart — no work tree,
-  no history for the path, a tracked file whose symbol the parse cannot find, a symbol
-  declared more than once, and a function that exists and has never changed. Only the
-  last is a clean result (R180, R182, R184, R307)
+  busy file stale and so discriminates nothing. Six outcomes stay apart — no work tree,
+  no history for the path, a file no declaration pass reads, a tracked file whose symbol the
+  parse cannot find, a symbol declared more than once, and a function that exists and has
+  never changed. Only the last is a clean result (R180, R182, R184, R307, R671)
 - NamedItems(): every queue ID a message on HEAD's history names on a **naming line** — a
   line of its own, `Items #N, #M.` or `Also lands #N.`, the lines `pending commit-message`
   writes. A `#N` anywhere else is a mention: a planning commit writes the number of an item
@@ -40,14 +40,25 @@ repository: a fake `Git` states the world the check is being run against.
 - SiteResolves(file, symbol): whether a site names exactly one declaration in HEAD's copy of
   the file, with LastChanged's failures kept apart and none of its history walk — what the
   census asks of a prescription (R309)
-- indexDecls(src): every declaration in a Go source from one `sdom.LangGo` parse and
-  `schema.Go` pass — name, receiver type, and the declaring line through the line its groups
-  close on, no comment (R303, R305, R306, R576)
+- declPassFor(file): the declaration pass a site's file is read with, chosen by extension —
+  `.go` Go, `.lua` Lua, `.py` Python (an indent parse), `.sh`/`.bash` Shell, `.ts`/`.mts`/`.cts`/
+  `.js`/`.mjs`/`.cjs` TypeScript — each simple-dom's parser and schema pass with the language's
+  name; none for any other extension, which every site-resolving path reports as
+  `UnreadableSiteError` naming it before reading the file (R670, R671)
+- indexDecls(pass, src): every declaration in a source from one parse and that pass — name,
+  receiver type (Go's `func` only), and the declaring line through the line its groups close on,
+  no comment (R303, R305, R306, R576, R670). Where the body is not a group opened after the name,
+  the pass says where it is: Python's is its indent frame, ending on the last line with code
+  before a line no deeper than the declaration (`frameEnd`); Lua's `local function g` opens it
+  before the name, so the group enclosing the name is the body (`enclosingEnd`) (R670)
 - lookup(symbol): a site's 1-based line range and how many declarations answered to the
-  name; `Type.Method` filters on the receiver type, a bare name takes every declaration of it
-  (R304, R307)
-- siteExtent(src, symbol): `indexDecls(src).lookup(symbol)` — the uncached form, for the
-  working-tree copy, which the tool may write during a run (R576)
+  name; a name recorded whole — Lua's `M.f` — matches first, then `Type.Method` filters on the
+  receiver type, and a bare name takes every declaration of it (R304, R307, R670)
+- siteExtent(pass, src, symbol): `indexDecls(pass, src).lookup(symbol)` — the uncached form, for
+  the working-tree copy, which the tool may write during a run (R576)
+- UnresolvedSiteError: a site no declaration answers, naming the language's pass and the file;
+  it is `ErrUnresolvedSite`, as is a failed `git log -L`, whose error names that command rather
+  than the declaration pass. Neither says *git cannot resolve* of a query git was never asked (R672)
 - headFile(file): the file as committed at HEAD, `git show HEAD:./file`, cached per file
   for one invocation; ranges come from these bytes and never the working tree's, because
   `-L <start>,<end>` resolves against HEAD (R308)

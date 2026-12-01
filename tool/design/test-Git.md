@@ -86,8 +86,8 @@ freshness feature exists to prevent, inside its own implementation
 **Fire alarm:** restore the `len(hash) != 40` gate and confirm the `sha256` case goes
 red reporting no change for a function just committed
 **Inject:** internal/project/git.go:logRange
-@alarm-hash: d5d26ccec6d8d71a
-**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `logRange`: with the `len(hash) != 40` gate restored, `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#120` moved the parsing into `logRange`, re-sited there with `update inject`: with the `len(hash) != 40` gate restored, `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean *Pulled at `internal/project/git.go:LastChanged` — 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature — and the site has since moved, so this is history rather than a record.*
+@alarm-hash: 9a2417d40ad9fa6f
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `logRange`: with the `len(hash) != 40` gate restored, `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#122` changed `logRange`: with the `len(hash) != 40` gate restored, `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#120` moved the parsing into `logRange`, re-sited there with `update inject`: with the `len(hash) != 40` gate restored, `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean *Pulled at `internal/project/git.go:LastChanged` — 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): `sha256: LastChanged reported no change for a function that was just committed`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R180
 
 ## Test: a new function is told from a gone one
@@ -101,8 +101,8 @@ a symbol in neither
 **Fire alarm:** treat every `-L` failure as a rotted anchor — the pre-fix shape — and
 confirm the new function reports `ErrUnresolvedSite`
 **Inject:** internal/project/git.go:LastChanged
-@alarm-hash: 7e991548d884154d
-**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `LastChanged`: with every failure after `siteRange` flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#121` added the census cache to `LastChanged`: with every site failure after `siteRange` flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#120` reshaped `LastChanged`: with every site failure flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): the `-L` failure is now the parse finding nothing, so the injection dropped the on-disk `siteExtent` check: `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature
+@alarm-hash: f39bcdd9a7e402d1
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `LastChanged`: with a new function's no-history flattened to a rotted anchor, `a newly written function = no declaration by that name in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#122` changed `LastChanged`: with every failure after `siteRange` flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#121` added the census cache to `LastChanged`: with every site failure after `siteRange` flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#120` reshaped `LastChanged`: with every site failure flattened to a rotted anchor, `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory — it is new, not gone`; restore byte-clean *Earlier —* 2026-09-06 — rang again after `LastChanged` moved to the computed extent (delegated `alarm-puller` in a worktree at `3931bcc`, evidence read by hand): the `-L` failure is now the parse finding nothing, so the injection dropped the on-disk `siteExtent` check: `a newly written function = git cannot resolve that symbol in that file, want ErrNoHistory`; restore byte-clean. Previously 2026-09-04 and 2026-08-13, same signature
 **Refs:** crc-Git.md — R182, R184
 
 ## Test: a method anchor resolves to its declaration
@@ -122,9 +122,8 @@ a pattern resolving to the first `Run` in the file reports day one for both
 and confirm `A.Run` goes red: it resolves to the first `Run`, B's, and reports day one.
 *Until 2026-09-06 the site was `sitePattern`, the stopgap the extent replaced*
 **Inject:** internal/project/extent.go:declIndex.lookup
-@alarm-hash: d3836858b26e0875
-**Pulled:** 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `declIndex.lookup`: with the receiver compared against `typ+"!"`, `A.Run: … the method anchor did not resolve`; restore byte-clean
-*Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang, and not where predicted: with the receiver ignored both `Run`s answer to `A.Run`, so it read `A.Run is declared 2 times in that file; name the receiver` — the ambiguity check caught it before the date comparison could; restore byte-clean by copy, and rang again the same day after the simplification pass restructured `siteExtent` and `groupEnd`. Previously 2026-09-04 against `sitePattern`, signature `A.Run: git holds no history for that path` — and the site has since moved, so this is history rather than a record.*
+@alarm-hash: 46fd889a8e05eb0a
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `declIndex.lookup`: with the receiver compared against `typ+"!"`, `A.Run: the Go declaration pass finds no A.Run in x.go — the method anchor did not resolve`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `declIndex.lookup`: with the receiver compared against `typ+"!"`, `A.Run: … the method anchor did not resolve`; restore byte-clean *Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang, and not where predicted: with the receiver ignored both `Run`s answer to `A.Run`, so it read `A.Run is declared 2 times in that file; name the receiver` — the ambiguity check caught it before the date comparison could; restore byte-clean by copy, and rang again the same day after the simplification pass restructured `siteExtent` and `groupEnd`. Previously 2026-09-04 against `sitePattern`, signature `A.Run: git holds no history for that path` — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R304
 **Code:** internal/project/git_test.go
 
@@ -141,9 +140,8 @@ returns a date
 in place of equality — and confirm `Lookup` goes green with `LookupPath`'s date. *Until
 2026-09-06 the site was `sitePattern` and the injection dropped its `\b` boundaries*
 **Inject:** internal/project/extent.go:declIndex.lookup
-@alarm-hash: d3836858b26e0875
-**Pulled:** 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `declIndex.lookup`: with every indexed name starting with the site gathered, `Lookup resolved (<nil>); want ErrUnresolvedSite — an unbounded name matched inside LookupPath`; restore byte-clean
-*Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang: `Lookup resolved (<nil>); want ErrUnresolvedSite — an unbounded name matched inside LookupPath`; restore byte-clean by copy, and rang again the same day after the simplification pass restructured `siteExtent` and `groupEnd`. Previously 2026-09-04 against `sitePattern`, same signature — and the site has since moved, so this is history rather than a record.*
+@alarm-hash: 46fd889a8e05eb0a
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `declIndex.lookup`: with every indexed name starting with the site gathered, `Lookup resolved (<nil>); want ErrUnresolvedSite — an unbounded name matched inside LookupPath`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `declIndex.lookup`: with every indexed name starting with the site gathered, `Lookup resolved (<nil>); want ErrUnresolvedSite — an unbounded name matched inside LookupPath`; restore byte-clean *Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang: `Lookup resolved (<nil>); want ErrUnresolvedSite — an unbounded name matched inside LookupPath`; restore byte-clean by copy, and rang again the same day after the simplification pass restructured `siteExtent` and `groupEnd`. Previously 2026-09-04 against `sitePattern`, same signature — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R303
 
 ## Test: a comment-only edit does not stale the declaration
@@ -153,9 +151,8 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 5
 **Fire alarm:** start the extent one line above the keyword — `d.Line(from) - 1`, which takes the doc comment in — and confirm `Foo` goes red reporting day two
 **Inject:** internal/project/extent.go:indexDecls
-@alarm-hash: e9d8634febda804a
-**Pulled:** 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `indexDecls`: with the extent starting one line above the keyword, `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01 — a comment is in the range`; restore byte-clean
-*Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang: `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01`; restore byte-clean by copy, and again the same day after the simplification pass restructured `siteExtent` and `groupEnd`, same signature — and the site has since moved, so this is history rather than a record.*
+@alarm-hash: e9a7ca9a04e12e3f
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `indexDecls`: with the extent started one line above the keyword, `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01 — a comment is in the range`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `indexDecls`: with the extent starting one line above the keyword, `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01 — a comment is in the range`; restore byte-clean *Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang: `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01`; restore byte-clean by copy, and again the same day after the simplification pass restructured `siteExtent` and `groupEnd`, same signature — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R303, R306
 **Code:** internal/project/git_test.go
 
@@ -176,11 +173,10 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Input:** a repository committing `A.Run` and `B.Run`
 **Expected:** `LastChanged("x.go", "Run")` returns an `AmbiguousSiteError` with `N` 2 matching `ErrAmbiguousSite`; `"A.Run"` returns a date
 **Alarm:** 7
-**Fire alarm:** stop counting past the first match in `lookup` — `break` after the first hit — and confirm `Run` goes green with a date
+**Fire alarm:** stop counting past the first match in `lookup` — since `#145` a bare name is answered by the whole-name match, so return a count of 1 there; before it, `break` after the first hit in the loop — and confirm `Run` goes green with a date
 **Inject:** internal/project/extent.go:declIndex.lookup
-@alarm-hash: d3836858b26e0875
-**Pulled:** 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `declIndex.lookup`: with the count stopped after the first match, `Run = <nil>; want AmbiguousSiteError{N: 2} — the anchor watched an arbitrary one of two`; restore byte-clean
-*Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang: `Run = <nil>; want AmbiguousSiteError{N: 2}`; restore byte-clean by copy, and again the same day after the simplification pass restructured `siteExtent` and `groupEnd`, same signature — and the site has since moved, so this is history rather than a record.*
+@alarm-hash: 46fd889a8e05eb0a
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `declIndex.lookup`: with the whole-name match returning a count of 1, `Run = <nil>; want AmbiguousSiteError{N: 2} — the anchor watched an arbitrary one of two`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `declIndex.lookup`: with the count stopped after the first match, `Run = <nil>; want AmbiguousSiteError{N: 2} — the anchor watched an arbitrary one of two`; restore byte-clean *Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang: `Run = <nil>; want AmbiguousSiteError{N: 2}`; restore byte-clean by copy, and again the same day after the simplification pass restructured `siteExtent` and `groupEnd`, same signature — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R307
 **Code:** internal/project/git_test.go
 
@@ -217,8 +213,8 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 10
 **Fire alarm:** parse per site again — `siteRange` calls `indexDecls(head).lookup(symbol)` directly, bypassing `headIndex`. Red needs the counter to see it, so the injection also counts: the test reads `built` from `headIndex` alone, and a bypass leaves it at zero. Red: `built 0 indexes, want 1`.
 **Inject:** internal/project/git.go:Git.siteRange
-@alarm-hash: b98b5e7e25df98d9
-**Pulled:** 2026-10-30 — rang, by hand after simplification at `#109`: with `siteRange` calling `indexDecls(head).lookup` directly, bypassing `headIndex`, `six questions about three sites in x.go built 0 indexes, want 1 — HEAD's copy is being parsed per site`; restore byte-clean
+@alarm-hash: 1f7f5fee79776ea0
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `Git.siteRange`: with `siteRange` calling `indexDecls` past `headIndex`, `six questions about three sites in x.go built 0 indexes, want 1`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#109`: with `siteRange` calling `indexDecls(head).lookup` directly, bypassing `headIndex`, `six questions about three sites in x.go built 0 indexes, want 1 — HEAD's copy is being parsed per site`; restore byte-clean
 
 ## Test: the fingerprint matches across the commit and sees an edit
 **Purpose:** R582, R583
@@ -241,8 +237,8 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 12
 **Fire alarm:** stop LastChanged reading the prefetched answers, so every walk runs twice — the serial cost back on top of the pool. Red: `LastChanged walked again after the prefetch: 4 walks, want 2`.
 **Inject:** internal/project/git.go:Git.LastChanged
-@alarm-hash: 7e991548d884154d
-**Pulled:** 2026-10-30 — rang, by hand after `#122` changed `LastChanged`: with the prefetched answers ignored, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#121` added the census cache to `LastChanged`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#120`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean
+@alarm-hash: f39bcdd9a7e402d1
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `Git.LastChanged`: with the prefetched walks ignored, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#122` changed `LastChanged`: with the prefetched answers ignored, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after `#121` added the census cache to `LastChanged`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#120`: with LastChanged no longer reading the prefetched answers, `LastChanged walked again after the prefetch: 4 walks, want 2`; restore byte-clean
 
 ## Test: the census cache answers unchanged sites without git
 **Purpose:** R595, R596
@@ -277,8 +273,8 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Alarm:** 15
 **Fire alarm:** key the index cache by commit and path instead of blob, so a shared copy is parsed at every commit — the cost the batching exists to avoid on ark's 6,000-line files. Red: `four reads of one blob parsed it 4 times, want 1`.
 **Inject:** internal/project/history.go:revReader.hashAt
-@alarm-hash: caf40c462bfd803a
-**Pulled:** 2026-10-30 — rang, by hand after simplification at `#122`, once the test counted parses rather than map entries — the first injection keyed only the lookup by commit and path, so the map held one entry while every read parsed again, and the test, counting entries, stayed green: `four reads of one blob parsed it 4 times, want 1`; restore byte-clean
+@alarm-hash: 6fd11bd90ef63342
+**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `revReader.hashAt`: with the index cache keyed by commit and path, `four reads of one blob parsed it 4 times, want 1`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand after simplification at `#122`, once the test counted parses rather than map entries — the first injection keyed only the lookup by commit and path, so the map held one entry while every read parsed again, and the test, counting entries, stayed green: `four reads of one blob parsed it 4 times, want 1`; restore byte-clean
 
 ## Test: the recording commit tells committed lines from new ones
 **Purpose:** R598
@@ -334,3 +330,75 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Inject:** internal/project/git.go:Git.TrackedFiles
 @alarm-hash: 748d1b1333512c35
 **Pulled:** 2026-11-30 — rang, by hand after simplification at #134: with directories kept, the symlink link was listed as a tracked file, which is what aborted the reference query on ark; restore byte-clean
+
+## Test: each language's site is read by its own pass, through its body
+**Purpose:** R670 — until 2026-12-01 every site was parsed as Go, so ark's TypeScript sites read unresolvable while `git log -L :name:file` resolved each one
+**Input:** one source per language: TypeScript (a multi-line signature with a regex holding `}`, a class with a method, an arrow const), Python (a def whose string has a line at column 0, a class with two methods, a trailing comment), Lua (`local function`, `M.h = function`, `local M`), Shell (`foo() {` with an `if`, an assignment); the TypeScript one read as `.js` too
+**Expected:** TypeScript `rememberBefore` 3–7, `run` 10–12, `arrow` 15–17, `K` 9–13; Python `foo` 4–10, `K` 14–19, `m` 15–16, `n` 18–19; Lua `g` 3–5, `M.h` 7–9, `M` 1–1; Shell `foo` 4–8, `X` 2–2; each answered by one declaration
+**Refs:** crc-Git.md — R670
+**Code:** internal/project/git_test.go
+**Alarm:** 20
+**Fire alarm:** read every file as Go — `declPassFor` returning `goPass` whatever the extension. Red: every TypeScript, Python, Lua and Shell site reads count 0.
+**Inject:** internal/project/extent.go:declPassFor
+@alarm-hash: 21e62ae4bf0cf47a
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#145`: with every file read as Go, `a.ts:rememberBefore: got 0-0 count 0, want 3-7 count 1`, and every TypeScript, Python, Lua and Shell site likewise; restore byte-clean
+
+## Test: a Python body is its frame, and ends at a line no deeper than its declaration
+**Purpose:** R670 — a Python body is an indent frame, not a bracket group, so the group rule alone gives a def its signature line and nothing a change to its body could stale
+**Input:** the Python source of the test above
+**Expected:** as above: `m` ends at 16, before `n`'s line at the same column
+**Refs:** crc-Git.md — R670
+**Code:** internal/project/git_test.go
+**Alarm:** 21
+**Fire alarm:** stop the frame only at a line strictly left of the declaration — `<` for `<=` in `frameEnd`. Red: `m` runs through `n`'s body to 19.
+**Inject:** internal/project/extent.go:frameEnd
+@alarm-hash: edc07441c5dced46
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#145`: with the frame stopped only strictly left of the declaration, `a.py:m: got 15-19 count 1, want 15-16 count 1`, and `foo` ran to 21; restore byte-clean
+
+## Test: a body opened between the keyword and the name is in the extent
+**Purpose:** R670 — Lua's `local function g` opens its body before the name, so a walk starting at the name never meets the group; the group the name sits inside is the body. Not by walking from the keyword for every language: in Go that takes a grouped `var (`'s whole group into a one-member extent
+**Input:** the Lua source of the test above
+**Expected:** `g` is 3–5
+**Refs:** crc-Git.md — R670
+**Code:** internal/project/git_test.go
+**Alarm:** 22
+**Fire alarm:** take no group in `enclosingEnd` — return `end` at once. Red: `g` reads 3–3.
+**Inject:** internal/project/extent.go:enclosingEnd
+@alarm-hash: 515acaf5b27a318a
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#145`: with no enclosing group taken, `a.lua:g: got 3-3 count 1, want 3-5 count 1`; restore byte-clean
+
+## Test: a name recorded whole matches before it is split
+**Purpose:** R670 — Lua's `M.h` is one declared name; read as `Type.Method` it asks for a receiver no Lua declaration has
+**Input:** the Lua source of the test above
+**Expected:** `M.h` is 7–9
+**Refs:** crc-Git.md — R670
+**Code:** internal/project/git_test.go
+**Alarm:** 23
+**Fire alarm:** drop the whole-name match at the head of `lookup`. Red: `M.h` reads count 0.
+**Inject:** internal/project/extent.go:declIndex.lookup
+@alarm-hash: 46fd889a8e05eb0a
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#145`: with the whole-name match dropped, `a.lua:M.h: got 0-0 count 0, want 7-9 count 1`; restore byte-clean
+
+## Test: an unreadable site names its extension, before git is asked
+**Purpose:** R671 — a site the tool cannot look at is not a rotted anchor, and an untracked one is not *no history yet*
+**Input:** a repository with an untracked `x.rb`; and the name `Makefile`
+**Expected:** `LastChanged`, `SiteResolves` and `DiskRange` on `x.rb:foo` return `ErrUnreadableSite`, never `ErrUnresolvedSite`, saying `no declaration pass reads .rb files`; `Makefile` says no pass reads a file with no extension
+**Refs:** crc-Git.md — R671
+**Code:** internal/project/git_test.go
+**Alarm:** 24
+**Fire alarm:** drop the pass check from `LastChanged`, so the tracked-file check answers first. Red: `x.rb:foo = git holds no history for that path`.
+**Inject:** internal/project/git.go:LastChanged
+@alarm-hash: f39bcdd9a7e402d1
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#145`: with the pass check dropped from `LastChanged`, `x.rb:foo = git holds no history for that path; want ErrUnreadableSite`; restore byte-clean
+
+## Test: an unresolved site says which pass found nothing, in which file
+**Purpose:** R672 — the message blamed git for a query git was never asked
+**Input:** a repository committing `x.ts` with `export function there() {}`
+**Expected:** `x.ts:missing` is `ErrUnresolvedSite` saying `the TypeScript declaration pass finds no missing in x.ts`; `x.ts:there` returns a date
+**Refs:** crc-Git.md — R670, R672
+**Code:** internal/project/git_test.go
+**Alarm:** 25
+**Fire alarm:** return the bare sentinel from `siteRange` when nothing answers — `ErrUnresolvedSite` for `p.unresolved(file, symbol)`. Red: the message reads `no declaration by that name in that file`.
+**Inject:** internal/project/git.go:Git.siteRange
+@alarm-hash: 1f7f5fee79776ea0
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#145`: with the bare sentinel returned, `message = "no declaration by that name in that file", want "the TypeScript declaration pass finds no missing in x.ts"`; restore byte-clean

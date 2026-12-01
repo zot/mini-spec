@@ -1,6 +1,6 @@
 # Sequence: Fire alarm freshness — assessing a recorded proof
 
-**Requirements:** R178-185, R187, R199, R200, R202-204, R303, R305, R307-309, R576, R583, R594
+**Requirements:** R178-185, R187, R199, R200, R202-204, R303, R305, R307-309, R576, R583, R594, R670-672
 
 Three diagrams: assessing one alarm, the two surfaces that consume the assessment, and
 minting the brief a delegated re-pull is spawned with.
@@ -19,12 +19,13 @@ minting the brief a delegated re-pull is spawned with.
 1.5.3. Two declarations answer to the name — ambiguous; report it as unresolvable with the count
 1.5.4. git log -L start,end over that range; the first format line is the answer
 1.5.5. Before 1.5.4, the census cache: a line whose hash matches the extent in HEAD answers with its day and no git runs; after a successful 1.5.4, the site's line is replaced   // R595
-1.6. A site git cannot resolve — unresolvable; name the site and stop
+1.6. A site no declaration answers — unresolvable; name the site and what was tried: the language's declaration pass and the file, or the `git log -L` that failed; stop   // R672
 1.7. Any change dated strictly after the pull date — stale; name the site and the date
 1.8. Otherwise verified
 1.9. A record carrying `@alarm-hash:` is decided before 1.5, by its fingerprint: Git hashes the sites' extents in HEAD's copy through the per-file index; equal is verified with no history walk; unequal, with the working tree still hashing to the record, is unchecked because the proved code is not committed yet; otherwise stale with the latest day git dates any site; sites that cannot be hashed fall through to 1.5   // R583
 1.10. Before step 1.1's first alarm is assessed, the history walks of every pulled record without a fingerprint are started together on a worker pool, skipping sites the census cache answers (1.5.5), and cached; step 1.5.4 then reads the cache, and nothing else runs concurrently   // R594
 1.11. After the last alarm is assessed, the census cache is written once, atomically, if a line changed   // R596
+1.12. Before step 1.3 or 1.5.1 asks anything of a site, its file's extension picks the declaration pass; an extension no pass reads is unreadable — name the extension and stop, since the tool had no way to look   // R670, R671
 ```
 
 **Step 1.2 needs no git at all, and step 1.3 needs only the cheap half (R309).** The
@@ -46,10 +47,18 @@ every range, so a comment edit or an append staled the neighbour. The range is c
 HEAD's bytes because that is the coordinate system `-L <start>,<end>` walks. Step 1.5.3 is
 counted before the extent is trusted, because the extent cannot report it (R307).
 
-**Step 1.6 reports rather than skipping (R182).** Git states plainly whether it found
-the symbol, so a site it cannot find is the anchor rotting — the precise failure the
+**Step 1.6 reports rather than skipping (R182).** A declaration pass that read the file
+and found no declaration by that name is the anchor rotting — the precise failure the
 field exists to prevent. Skipping it would make the tool silent about its own mechanism
-breaking.
+breaking. **The report says what was tried (R672)**, because until 2026-12-01 it said *git
+cannot resolve* of every site, and git was never asked: ark's four TypeScript sites read
+that way while `git log -L :name:file` resolved each one, and the real cause — a Go-only
+parse — was invisible from the message.
+
+**Step 1.12 keeps "could not look" apart from "looked and found nothing" (R671),** the
+same distinction step 1.4 draws for a tree with no git. A site in a language with no
+declaration pass is `unreadable` and names its extension; reading it as unresolvable
+would send someone to repair an anchor that is fine.
 
 **Step 1.7's boundary is exclusive, and measurement is why (R181).** It was inclusive
 first, on the argument that over-reporting is safe. But the normal workflow commits the
@@ -68,7 +77,7 @@ nothing" — the failure mode this whole feature is a response to.
 2. Report the assessments
 2.1. validate: report only the stale alarms, naming the site and the date that voided each
 2.2. validate: report unresolvable sites alongside them, being anchors that no longer resolve
-2.3. validate: say nothing about unrecorded or unanchored alarms
+2.3. validate: say nothing about unrecorded, unanchored or unreadable alarms
 2.4. query alarms: list every alarm with its state, grouped by document
 2.5. query alarms: close with the census of the four counts
 2.6. query alarms --unverified: drop the verified entries from the list, and from the list only

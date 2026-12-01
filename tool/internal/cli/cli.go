@@ -1063,8 +1063,10 @@ func (c *CLI) queryAlarms(p *project.Project, args []string) int {
 		case alarm.Stale:
 			detail = fmt.Sprintf(" — pulled %s, %s changed %s",
 				a.Alarm.Pulled.Format("2006-01-02"), a.Site, a.Changed)
-		case alarm.Unresolvable:
-			detail = fmt.Sprintf(" — git cannot resolve %s", a.Site)
+		case alarm.Unresolvable, alarm.Unreadable:
+			// R672 — the reason says what was tried, and never blames git for a query it
+			// did not run.
+			detail = fmt.Sprintf(" — %s: %s", a.Site, a.Reason)
 		case alarm.Unrecorded:
 			detail = " — no verification recorded (not a claim it was never run)"
 		case alarm.Unanchored:

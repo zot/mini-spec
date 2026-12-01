@@ -157,9 +157,9 @@ close = "}"
 ```
 
 - **A group's fields** are `open`, `open_regex`, `close`, `close_regex`, `close_is_open`,
-  `separators`, `escape`, `after_open`, `before_open`, `before_close`,
-  `reject_longer_closes`, `demote_unclosed`, `blank_line_bound`, `line_head_unbound`,
-  `allowed_inner`, `allowed_parent` and `kind`, each meaning what sdom's field means.
+  `separators`, `escape`, `after_open`, `before_open`, `before_open_skips_space`,
+  `before_close`, `reject_longer_closes`, `demote_unclosed`, `blank_line_bound`,
+  `line_head_unbound`, `line_bound`, `allowed_inner`, `allowed_parent` and `kind`, each meaning what sdom's field means.
 - **`allowed_inner` absent is code mode; `allowed_inner = []` is raw.** TOML keeps the two
   apart, and the difference is the whole difference between a bracket and a comment.
 - **Groups are listed in matching order**, exactly as in sdom: the first opener that matches

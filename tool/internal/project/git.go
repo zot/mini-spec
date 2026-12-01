@@ -25,7 +25,32 @@ var ErrNoGit = errors.New("not a git working tree: ignore state cannot be determ
 // file. Distinguished from "has not changed" because they are opposite findings: one
 // says the anchor is intact and idle, the other says the anchor no longer points at
 // anything. Collapsing them would make a rotted anchor read as a fresh proof. R182
-var ErrUnresolvedSite = errors.New("git cannot resolve that symbol in that file")
+var ErrUnresolvedSite = errors.New("no declaration by that name in that file")
+
+// CRC: crc-Git.md | R672
+// UnresolvedSiteError is ErrUnresolvedSite with what was tried: the declaration pass and file
+// that found nothing, the `git log -L` that failed, or the file that could not be read. Until
+// 2026-12-01 every such site said git could not resolve it, git never having been asked.
+type UnresolvedSiteError struct{ Reason string }
+
+func (e *UnresolvedSiteError) Error() string        { return e.Reason }
+func (e *UnresolvedSiteError) Is(target error) bool { return target == ErrUnresolvedSite }
+
+// ErrUnreadableSite reports a site in a file no declaration pass reads. Not ErrUnresolvedSite:
+// the tool had no way to look, which is not the anchor rotting (R671).
+var ErrUnreadableSite = errors.New("no declaration pass reads that file")
+
+// CRC: crc-Git.md | R671
+// UnreadableSiteError is ErrUnreadableSite naming the extension.
+type UnreadableSiteError struct{ Ext string }
+
+func (e *UnreadableSiteError) Error() string {
+	if e.Ext == "" {
+		return "no declaration pass reads a file with no extension"
+	}
+	return "no declaration pass reads " + e.Ext + " files"
+}
+func (e *UnreadableSiteError) Is(target error) bool { return target == ErrUnreadableSite }
 
 // ErrNoHistory reports that git holds no history for a path — it is untracked, or
 // newly written and not yet committed. Distinct from ErrNoGit, whose message is about
@@ -204,6 +229,9 @@ func (g *Git) LastChanged(file, symbol string) (time.Time, error) {
 	if !g.IsRepo() {
 		return time.Time{}, ErrNoGit
 	}
+	if _, err := declPassFor(file); err != nil { // R671
+		return time.Time{}, err
+	}
 	// A file git does not track has no history to search, which is "could not look"
 	// rather than "the anchor points at nothing". Collapsing the two would make every
 	// alarm anchored into a newly written file report as a rotted anchor — found by
@@ -320,11 +348,13 @@ func walkRanges(dir string, jobs []rangeJob) []logResult {
 // logRange is the history walk itself, touching no Git state so the prefetch pool can run it on
 // any goroutine: `git log -L` over the range, the newest commit's date and hash.
 func logRange(workDir, file string, start, end int) logResult {
-	cmd := exec.Command("git", "log", "-L", fmt.Sprintf("%d,%d:%s", start, end, file), "--format=%H|%ad", "--date=short")
+	span := fmt.Sprintf("%d,%d:%s", start, end, file)
+	cmd := exec.Command("git", "log", "-L", span, "--format=%H|%ad", "--date=short")
 	cmd.Dir = workDir
 	out, err := cmd.Output()
 	if err != nil {
-		return logResult{err: ErrUnresolvedSite}
+		// R672 — this one is git's failure, so it says so, and says which query.
+		return logResult{err: &UnresolvedSiteError{Reason: fmt.Sprintf("git log -L %s failed: %v", span, err)}}
 	}
 	for _, line := range strings.Split(string(out), "\n") {
 		hash, date, ok := strings.Cut(strings.TrimSpace(line), "|")
@@ -354,6 +384,9 @@ func (g *Git) SiteResolves(file, symbol string) error {
 	if !g.IsRepo() {
 		return ErrNoGit
 	}
+	if _, err := declPassFor(file); err != nil { // R671
+		return err
+	}
 	if tracked, terr := g.Tracked(file); terr != nil || !tracked {
 		return ErrNoHistory
 	}
@@ -375,16 +408,20 @@ func (g *Git) SiteRange(file, symbol string) (start, end int, err error) {
 
 // R315
 func (g *Git) DiskRange(file, symbol string) (start, end int, err error) {
+	p, err := declPassFor(file)
+	if err != nil {
+		return 0, 0, err
+	}
 	src, rerr := os.ReadFile(g.abs(file))
 	if rerr != nil {
-		return 0, 0, ErrUnresolvedSite
+		return 0, 0, &UnresolvedSiteError{Reason: rerr.Error()}
 	}
-	start, end, n := siteExtent(string(src), symbol)
+	start, end, n := siteExtent(p, string(src), symbol)
 	switch {
 	case n > 1:
 		return 0, 0, &AmbiguousSiteError{Symbol: symbol, N: n}
 	case n == 0:
-		return 0, 0, ErrUnresolvedSite
+		return 0, 0, p.unresolved(file, symbol)
 	}
 	return start, end, nil
 }
@@ -393,11 +430,15 @@ func (g *Git) DiskRange(file, symbol string) (start, end int, err error) {
 // siteRange is the site's line range in HEAD's copy of the file, or the failure that
 // stands in for it.
 func (g *Git) siteRange(file, symbol string) (start, end int, err error) {
+	p, err := declPassFor(file)
+	if err != nil {
+		return 0, 0, err
+	}
 	head, ok := g.headFile(file)
 	if !ok {
 		return 0, 0, ErrNoHistory
 	}
-	start, end, n := g.headIndex(file, head).lookup(symbol)
+	start, end, n := g.headIndex(p, file, head).lookup(symbol)
 	switch {
 	case n > 1:
 		// R307 — counted before the extent is trusted, because the extent cannot report
@@ -409,11 +450,11 @@ func (g *Git) siteRange(file, symbol string) (start, end int, err error) {
 		// last commit — *no history yet* rather than a rotted anchor, which is the
 		// distinction this check would otherwise get backwards on every new function.
 		if src, rerr := os.ReadFile(g.abs(file)); rerr == nil {
-			if _, _, live := siteExtent(string(src), symbol); live > 0 {
+			if _, _, live := siteExtent(p, string(src), symbol); live > 0 {
 				return 0, 0, ErrNoHistory
 			}
 		}
-		return 0, 0, ErrUnresolvedSite
+		return 0, 0, p.unresolved(file, symbol)
 	}
 	return start, end, nil
 }
@@ -422,14 +463,14 @@ func (g *Git) siteRange(file, symbol string) (start, end int, err error) {
 // headIndex is HEAD's copy of file indexed once per invocation, so every site in the file is a
 // lookup. Only HEAD: nothing writes to a commit, so this index cannot go stale under a verb
 // that writes the working tree.
-func (g *Git) headIndex(file, head string) declIndex {
+func (g *Git) headIndex(p declPass, file, head string) declIndex {
 	if ix, seen := g.heads[file]; seen {
 		return ix
 	}
 	if g.heads == nil {
 		g.heads = map[string]declIndex{}
 	}
-	ix := indexDecls(head)
+	ix := indexDecls(p, head)
 	g.heads[file] = ix
 	g.built++
 	return ix
