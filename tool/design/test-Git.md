@@ -150,9 +150,10 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Expected:** `LastChanged("x.go", "Foo")` reports day one
 **Alarm:** 5
 **Fire alarm:** start the extent one line above the keyword — `d.Line(from) - 1`, which takes the doc comment in — and confirm `Foo` goes red reporting day two
-**Inject:** internal/project/extent.go:indexDecls
-@alarm-hash: e9a7ca9a04e12e3f
-**Pulled:** 2026-12-01 — rang, by hand after `#145` changed `indexDecls`: with the extent started one line above the keyword, `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01 — a comment is in the range`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `indexDecls`: with the extent starting one line above the keyword, `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01 — a comment is in the range`; restore byte-clean *Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang: `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01`; restore byte-clean by copy, and again the same day after the simplification pass restructured `siteExtent` and `groupEnd`, same signature — and the site has since moved, so this is history rather than a record.*
+**Inject:** internal/project/extent.go:indexSource
+@alarm-hash: 5ca69b0b9f589f55
+**Pulled:** 2026-12-01 — rang, by hand at `#146` after the site moved from `indexDecls` into `indexSource`: with the extent started one line above the keyword, `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01 — a comment is in the range`; restore byte-clean
+*Pulled at `internal/project/extent.go:indexDecls` — 2026-12-01 — rang, by hand after `#145` changed `indexDecls`: with the extent started one line above the keyword, `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01 — a comment is in the range`; restore byte-clean *Earlier —* 2026-10-30 — rang, by hand at `#109` after the site moved from `siteExtent` into `indexDecls`: with the extent starting one line above the keyword, `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01 — a comment is in the range`; restore byte-clean *Pulled at `internal/project/extent.go:siteExtent` — 2026-09-06 — rang: `Foo changed 2026-01-02 after a comment-only edit; want 2026-01-01`; restore byte-clean by copy, and again the same day after the simplification pass restructured `siteExtent` and `groupEnd`, same signature — and the site has since moved, so this is history rather than a record.* — and the site has since moved, so this is history rather than a record.*
 **Refs:** crc-Git.md — R303, R306
 **Code:** internal/project/git_test.go
 
@@ -402,3 +403,27 @@ in place of equality — and confirm `Lookup` goes green with `LookupPath`'s dat
 **Inject:** internal/project/git.go:Git.siteRange
 @alarm-hash: 1f7f5fee79776ea0
 **Pulled:** 2026-12-01 — rang, by hand after simplification at `#145`: with the bare sentinel returned, `message = "no declaration by that name in that file", want "the TypeScript declaration pass finds no missing in x.ts"`; restore byte-clean
+
+## Test: a page's sites are read through its inline scripts, each where it stands
+**Purpose:** R673 — a page's code often lives nowhere else, and before this an `.html` site read `unreadable`, so the census could never say when it changed
+**Input:** a page with a `<script>` inside an HTML comment, a module script declaring `views` and `show`, body text holding an apostrophe and a `{`, a second block declaring `again` and `views`, an empty `src` script, a block left with an unclosed brace, and a block after it declaring `after`
+**Expected:** `show` 7–9, `again` 13–13, `broken` 18–18 and `after` 21–23, each answered once; `views` 4–6 answered twice; `ghost` not at all
+**Refs:** crc-Git.md — R673
+**Code:** internal/project/git_test.go
+**Alarm:** 26
+**Fire alarm:** read every block from one source — keep every block's body and blank the rest of the page once, so the text between blocks stays out but the blocks parse as one script. Red: `broken`'s unclosed brace swallows the next block, and `after` answers count 0; every other site still reads.
+**Inject:** internal/project/extent.go:scriptBodies
+@alarm-hash: 29cd2c5745fb7aa5
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#146`: with every block kept in one source, `page.html:after: got 0-0 count 0, want 21-23 count 1` and nothing else red; restore byte-clean
+
+## Test: every block's declarations are kept, in page order
+**Purpose:** R673 — a name in two blocks is declared twice, and a site naming it has been watching an arbitrary one
+**Input:** the page of the test above
+**Expected:** as above: `views` answers twice and its range is the first block's, 4–6
+**Refs:** crc-Git.md — R673
+**Code:** internal/project/git_test.go
+**Alarm:** 27
+**Fire alarm:** keep only the first block's index in `indexDecls` — return after the first body. Red: `views` answers once, and `again`, `broken` and `after` not at all.
+**Inject:** internal/project/extent.go:indexDecls
+@alarm-hash: d3577a46b66d8a70
+**Pulled:** 2026-12-01 — rang, by hand after simplification at `#146`: returning after the first block's index, `views` answered count 1 and `again`, `broken` and `after` count 0; restore byte-clean

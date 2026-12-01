@@ -1125,7 +1125,8 @@ its subject is rewritten and nothing in a green suite will say so.
   `Lookup` is context, and recording it there points every future check at the wrong
   function. **The file's extension decides whether the tool can read the site**: Go (`.go`),
   TypeScript and JavaScript (`.ts`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`), Python (`.py`),
-  Lua (`.lua`) and Shell (`.sh`, `.bash`). The symbol is a declaration's name as written —
+  Lua (`.lua`) and Shell (`.sh`, `.bash`), and an HTML page (`.html`) through the JavaScript
+  in its inline `<script>` blocks. The symbol is a declaration's name as written —
   Lua's `M.f` whole, a class method by its bare name — and only Go takes `Type.Method`,
   matched on the receiver. A site in any other file reads `unreadable` and names its
   extension; it is not a rotted anchor, but nothing will ever tell you its proof expired.

@@ -1,6 +1,6 @@
 # Sequence: Fire alarm freshness — assessing a recorded proof
 
-**Requirements:** R178-185, R187, R199, R200, R202-204, R303, R305, R307-309, R576, R583, R594, R670-672
+**Requirements:** R178-185, R187, R199, R200, R202-204, R303, R305, R307-309, R576, R583, R594, R670-673
 
 Three diagrams: assessing one alarm, the two surfaces that consume the assessment, and
 minting the brief a delegated re-pull is spawned with.
@@ -25,7 +25,7 @@ minting the brief a delegated re-pull is spawned with.
 1.9. A record carrying `@alarm-hash:` is decided before 1.5, by its fingerprint: Git hashes the sites' extents in HEAD's copy through the per-file index; equal is verified with no history walk; unequal, with the working tree still hashing to the record, is unchecked because the proved code is not committed yet; otherwise stale with the latest day git dates any site; sites that cannot be hashed fall through to 1.5   // R583
 1.10. Before step 1.1's first alarm is assessed, the history walks of every pulled record without a fingerprint are started together on a worker pool, skipping sites the census cache answers (1.5.5), and cached; step 1.5.4 then reads the cache, and nothing else runs concurrently   // R594
 1.11. After the last alarm is assessed, the census cache is written once, atomically, if a line changed   // R596
-1.12. Before step 1.3 or 1.5.1 asks anything of a site, its file's extension picks the declaration pass; an extension no pass reads is unreadable — name the extension and stop, since the tool had no way to look   // R670, R671
+1.12. Before step 1.3 or 1.5.1 asks anything of a site, its file's extension picks the declaration pass; an extension no pass reads is unreadable — name the extension and stop, since the tool had no way to look; an `.html` page is read through its inline scripts   // R670, R671, R673
 ```
 
 **Step 1.2 needs no git at all, and step 1.3 needs only the cheap half (R309).** The

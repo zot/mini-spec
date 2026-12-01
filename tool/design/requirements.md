@@ -372,6 +372,7 @@
 - **R600:** `query fingerprint <hash>...` finds each fingerprint's record in `design/test-*.md` and reports it **unchanged** at HEAD, **changed since** (the newest matching commit and every newer commit that changed the sites' hash, with short hash, day and subject), **not committed**, or **no commit matches**; an unknown hash is said to be unknown; `--json` gives one object per hash
 - **R601:** The fingerprint walk is **batched over the whole list**: one `git log --name-only` over the union of the records' files, one `git cat-file --batch` process for every copy needed, and each copy's declarations indexed once per blob
 - **R602:** Beneath the census, while any old record remains, **one line counts them and names `update adopt-fingerprints`**; it costs no git, is silent at zero, and is text only, like the closing count
+- **R673:** An `.html` page's sites are read through its **inline scripts**: each `<script>` block's body is read by the JavaScript pass in place — the page with every byte outside that body blanked, newlines kept — so a site's line range and fingerprint are the page's own lines; a name declared in two blocks counts twice, and a block left with an unclosed brace does not swallow the next
 
 ## Feature: Next Free Identifier
 **Source:** specs/queries.md

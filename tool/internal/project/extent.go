@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/zot/minispec/internal/minispecsdom"
 	"github.com/zot/simple-dom/sdom"
 	"github.com/zot/simple-dom/sdom/schema"
 )
@@ -14,13 +15,15 @@ import (
 // declPass is the declaration reader for one language: its name, which a message gives as what
 // was tried; the parse; simple-dom's declaration pass over it; and where a body lies when it is
 // not a group opened after the name — an indent frame (Python), or the group the name sits
-// inside (Lua's `local function g`, whose `function` opens before the name).
+// inside (Lua's `local function g`, whose `function` opens before the name). A page's pass reads
+// only the code embedded in it: scripts gives that code, one source per block (R673).
 type declPass struct {
 	lang       string
 	parse      func(src string) (*sdom.Doc, *sdom.BracketContext)
 	schema     func(*sdom.Doc, *sdom.BracketContext) error
 	frames     bool
 	nameInBody bool
+	scripts    func(src string) []string
 }
 
 // bracketParse parses with a bracket table alone.
@@ -42,6 +45,8 @@ var (
 	goPass = declPass{lang: "Go", parse: bracketParse(&sdom.LangGo), schema: schema.Go}
 	tsPass = declPass{lang: "TypeScript", parse: bracketParse(&sdom.LangTypeScript), schema: schema.TypeScript}
 	shPass = declPass{lang: "Shell", parse: bracketParse(&sdom.LangShell), schema: schema.Shell}
+	// R673 — a page is read through its inline scripts, each with the TypeScript pass.
+	htmlPass = declPass{lang: "HTML inline-script", parse: tsPass.parse, schema: tsPass.schema, scripts: scriptBodies}
 
 	declPasses = map[string]declPass{
 		".go":   goPass,
@@ -55,8 +60,50 @@ var (
 		".js":   tsPass,
 		".mjs":  tsPass,
 		".cjs":  tsPass,
+		".html": htmlPass,
 	}
 )
+
+// CRC: crc-Git.md | R673
+// scriptBodies is a page once per inline `<script>` block, with every byte outside that block's
+// body blanked and newlines kept, so each parses where it stands and its lines are the page's.
+// The page is read with the traceability reader's HTML table, so a `<script` inside a comment or
+// a stylesheet is not a block.
+func scriptBodies(src string) []string {
+	bp := sdom.NewBracketParser(&minispecsdom.LangHTML)
+	d := sdom.Parse(src, 0, bp)
+	ctx := bp.Context()
+	var bodies []string
+	for _, n := range d.Nodes() {
+		op, ok := n.(*sdom.Opener)
+		if !ok || renderText(op) != "<script" {
+			continue
+		}
+		cl := ctx.Closer(op)
+		if cl == nil {
+			continue
+		}
+		tag := op.Location().Offset() + len("<script")
+		end := cl.Location().Offset()
+		gt := strings.IndexByte(src[tag:end], '>')
+		if gt < 0 {
+			continue
+		}
+		bodies = append(bodies, blankOutside(src, tag+gt+1, end))
+	}
+	return bodies
+}
+
+// blankOutside is src with every byte outside [from, to) a space, except a newline.
+func blankOutside(src string, from, to int) string {
+	b := []byte(src)
+	for i, c := range b {
+		if (i < from || i >= to) && c != '\n' {
+			b[i] = ' '
+		}
+	}
+	return string(b)
+}
 
 // CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.12 | R671
 // declPassFor is the pass a site's file is read with, or an UnreadableSiteError naming the
@@ -116,11 +163,26 @@ type decl struct {
 // declIndex is every declaration in one source, by name.
 type declIndex map[string][]decl
 
-// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.1 | R303, R305, R306, R576, R670
+// CRC: crc-Git.md | Seq: seq-alarm-freshness.md#1.5.1 | R303, R305, R306, R576, R670, R673
 // indexDecls parses src once with p and records every declaration, so any number of sites in
-// the file are lookups rather than parses. A source the parse or the declaration pass refuses
-// indexes nothing, and every lookup in it answers zero.
+// the file are lookups rather than parses. A page is indexed block by block, in page order, so a
+// name declared in two blocks answers twice and an unclosed brace stays in its own block.
 func indexDecls(p declPass, src string) declIndex {
+	if p.scripts == nil {
+		return indexSource(p, src)
+	}
+	ix := declIndex{}
+	for _, body := range p.scripts(src) {
+		for name, dcs := range indexSource(p, body) {
+			ix[name] = append(ix[name], dcs...)
+		}
+	}
+	return ix
+}
+
+// indexSource is one source's declarations. A source the parse or the declaration pass refuses
+// indexes nothing, and every lookup in it answers zero.
+func indexSource(p declPass, src string) declIndex {
 	d, ctx := p.parse(src)
 	if err := p.schema(d, ctx); err != nil {
 		return nil

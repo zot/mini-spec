@@ -233,7 +233,12 @@ that has since been rewritten is void, and nothing about a green suite says so.
   TypeScript and JavaScript (`.ts`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`) — each one
   simple-dom's. Only Go's pass records receivers; a name another pass records with a dot or
   colon in it, as Lua's `M.f` and `M:m`, is matched whole before it is read as
-  `Type.Method`. **A site in any other file reads `unreadable` and names its extension**,
+  `Type.Method`. **An `.html` page is read through its inline scripts**: each `<script>`
+  block's body is read by the JavaScript pass where it stands, so a site's lines and its
+  fingerprint are the page's own, a name declared in two blocks is declared twice, and a block
+  left with an unclosed brace does not swallow the next. A page's code often lives nowhere else —
+  ark's setup page builds its views in one — so an alarm on it has no other file to name.
+  **A site in any other file reads `unreadable` and names its extension**,
   rather than `unresolvable`: the tool had no way to look, which is not the anchor rotting.
   Like `unchecked` it is listed by the census and never fails `validate`.
 - **An unresolvable site says what the tool tried** — which language's declaration pass

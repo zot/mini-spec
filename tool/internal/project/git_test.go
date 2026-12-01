@@ -682,6 +682,52 @@ func TestSiteExtentAcrossLanguages(t *testing.T) {
 	}
 }
 
+// R673 — a page's sites are read through its inline scripts, each where it stands: the lines are
+// the page's, a `<script>` in a comment is no block, text between blocks is not code, a name
+// declared in two blocks answers twice, and a block left with an unclosed brace keeps it.
+func TestSiteExtentInAPage(t *testing.T) {
+	page := "<!doctype html>\n" + // 1
+		"<!-- <script>const ghost = 1</script> -->\n" + // 2
+		"<script type=\"module\">\n" + // 3
+		"const views = {\n" + // 4
+		"  ready: \"next: run it\",\n" + // 5
+		"}\n" + // 6
+		"function show(v) {\n" + // 7
+		"  return views[v]\n" + // 8
+		"}\n" + // 9
+		"</script>\n" + // 10
+		"<p>don't { leave</p>\n" + // 11
+		"<script>\n" + // 12
+		"const again = 2\n" + // 13
+		"const views = 3\n" + // 14
+		"</script>\n" + // 15
+		"<script src=\"x.js\"></script>\n" + // 16
+		"<script>\n" + // 17
+		"function broken() {\n" + // 18
+		"</script>\n" + // 19
+		"<script>\n" + // 20
+		"function after() {\n" + // 21
+		"  return 1\n" + // 22
+		"}\n" + // 23
+		"</script>\n" // 24
+	p, err := declPassFor("page.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		symbol            string
+		start, end, count int
+	}{
+		{"show", 7, 9, 1}, {"views", 4, 6, 2}, {"again", 13, 13, 1}, {"ghost", 0, 0, 0},
+		{"broken", 18, 18, 1}, {"after", 21, 23, 1},
+	} {
+		start, end, n := siteExtent(p, page, c.symbol)
+		if start != c.start || end != c.end || n != c.count {
+			t.Errorf("page.html:%s: got %d-%d count %d, want %d-%d count %d", c.symbol, start, end, n, c.start, c.end, c.count)
+		}
+	}
+}
+
 // R671 — a file no pass reads is unreadable and names its extension, before git or the file is
 // asked anything: an untracked one included, which would otherwise read as having no history.
 func TestAnUnreadableSiteNamesItsExtension(t *testing.T) {

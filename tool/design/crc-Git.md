@@ -1,5 +1,5 @@
 # Git
-**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594-598, R600, R601, R628, R629, R638, R670-672
+**Requirements:** R151, R164-168, R180, R182, R184, R236-238, R303-309, R315, R335, R483, R488, R492, R530, R576, R582, R583, R594-598, R600, R601, R628, R629, R638, R670-673
 
 Answers questions about the version-controlled working tree by invoking the `git`
 command line. Every question it answers is a **computed property** — there is
@@ -42,15 +42,20 @@ repository: a fake `Git` states the world the check is being run against.
   census asks of a prescription (R309)
 - declPassFor(file): the declaration pass a site's file is read with, chosen by extension —
   `.go` Go, `.lua` Lua, `.py` Python (an indent parse), `.sh`/`.bash` Shell, `.ts`/`.mts`/`.cts`/
-  `.js`/`.mjs`/`.cjs` TypeScript — each simple-dom's parser and schema pass with the language's
-  name; none for any other extension, which every site-resolving path reports as
+  `.js`/`.mjs`/`.cjs` TypeScript, `.html` that pass over each inline script — each simple-dom's
+  parser and schema pass with the language's name; none for any other extension, which every site-resolving path reports as
   `UnreadableSiteError` naming it before reading the file (R670, R671)
 - indexDecls(pass, src): every declaration in a source from one parse and that pass — name,
   receiver type (Go's `func` only), and the declaring line through the line its groups close on,
   no comment (R303, R305, R306, R576, R670). Where the body is not a group opened after the name,
   the pass says where it is: Python's is its indent frame, ending on the last line with code
   before a line no deeper than the declaration (`frameEnd`); Lua's `local function g` opens it
-  before the name, so the group enclosing the name is the body (`enclosingEnd`) (R670)
+  before the name, so the group enclosing the name is the body (`enclosingEnd`) (R670). A page is
+  indexed block by block and merged in page order, so a name in two blocks answers twice (R673)
+- scriptBodies(src): a page once per inline `<script>` block, every byte outside that block's body
+  a space and newlines kept, so the TypeScript pass reads each block where it stands and its lines
+  and fingerprint are the page's; the blocks are found with `minispecsdom.LangHTML`, so a `<script`
+  in a comment is none, and an unclosed brace stays in its own block (R673)
 - lookup(symbol): a site's 1-based line range and how many declarations answered to the
   name; a name recorded whole — Lua's `M.f` — matches first, then `Type.Method` filters on the
   receiver type, and a bare name takes every declaration of it (R304, R307, R670)
@@ -114,7 +119,8 @@ checking and is told so.
 
 ## Collaborators
 - os/exec: to invoke `git`
-- simple-dom `sdom` and `sdom/schema`: the Go parse and declaration pass the extent is computed over
+- simple-dom `sdom` and `sdom/schema`: the parses and declaration passes the extent is computed over
+- minispecsdom `LangHTML`: the page table that finds a page's inline scripts (R673)
 - Track: the caller that turns these facts into a verdict
 - Init: asks whether git is present before writing ignore lines
 
