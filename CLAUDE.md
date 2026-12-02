@@ -2,7 +2,7 @@
 
 ## Releases
 
-Version is tracked in `.claude/skills/mini-spec/README.md`. Increment the patch number unless the user says otherwise.
+Version is tracked in `.claude/skills/mini-spec/README.md`. Increment the patch number unless the user says otherwise. Update `README.md` at the top-level as well, when the version changes.
 
 Release contents (zip file):
 - `.claude/skills/mini-spec/` (skill files)
